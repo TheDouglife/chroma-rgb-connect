@@ -27,6 +27,17 @@ public class ChromaConnectNamedPipeClientTests
     }
 
     [Fact]
+    public async Task ConnectNamedPipeAsyncGivesUpWhenNoServerIsRunning()
+    {
+        // An endless wait here is what used to leave the app on a blank window.
+        var connect = ChromaConnectExtensions.ConnectNamedPipeAsync($"ChromaConnect.Tests.{Guid.NewGuid():N}", CancellationToken.None);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => connect.WaitAsync(TimeSpan.FromSeconds(10)));
+
+        Assert.IsType<TimeoutException>(exception.InnerException);
+    }
+
+    [Fact]
     public async Task ConnectNamedPipeAsyncPreservesCancellation()
     {
         var pipeName = $"ChromaConnect.Tests.{Guid.NewGuid():N}";

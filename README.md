@@ -41,8 +41,8 @@ The installer targets 64-bit Windows and is intended for Windows 10 or later. Cl
 ### Prerequisites
 
 - Windows 10 or later, x64
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Visual Studio 2022 or another editor with .NET development support
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Visual Studio 2026 or another editor with .NET development support
 - The SDK and Native projects included under `src/SDK` and `src/Native`
 
 Restore dependencies, build the solution, and run the test suite from the repository root:

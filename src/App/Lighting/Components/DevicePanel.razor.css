@@ -1,0 +1,85 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 0 32px 32px;
+}
+
+.section h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+}
+
+.section-hint {
+    max-width: 62ch;
+    margin: 4px 0 12px;
+    color: var(--foreground-color-muted);
+}
+
+.zone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    border-top: 1px solid var(--border-color-muted);
+}
+
+    .zone label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .zone ::deep input {
+        width: 88px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--border-color-neutral);
+        border-radius: 5px;
+        color: inherit;
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+        background: var(--background-color-inset);
+    }
+
+.zone-state,
+.zone-range {
+    color: var(--foreground-color-muted);
+}
+
+.zone-range {
+    min-width: 56px;
+}
+
+.details {
+    margin: 12px 0 0;
+}
+
+    .details > div {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid var(--border-color-muted);
+    }
+
+    .details dt {
+        color: var(--foreground-color-muted);
+    }
+
+    .details dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+.error {
+    margin: 0;
+    color: var(--foreground-color-danger);
+}

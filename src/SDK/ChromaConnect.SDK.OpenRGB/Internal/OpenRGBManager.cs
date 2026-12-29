@@ -117,6 +117,6 @@ internal sealed partial class OpenRGBManager : IDisposable
             }
         }
 
-        throw new FileNotFoundException("Unable to find the OpenRGB executable.");
+        throw new OpenRGBEngineMissingException("The OpenRGB engine is missing from the installation. Reinstall Chroma RGB Connect to restore it.");
     }
 }

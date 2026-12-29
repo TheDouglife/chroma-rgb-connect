@@ -2,20 +2,20 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
-<DialogScaffold Height="462" Width="600" Scrollable="true" Padding="DialogScaffold.PaddingType.None" CancelText="CLOSE" Title="SETTINGS">
+<DialogScaffold Height="560" Width="720" Padding="DialogScaffold.PaddingType.None" CancelText="Close" Title="Settings">
     <Content>
         <Tabs>
-            <TabItem Label="INTEGRATIONS"
+            <TabItem Label="Brands"
                      Content="typeof(IntegrationsTab)"
                      Icon="Icon.IconStyle.Package"
                      DefaultItem="true" />
 
-            <TabItem Label="APPEARANCE"
+            <TabItem Label="Appearance"
                      Content="typeof(AppearanceTab)"
                      Icon="Icon.IconStyle.Paintbrush" />
         </Tabs>
     </Content>
     <AdditionalButtons>
-        <Button Style="Button.StyleType.Primary" @onclick="RestartService">RESTART SERVICE</Button>
+        <Button Style="Button.StyleType.Primary" @onclick="RestartService">Apply and scan</Button>
     </AdditionalButtons>
 </DialogScaffold>

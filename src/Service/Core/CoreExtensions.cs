@@ -50,6 +50,12 @@ public static class CoreExtensions
 
     private static IHostApplicationBuilder ConfigureTelemetry(this IHostApplicationBuilder builder)
     {
+        // Collecting telemetry nobody exports slows down startup and every request.
+        if (string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        {
+            return builder;
+        }
+
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
@@ -65,18 +71,11 @@ public static class CoreExtensions
             .WithTracing(tracing =>
             {
                 tracing.AddAspNetCoreInstrumentation()
-                .AddEntityFrameworkCoreInstrumentation(options =>
-                {
-                    options.SetDbStatementForText = true;
-                    options.SetDbStatementForStoredProcedure = true;
-                });
+                .AddEntityFrameworkCoreInstrumentation();
             });
 
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-        {
-            builder.Services.AddOpenTelemetry()
-                .UseOtlpExporter();
-        }
+        builder.Services.AddOpenTelemetry()
+            .UseOtlpExporter();
 
         return builder;
     }

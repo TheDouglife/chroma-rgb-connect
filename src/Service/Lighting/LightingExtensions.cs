@@ -36,6 +36,7 @@ public static class LightingExtensions
     public static WebApplication UseLighting(this WebApplication app)
     {
         app.MapGrpcService<LightingService>();
+        app.MapGrpcService<StatusService>();
 
         return app;
     }
@@ -43,6 +44,7 @@ public static class LightingExtensions
     private static IHostApplicationBuilder ConfigureServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddSingleton<EventDispatcher>();
+        builder.Services.AddSingleton<ColorFeed>();
         builder.Services.AddHostedService<LightingWorker>();
 
         return builder;

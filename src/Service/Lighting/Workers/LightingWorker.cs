@@ -19,13 +19,15 @@ namespace ChromaConnect.Service.Lighting.Workers;
 public partial class LightingWorker : IHostedService
 {
     private const int ChannelCapacity = 8;
+    private const long UnchangedFrameIntervalMilliseconds = 2000;
 
     private readonly ILogger<LightingWorker> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly EventDispatcher _eventDispatcher;
     private readonly IOpenRGBService _openRGBService;
     private readonly ISynapseService _synapseService;
-    private readonly object _devicesLock = new();
+    private readonly ColorFeed _colorFeed;
+    private readonly Lock _devicesLock = new();
     private readonly Channel<Color[]> _colorUpdates = Channel.CreateBounded<Color[]>(new BoundedChannelOptions(ChannelCapacity)
     {
         SingleReader = true,
@@ -58,13 +60,15 @@ public partial class LightingWorker : IHostedService
     /// <param name="eventDispatcher">The <see cref="EventDispatcher"/>.</param>
     /// <param name="openRGBService">The <see cref="IOpenRGBService"/>.</param>
     /// <param name="synapseService">The <see cref="ISynapseService"/>.</param>
-    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService)
+    /// <param name="colorFeed">The <see cref="ColorFeed"/>.</param>
+    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService, ColorFeed colorFeed)
     {
         _logger = logger;
         _serviceProvider = serviceProvider;
         _eventDispatcher = eventDispatcher;
         _openRGBService = openRGBService;
         _synapseService = synapseService;
+        _colorFeed = colorFeed;
 
         _openRGBService.DeviceListUpdated += DeviceListUpdated;
         _synapseService.StatusChanged += OnStatusChanged;
@@ -149,7 +153,11 @@ public partial class LightingWorker : IHostedService
             return;
         }
 
-        if (!_colorUpdates.Writer.TryWrite((Color[])e.Clone()))
+        var colors = (Color[])e.Clone();
+
+        _colorFeed.Publish(colors);
+
+        if (!_colorUpdates.Writer.TryWrite(colors))
         {
             LogLightingColorUpdateSkipped(_logger);
         }
@@ -157,6 +165,10 @@ public partial class LightingWorker : IHostedService
 
     private async Task ProcessColorUpdatesAsync(CancellationToken cancellationToken)
     {
+        IReadOnlyList<ChromaConnect.SDK.OpenRGB.Structs.OpenRGBDevice>? previousDevices = null;
+        Color[] previousColors = [];
+        var previousAppliedAt = 0L;
+
         await foreach (var colors in _colorUpdates.Reader.ReadAllAsync(cancellationToken))
         {
             try
@@ -168,7 +180,27 @@ public partial class LightingWorker : IHostedService
                     latestColors = newerColors;
                 }
 
-                await ApplyColorsAsync(latestColors, cancellationToken);
+                IReadOnlyList<ChromaConnect.SDK.OpenRGB.Structs.OpenRGBDevice> devices;
+
+                lock (_devicesLock)
+                {
+                    devices = _devices;
+                }
+
+                // Synapse repeats static effects many times a second. Writing those again only costs CPU and USB or SMBus
+                // time, so skip them, but still refresh now and then for devices that reset themselves.
+                if (ReferenceEquals(devices, previousDevices) &&
+                    latestColors.AsSpan().SequenceEqual(previousColors) &&
+                    Environment.TickCount64 - previousAppliedAt < UnchangedFrameIntervalMilliseconds)
+                {
+                    continue;
+                }
+
+                await ApplyColorsAsync(devices, latestColors, cancellationToken);
+
+                previousDevices = devices;
+                previousColors = latestColors;
+                previousAppliedAt = Environment.TickCount64;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -181,39 +213,33 @@ public partial class LightingWorker : IHostedService
         }
     }
 
-    private async Task ApplyColorsAsync(Color[] colors, CancellationToken cancellationToken)
+    private async Task ApplyColorsAsync(IReadOnlyList<ChromaConnect.SDK.OpenRGB.Structs.OpenRGBDevice> devices, Color[] colors, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ChromaConnect.SDK.OpenRGB.Structs.OpenRGBDevice> devices;
-
-        lock (_devicesLock)
-        {
-            devices = _devices;
-        }
-
         foreach (var device in devices)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var buffer = device.CreateColorBuffer();
-            var currentColor = 0;
+
+            if (buffer.Length == 0)
+            {
+                continue;
+            }
 
             for (var i = 0; i < buffer.Length; i++)
             {
-                buffer[i] = currentColor < colors.Length
-                    ? colors[currentColor]
-                    : Color.Black;
-
-                if (currentColor == 4)
-                {
-                    currentColor = 0;
-                }
-                else
-                {
-                    currentColor++;
-                }
+                buffer[i] = colors.Length > 0 ? colors[i % colors.Length] : Color.Black;
             }
 
-            await _openRGBService.UpdateLedsAsync(device, buffer, cancellationToken);
+            try
+            {
+                await _openRGBService.UpdateLedsAsync(device, buffer, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // One failing device must not stop the others from updating.
+                LogLightingColorUpdateFailed(_logger, ex);
+            }
         }
     }
 }

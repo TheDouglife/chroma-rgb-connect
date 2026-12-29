@@ -7,6 +7,7 @@ global using CommonTypeUnions.Unions;
 using BlazorDesktop.Hosting;
 using ChromaConnect.App.Core.Services;
 using ChromaConnect.Common.Extensions;
+using ChromaConnect.Common.Protos.Status;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -49,12 +50,21 @@ public static class CoreExtensions
     private static BlazorDesktopHostBuilder ConfigureBackgroundServices(this BlazorDesktopHostBuilder builder)
     {
         builder.Services.AddHostedService<ServiceMonitor>();
+        builder.Services.AddChromaConnectGrpcClient<StatusGrpc.StatusGrpcClient>(builder.Configuration);
+        builder.Services.AddSingleton<StatusMonitor>();
+        builder.Services.AddHostedService(services => services.GetRequiredService<StatusMonitor>());
 
         return builder;
     }
 
     private static BlazorDesktopHostBuilder ConfigureTelemetry(this BlazorDesktopHostBuilder builder)
     {
+        // Collecting telemetry nobody exports slows down startup and every request.
+        if (string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        {
+            return builder;
+        }
+
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
@@ -73,11 +83,8 @@ public static class CoreExtensions
                 .AddGrpcClientInstrumentation();
             });
 
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-        {
-            builder.Services.AddOpenTelemetry()
-                .UseOtlpExporter();
-        }
+        builder.Services.AddOpenTelemetry()
+            .UseOtlpExporter();
 
         return builder;
     }

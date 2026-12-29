@@ -12,7 +12,7 @@ namespace ChromaConnect.App.Updater.Components;
 /// </summary>
 public partial class ReleaseNotesDialog
 {
-    private string? LatestVersion => $"VERSION {UpdateService.GetLatestVersion()}";
+    private string? LatestVersion => $"Version {UpdateService.GetLatestVersion()}";
 
     /// <summary>
     /// The <see cref="UpdateService"/>.

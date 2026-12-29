@@ -2,6 +2,7 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using ChromaConnect.SDK.OpenRGB.Enums;
 using ChromaConnect.SDK.OpenRGB.Structs;
 using System.Drawing;
 using System.Text.Json.Nodes;
@@ -17,6 +18,16 @@ public interface IOpenRGBService
     /// If the OpenRGB service has started.
     /// </summary>
     bool Started { get; }
+
+    /// <summary>
+    /// The current state of the engine.
+    /// </summary>
+    OpenRGBEngineState State { get; }
+
+    /// <summary>
+    /// A user facing explanation of the last engine failure, or <see langword="null"/>.
+    /// </summary>
+    string? LastError { get; }
 
     /// <summary>
     /// Occurs when <see cref="Started"/> changes.

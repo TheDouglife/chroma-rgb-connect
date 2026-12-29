@@ -3,6 +3,6 @@
 /* See the LICENSE file in the project root for more information. */
 
 .note-text {
-    font-size: var(--font-size-sm);
+    margin: 4px 0 12px;
     color: var(--foreground-color-muted);
 }

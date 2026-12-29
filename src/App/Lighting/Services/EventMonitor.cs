@@ -39,10 +39,20 @@ public class EventMonitor : BackgroundService
                 {
                     _eventService.RaiseEvent(eventInstance.Type);
                 }
-
-                await Task.Delay(100, stoppingToken);
             }
-            catch { }
+            catch (Exception ex) when (ex is RpcException or InvalidOperationException or OperationCanceledException)
+            {
+                // The stream ends whenever the service restarts.
+            }
+
+            try
+            {
+                await Task.Delay(1000, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
     }
 }

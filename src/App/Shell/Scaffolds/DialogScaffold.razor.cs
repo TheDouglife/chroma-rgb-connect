@@ -52,7 +52,7 @@ public partial class DialogScaffold
     /// The cancel text of the dialog.
     /// </summary>
     [Parameter]
-    public string? CancelText { get; set; } = "CANCEL";
+    public string? CancelText { get; set; } = "Cancel";
 
     /// <summary>
     /// If the dialog is scrollable.

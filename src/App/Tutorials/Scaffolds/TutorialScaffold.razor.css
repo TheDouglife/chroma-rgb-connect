@@ -9,7 +9,7 @@
     align-items: stretch;
     justify-content: center;
     flex-direction: row;
-    font-size: 14px;
+    background: var(--background-color-muted);
 }
 
 .tutorial-container {
@@ -19,12 +19,12 @@
 }
 
 .tutorial-body {
-    max-width: 500px;
-    width: 100%;
+    width: 560px;
+    max-width: 100%;
 }
 
 .tutorial-section {
-    min-height: calc(100vh - 2 * 40px);
+    min-height: calc(100vh - 40px - 2 * 40px);
     display: flex;
     flex-direction: column;
 }
@@ -37,9 +37,11 @@
 }
 
 .tutorial-title {
-    font-size: 42px;
-    font-weight: 300;
-    line-height: 1.25;
+    font-family: var(--font-family-display);
+    font-size: 40px;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -.02em;
+    line-height: 1.15;
     margin-bottom: var(--spacing);
 }
 
@@ -48,13 +50,15 @@
 }
 
 .tutorial-description {
-    margin: var(--spacing) 0;
+    margin: 12px 0;
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-lg);
 }
 
 .tutorial-user-content {
     display: flex;
     flex-direction: column;
-    margin: var(--spacing-double);
+    margin: 20px 0;
 }
 
 .tutorial-user-buttons {

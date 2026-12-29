@@ -3,7 +3,7 @@
 /* See the LICENSE file in the project root for more information. */
 
 .vendors-container {
-    overflow-x: hidden;
-    overflow-y: scroll;
-    height: 250px;
+    display: flex;
+    flex-direction: column;
+    height: 320px;
 }

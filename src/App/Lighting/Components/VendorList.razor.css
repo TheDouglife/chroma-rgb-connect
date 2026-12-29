@@ -2,18 +2,84 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
-.vendor-checkbox-item {
+.vendors {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.vendor-search {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color-neutral);
+    border-radius: 5px;
+    color: inherit;
+    font: inherit;
+    background: var(--background-color-inset);
+}
+
+.vendor-list {
+    min-height: 0;
+    margin-top: 8px;
+    overflow: hidden auto;
+}
+
+.vendor {
+    display: flex;
     align-items: center;
-    margin-bottom: var(--spacing-half);
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border-color-muted);
 }
 
-.vendor-checkbox-item input {
-    margin-right: var(--spacing-half);
+    .vendor:hover {
+        background: var(--background-color-hover);
+    }
+
+.vendor-name {
+    flex: 1;
 }
 
-.dangerous {
-    fill: var(--background-color-danger);
-    margin-right: var(--spacing-third);
+.vendor-risk {
+    color: var(--foreground-color-danger);
+    font-size: var(--font-size-sm);
 }
+
+.vendor-none {
+    color: var(--foreground-color-muted);
+}
+
+.vendor input {
+    position: relative;
+    width: 40px;
+    height: 20px;
+    margin: 0;
+    border: 1px solid var(--border-color-neutral);
+    border-radius: 10px;
+    appearance: none;
+    background: transparent;
+}
+
+    .vendor input::after {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--foreground-color-muted);
+        content: "";
+        transition: transform 120ms ease-out;
+    }
+
+    .vendor input:checked {
+        border-color: var(--background-color-accent);
+        background: var(--background-color-accent);
+    }
+
+        .vendor input:checked::after {
+            background: var(--foreground-color-on-accent);
+            transform: translateX(20px);
+        }

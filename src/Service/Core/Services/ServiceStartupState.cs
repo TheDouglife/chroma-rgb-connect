@@ -9,7 +9,7 @@ namespace ChromaConnect.Service.Core.Services;
 /// </summary>
 public sealed class ServiceStartupState
 {
-    private readonly object _syncRoot = new();
+    private readonly Lock _syncRoot = new();
 
     /// <summary>
     /// Gets the current startup status.

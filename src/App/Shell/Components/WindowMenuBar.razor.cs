@@ -47,20 +47,10 @@ public partial class WindowMenuBar
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if ((Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) && e.Key == Key.N)
-        {
-            AddNewDevice();
-        }
-
         if ((Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) && e.Key == Key.OemComma)
         {
             ShowSettings();
         }
-    }
-
-    private static void AddNewDevice()
-    {
-        MessageBox.Show("Adding additional devices is not supported yet.", "Not Supported");
     }
 
     private void ShowSettings()
@@ -95,7 +85,7 @@ public partial class WindowMenuBar
 
     private static void ReportIssue()
     {
-        OpenUrlOrPath("https://github.com/ChromaConnect/ChromaConnect/issues/new/choose");
+        OpenUrlOrPath("https://github.com/TheDouglife/chroma-rgb-connect/issues/new/choose");
     }
 
     private static void ContactSupport()
@@ -141,9 +131,9 @@ public partial class WindowMenuBar
 
                 await fileStream.CopyToAsync(entryStream);
             }
-        }
 
-        DialogService.ShowInfo($"Support bundle saved to: {fileName}");
+            DialogService.ShowInfo($"Support bundle saved to: {fileName}");
+        }
     }
 
     private static void ShowUserGuides()

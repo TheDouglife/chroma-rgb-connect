@@ -1,0 +1,45 @@
+// Licensed to the Douglife (Doug Montgomery) under one or more agreements.
+// The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for more information.
+
+syntax = "proto3";
+
+package chromaconnect.status;
+
+option csharp_namespace = "ChromaConnect.Common.Protos.Status";
+
+service StatusGrpc {
+    // Gets the state of the lighting engine and the Synapse connection.
+    rpc GetStatus (StatusRequest) returns (StatusResponse);
+
+    // Streams the colors that Synapse is sending, for the live preview.
+    rpc StreamColors (StatusRequest) returns (stream ColorFrame);
+}
+
+message StatusRequest {
+}
+
+enum EngineState {
+    ENGINE_STATE_STARTING = 0;
+    ENGINE_STATE_RUNNING = 1;
+    ENGINE_STATE_MISSING = 2;
+    ENGINE_STATE_FAILED = 3;
+}
+
+enum SynapseState {
+    SYNAPSE_STATE_NOT_INSTALLED = 0;
+    SYNAPSE_STATE_WAITING = 1;
+    SYNAPSE_STATE_CONNECTED = 2;
+}
+
+message StatusResponse {
+    EngineState engine = 1;
+    string engine_message = 2;
+    SynapseState synapse = 3;
+    int32 device_count = 4;
+}
+
+message ColorFrame {
+    // Packed as 0xRRGGBB, in the order Synapse sends them.
+    repeated uint32 colors = 1;
+}

@@ -18,6 +18,11 @@ public interface ISynapseService
     bool Started { get; }
 
     /// <summary>
+    /// If the Razer Chroma Connect library was found on this computer.
+    /// </summary>
+    bool Installed { get; }
+
+    /// <summary>
     /// The current status.
     /// </summary>
     SynapseStatus CurrentStatus { get; }

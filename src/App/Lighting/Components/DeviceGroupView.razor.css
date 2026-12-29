@@ -2,74 +2,152 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
-.device-group-view {
-    min-width: 0;
+.workspace {
     display: flex;
-    flex-direction: row;
     flex: 1 1 auto;
-    height: 100%;
+    min-width: 0;
     min-height: 0;
 }
 
-.device-group-view-container {
+.sidebar {
     display: flex;
     flex-direction: column;
+    flex: 0 0 272px;
     min-height: 0;
-    border-right: 1px solid var(--border-color-default);
-    background: var(--background-color-tertiary);
-    width: 250px;
+    padding: 0 8px 8px;
 }
 
-.device-group-view-header {
-    height: 30px;
-    line-height: 30px;
-    padding: 0 var(--spacing);
-    text-align: center;
-    border-bottom: 1px solid var(--border-color-default);
-    background: var(--background-color-tertiary);
+.sidebar-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 12px 8px;
 }
 
-.device-group-view-list {
+    .sidebar-header h2 {
+        margin: 0;
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-semibold);
+    }
+
+.sidebar-count {
+    color: var(--foreground-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sidebar-list {
+    flex: 1;
+    min-height: 0;
     overflow: hidden auto;
 }
 
-.device-view-container {
+.group {
     display: flex;
-    flex-direction: column;
-    flex-grow: 1;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    height: 100%;
+    min-height: 52px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: transparent;
 }
 
-.device-view-wrapper {
+    .group:hover {
+        background: var(--background-color-hover);
+    }
+
+    .group.active {
+        background: var(--background-color-muted);
+    }
+
+    .group ::deep .device-icon {
+        color: var(--foreground-color-muted);
+    }
+
+    .group.active ::deep .device-icon {
+        color: var(--foreground-color-default);
+    }
+
+.group-text {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    max-height: 100%;
     min-width: 0;
 }
 
-.device-view-summary {
+.group-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.group-type {
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-sm);
+}
+
+.stage {
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    border-bottom: var(--base-border);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden auto;
+    border-top-left-radius: 10px;
+    background: var(--background-color-muted);
 }
 
-.device-view-summary-title {
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-semibold);
-    line-height: 16px;
-    word-wrap: break-word;
+.stage-header {
     display: flex;
-    padding: var(--spacing);
-    padding-bottom: var(--spacing-half);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 32px 20px;
 }
 
-.device-view-summary-details {
-    padding: var(--spacing);
-    padding-top: 0;
-    padding-bottom: var(--spacing-half);
-    font-size: var(--font-size-sm);
-    align-items: center;
+.stage-title {
+    min-width: 0;
 }
+
+    .stage-title h1 {
+        margin: 0;
+        font-family: var(--font-family-display);
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.2;
+        letter-spacing: -.01em;
+        overflow-wrap: anywhere;
+    }
+
+    .stage-title p {
+        margin: 4px 0 0;
+        color: var(--foreground-color-muted);
+    }
+
+.units {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.unit {
+    min-width: 36px;
+    height: 32px;
+    border: 1px solid var(--border-color-muted);
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+}
+
+    .unit:hover {
+        background: var(--background-color-hover);
+    }
+
+    .unit.active {
+        color: var(--foreground-color-on-accent);
+        border-color: var(--background-color-accent);
+        background: var(--background-color-accent);
+    }

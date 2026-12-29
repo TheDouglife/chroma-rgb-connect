@@ -15,7 +15,7 @@
     font-size: var(--font-size);
     display: inline-block;
     position: relative;
-    width: 45px;
+    width: 46px;
     height: 100%;
     padding: 0;
     margin: 0;
@@ -25,20 +25,24 @@
     border-radius: 0;
     color: var(--foreground-color-tertiary);
     background-color: transparent;
-    transition: background-color .25s ease;
     line-height: 10px;
 }
 
     .window-control:hover {
         color: var(--foreground-color-tertiary);
-        background-color: var(--background-color-inset);
+        background-color: var(--background-color-hover);
     }
 
     .window-control:active {
         color: var(--foreground-color-neutral);
-        background-color: var(--background-color-inset);
+        background-color: var(--background-color-hover);
     }
 
     .window-control svg {
         fill: currentColor;
+    }
+
+    .window-control.close:hover {
+        color: #ffffff;
+        background-color: #c42b1c;
     }

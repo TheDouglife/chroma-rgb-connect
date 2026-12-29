@@ -59,7 +59,7 @@ public static class UpdaterExtensions
             var updateInfoHandler = services.GetRequiredService<IAppCastHandler>();
             var configuration = services.GetRequiredService<Configuration>();
 
-            return new("https://api.github.com/repos/ChromaConnect/ChromaConnect/releases", signatureVerifier)
+            return new("https://api.github.com/repos/TheDouglife/chroma-rgb-connect/releases", signatureVerifier)
             {
                 LogWriter = logger,
                 AppCastDataDownloader = updateInfoDownloader,

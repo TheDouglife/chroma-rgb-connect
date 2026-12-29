@@ -1,0 +1,75 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+<div class="empty">
+    <h1>@Title</h1>
+    <p>@Message</p>
+    <div class="empty-actions">
+        @if (CanChooseVendors)
+        {
+            <Button Style="Button.StyleType.Primary" @onclick="() => DialogService.Open<Settings.Components.SettingsDialog>()">Choose brands</Button>
+        }
+        @if (CanRestart)
+        {
+            <Button Style="Button.StyleType.Secondary" @onclick="Restart">Scan again</Button>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// The service status, or <see langword="null"/> when it is not reachable.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public StatusResponse? Status { get; set; }
+
+    /// <summary>
+    /// If the service is not reachable after it had time to start.
+    /// </summary>
+    [Parameter]
+    public bool ServiceUnavailable { get; set; }
+
+    /// <summary>
+    /// The <see cref="MediatR.IMediator"/>.
+    /// </summary>
+    [Inject]
+    public required MediatR.IMediator Mediator { get; set; }
+
+    /// <summary>
+    /// The <see cref="Shell.Services.DialogService"/>.
+    /// </summary>
+    [Inject]
+    public required Shell.Services.DialogService DialogService { get; set; }
+
+    private bool CanChooseVendors => Status?.Engine == EngineState.Running;
+    private bool CanRestart => Status?.Engine is EngineState.Running or EngineState.Failed;
+
+    private string Title => Status?.Engine switch
+    {
+        EngineState.Running => "No devices found",
+        EngineState.Missing => "The lighting engine is missing",
+        EngineState.Failed => "The lighting engine stopped",
+        _ => ServiceUnavailable ? "The lighting service is not running" : "Looking for your devices"
+    };
+
+    private string Message => Status?.Engine switch
+    {
+        EngineState.Running => "Choose the brands of the lighting hardware in this PC, then scan again. Close other RGB apps first, because only one app can control a device at a time.",
+        EngineState.Missing => "Part of the installation was removed, often by antivirus software. Run the installer again to restore it.",
+        EngineState.Failed => "It is being restarted automatically. If this keeps happening, open Help, then Show logs in File Explorer.",
+        _ => ServiceUnavailable
+            ? "It is being restarted automatically. If this message stays, close the app and open it again, or check the logs from the Help menu."
+            : "This takes a few seconds the first time."
+    };
+
+    private async Task Restart()
+    {
+        var result = await Mediator.Send(new Commands.RestartService.Command());
+
+        if (result.IsFailure(out var error))
+        {
+            DialogService.ShowError(error);
+        }
+    }
+}

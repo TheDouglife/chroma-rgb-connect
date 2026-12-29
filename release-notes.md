@@ -1,5 +1,14 @@
 # Release Notes
 
+## 1.1.0
+- Fixed the blank white or grey window at startup. The installer now includes the lighting engine, and the app always opens and says what it is waiting for.
+- New interface with a device list, a live preview of the colors Razer Synapse sends, status for the engine and Synapse, and a searchable brand list.
+- Rounded corners, sharp text on mixed-scale monitors and no white flash at startup on Windows 11.
+- The lighting service keeps running and retries when the engine or Razer Synapse is missing or stops.
+- Less work for static effects, and one failing device no longer stops the others from updating.
+- Update checks and Report issue now use this repository.
+- Moved from .NET 8, which is out of support, to .NET 10.
+
 ## 1.0.4
 - Improved the device lighting screen with clearer device context and LED layout controls.
 - Added visible feedback when LED zone sizes are applied.

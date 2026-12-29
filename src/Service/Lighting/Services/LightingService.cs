@@ -9,6 +9,7 @@ using ChromaConnect.Service.Data.Extensions;
 using ChromaConnect.Service.Lighting.Extensions;
 using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Channels;
 
 namespace ChromaConnect.Service.Lighting.Services;
 
@@ -59,19 +60,30 @@ public class LightingService : LightingGrpc.LightingGrpcBase
     /// <returns>A <see cref="EmptyMessage"/>.</returns>
     public override async Task StreamEvents(EmptyMessage request, IServerStreamWriter<Event> responseStream, ServerCallContext context)
     {
-        async void EventAction(EventType type)
+        var events = Channel.CreateUnbounded<EventType>();
+
+        void EventAction(EventType type)
         {
-            await responseStream.WriteAsync(new() { Type = type });
+            events.Writer.TryWrite(type);
         }
 
         _eventDispatcher.EventTriggered += EventAction;
 
-        while (!context.CancellationToken.IsCancellationRequested)
+        try
         {
-            await Task.Delay(5000, context.CancellationToken);
+            await foreach (var type in events.Reader.ReadAllAsync(context.CancellationToken))
+            {
+                await responseStream.WriteAsync(new() { Type = type }, context.CancellationToken);
+            }
         }
-
-        _eventDispatcher.EventTriggered -= EventAction;
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            // The client disconnected.
+        }
+        finally
+        {
+            _eventDispatcher.EventTriggered -= EventAction;
+        }
     }
 
     /// <summary>

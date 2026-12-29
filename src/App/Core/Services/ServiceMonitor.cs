@@ -17,7 +17,7 @@ public partial class ServiceMonitor : IHostedService
     private static readonly TimeSpan s_restartWindow = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan s_restartDelay = TimeSpan.FromSeconds(3);
 
-    private readonly object _syncRoot = new();
+    private readonly Lock _syncRoot = new();
     private Process? _serviceProcess;
     private readonly ILogger _logger;
     private readonly string _servicePath;

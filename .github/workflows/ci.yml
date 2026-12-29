@@ -64,7 +64,10 @@ jobs:
 
       - name: Test (Windows)
         if: matrix.os == 'windows-latest'
-        run: dotnet test tests/ChromaConnect.App.Tests/ChromaConnect.App.Tests.csproj -c Release --no-build --verbosity normal
+        run: |
+          dotnet test tests/ChromaConnect.App.Tests/ChromaConnect.App.Tests.csproj -c Release --no-build --verbosity normal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test tests/ChromaConnect.Service.Tests/ChromaConnect.Service.Tests.csproj -c Release --no-build --verbosity normal
 
       - name: Test (Non-Windows)
         if: matrix.os != 'windows-latest'
@@ -88,10 +91,12 @@ jobs:
   package-installer:
     runs-on: windows-latest
     needs: build
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.event.inputs.target_ref == 'main')
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.target_ref || github.ref }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -102,10 +107,11 @@ jobs:
         run: choco install innosetup --no-progress --yes
       - name: Build installer
         shell: pwsh
-        run: >-
-          dotnet publish src/Installer/ChromaConnect.Installer.csproj
-          -c Release -r win-x64 --self-contained true
-          /p:InnoSetupCompilerPath="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+        run: |
+          $version = @()
+          # The app compares its own version with the release tag to find updates, so the two must match.
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $version = "/p:Version=$($env:GITHUB_REF_NAME.TrimStart('v'))" }
+          dotnet publish src/Installer/ChromaConnect.Installer.csproj -c Release -r win-x64 --self-contained true "/p:InnoSetupCompilerPath=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" @version
       - name: Sign release executables
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -142,6 +148,16 @@ jobs:
           }
 
           Remove-Item $certificatePath -Force
+      - name: Install and start the app
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test
+          path: smoke-test
+          if-no-files-found: ignore
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:

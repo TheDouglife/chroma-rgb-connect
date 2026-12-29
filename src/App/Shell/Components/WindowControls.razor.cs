@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using BlazorDesktop.Wpf;
+using ChromaConnect.App.Shell.Services;
 using Microsoft.AspNetCore.Components;
 using System.Windows;
 
@@ -23,6 +24,7 @@ public partial class WindowControls
     protected override void OnInitialized()
     {
         Window.StateChanged += OnWindowStateChanged;
+        WindowAppearance.RoundWindowCorners(Window);
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)

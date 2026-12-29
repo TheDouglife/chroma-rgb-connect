@@ -3,7 +3,7 @@
 /* See the LICENSE file in the project root for more information. */
 
 .notification {
-    height: 30px;
+    min-height: 40px;
     position: relative;
     display: flex;
     flex-wrap: nowrap;

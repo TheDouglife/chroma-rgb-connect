@@ -5,8 +5,12 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22000.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos\status.proto" GrpcServices="Both" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Keys\ChromaConnect.Keys.csproj" />

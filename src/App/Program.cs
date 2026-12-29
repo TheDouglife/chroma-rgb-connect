@@ -9,9 +9,11 @@ using ChromaConnect.App.Settings;
 using ChromaConnect.App.Shell;
 using ChromaConnect.App.Tutorials;
 using ChromaConnect.App.Updater;
+using ChromaConnect.App.Shell.Services;
 using System.IO;
 
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+WindowAppearance.SetInitialBackground();
 
 var builder = BlazorDesktopHostBuilder.CreateDefault(args);
 

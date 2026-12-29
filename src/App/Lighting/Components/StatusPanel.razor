@@ -1,0 +1,61 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+<div class="status" aria-live="polite">
+    <div class="status-row">
+        <span class="status-dot @EngineClass"></span>
+        <span class="status-name">Lighting engine</span>
+        <span class="status-value">@EngineText</span>
+    </div>
+    <div class="status-row">
+        <span class="status-dot @SynapseClass"></span>
+        <span class="status-name">Razer Synapse</span>
+        <span class="status-value">@SynapseText</span>
+    </div>
+    <button type="button" class="status-settings" @onclick="() => DialogService.Open<Settings.Components.SettingsDialog>()">Settings</button>
+</div>
+
+@code {
+    /// <summary>
+    /// The <see cref="Core.Services.StatusMonitor"/>.
+    /// </summary>
+    [Inject]
+    public required Core.Services.StatusMonitor StatusMonitor { get; set; }
+
+    /// <summary>
+    /// The <see cref="Shell.Services.DialogService"/>.
+    /// </summary>
+    [Inject]
+    public required Shell.Services.DialogService DialogService { get; set; }
+
+    private string EngineText => StatusMonitor.Current?.Engine switch
+    {
+        EngineState.Running => "Running",
+        EngineState.Missing => "Missing",
+        EngineState.Failed => "Stopped",
+        _ => StatusMonitor.ServiceUnavailable ? "Stopped" : "Starting"
+    };
+
+    private string EngineClass => EngineText switch
+    {
+        "Running" => "good",
+        "Starting" => "busy",
+        _ => "bad"
+    };
+
+    private string SynapseText => StatusMonitor.Current?.Synapse switch
+    {
+        SynapseState.Connected => "Connected",
+        SynapseState.Waiting => "Waiting",
+        SynapseState.NotInstalled => "Not found",
+        _ => "Unknown"
+    };
+
+    private string SynapseClass => SynapseText switch
+    {
+        "Connected" => "good",
+        "Not found" => "bad",
+        _ => "busy"
+    };
+}

@@ -1,0 +1,72 @@
+# Installs the packaged app, starts it and checks that it draws a real window.
+# Screenshots and logs are left in ./smoke-test.
+$ErrorActionPreference = 'Stop'
+
+$output = Join-Path (Get-Location) 'smoke-test'
+New-Item -ItemType Directory -Force $output | Out-Null
+
+$installer = Get-ChildItem 'src/Installer/bin' -Filter 'ChromaRGBConnectSetup-*.exe' -Recurse |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$output\install.log" -Wait -PassThru
+if ($install.ExitCode -ne 0) { throw "The installer exited with code $($install.ExitCode)." }
+
+$appFolder = Join-Path $env:ProgramFiles 'Chroma RGB Connect'
+if (-not (Test-Path "$appFolder\runtimes\win-x64\native\ChromaConnect.OpenRGB.exe")) {
+    throw 'The installed app has no lighting engine.'
+}
+
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class NativeWindow {
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+}
+'@
+
+$started = [Diagnostics.Stopwatch]::StartNew()
+$app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
+$colors = 0
+$firstDrawn = $null
+
+try {
+    foreach ($second in 1..40) {
+        Start-Sleep -Seconds 1
+        $app.Refresh()
+        if ($app.HasExited) { throw "The app exited with code $($app.ExitCode)." }
+        if ($app.MainWindowHandle -eq 0) { continue }
+
+        $rect = New-Object NativeWindow+Rect
+        [NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+        [NativeWindow]::GetWindowRect($app.MainWindowHandle, [ref]$rect) | Out-Null
+        $width = $rect.Right - $rect.Left
+        $height = $rect.Bottom - $rect.Top
+        if ($width -lt 200 -or $height -lt 200) { continue }
+
+        $bitmap = New-Object Drawing.Bitmap $width, $height
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
+
+        # A blank window has a handful of colors. Drawn text has many because of anti-aliasing.
+        $seen = New-Object 'Collections.Generic.HashSet[int]'
+        for ($x = 0; $x -lt $width; $x += 3) {
+            for ($y = 0; $y -lt $height; $y += 3) { [void]$seen.Add($bitmap.GetPixel($x, $y).ToArgb()) }
+        }
+        $colors = $seen.Count
+        if ($null -eq $firstDrawn -and $colors -ge 20) { $firstDrawn = $started.Elapsed.TotalSeconds }
+        if ($second % 5 -eq 0 -or $second -eq 2) { $bitmap.Save("$output\window-$($second.ToString('00'))s.png") }
+        $graphics.Dispose()
+        $bitmap.Dispose()
+        if ($null -ne $firstDrawn -and $second -ge 25) { break }
+    }
+
+    if (-not (Get-Process 'ChromaRGBConnect.Service' -ErrorAction SilentlyContinue)) { throw 'The lighting service is not running.' }
+    if ($null -eq $firstDrawn) { throw "The window stayed blank. Only $colors colors were found in it." }
+    Write-Host ("The window was first seen drawn after {0:n1} seconds, with {1} colors at the end." -f $firstDrawn, $colors)
+}
+finally {
+    Copy-Item "$env:LOCALAPPDATA\ChromaConnect\logs\*" $output -ErrorAction SilentlyContinue
+    Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
+}

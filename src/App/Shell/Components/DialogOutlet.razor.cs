@@ -4,6 +4,7 @@
 
 using ChromaConnect.App.Shell.Services;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace ChromaConnect.App.Shell.Components;
 
@@ -18,10 +19,40 @@ public partial class DialogOutlet
     [Inject]
     public required DialogService DialogService { get; set; }
 
+    private ElementReference _container;
+    private Guid _focusedDialog;
+
+    /// <inheritdoc/>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var current = DialogService.Dialogs.LastOrDefault().Key;
+
+        if (current == _focusedDialog)
+        {
+            return;
+        }
+
+        _focusedDialog = current;
+
+        if (current != Guid.Empty)
+        {
+            // Keyboard input must reach the dialog instead of the page behind it.
+            await _container.FocusAsync(preventScroll: true);
+        }
+    }
+
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         DialogService.DialogsChanged += DialogsChanged;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            DialogService.Close();
+        }
     }
 
     private void DialogsChanged()

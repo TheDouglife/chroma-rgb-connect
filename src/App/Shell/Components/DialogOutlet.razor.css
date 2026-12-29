@@ -3,6 +3,7 @@
 /* See the LICENSE file in the project root for more information. */
 
 .dialog-container {
+    outline: none;
     position: fixed;
     inset: 0px;
     display: flex;

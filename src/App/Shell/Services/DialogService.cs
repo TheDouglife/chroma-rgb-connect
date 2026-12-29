@@ -13,7 +13,7 @@ namespace ChromaConnect.App.Shell.Services;
 public class DialogService
 {
     private readonly List<KeyValuePair<Guid, RenderFragment>> _dialogs = [];
-    private readonly List<TaskCompletionSource<dynamic>> _tasks = [];
+    private readonly Dictionary<Guid, TaskCompletionSource<bool>> _tasks = [];
 
     /// <summary>
     /// The dialogs.
@@ -56,13 +56,11 @@ public class DialogService
     /// Shows a warning dialog.
     /// </summary>
     /// <param name="message">The warning message.</param>
-    /// <returns>A <see cref="Task"/>.</returns>
-    public Task<dynamic> ShowWarning(string message)
+    /// <returns><see langword="true"/> if the user confirmed the warning.</returns>
+    public Task<bool> ShowWarning(string message)
     {
-        AddDialog<WarningDialog>(new() { { "Message", message } });
-
-        var task = new TaskCompletionSource<dynamic>();
-        _tasks.Add(task);
+        var task = new TaskCompletionSource<bool>();
+        _tasks.Add(AddDialog<WarningDialog>(new() { { "Message", message } }), task);
 
         return task.Task;
     }
@@ -70,24 +68,30 @@ public class DialogService
     /// <summary>
     /// Closes the current dialog.
     /// </summary>
-    public void Close(dynamic? result = null)
+    /// <param name="confirmed">If the user confirmed the dialog.</param>
+    public void Close(bool confirmed = false)
     {
+        if (_dialogs.Count == 0)
+        {
+            return;
+        }
+
+        var key = _dialogs[^1].Key;
         _dialogs.RemoveAt(_dialogs.Count - 1);
 
-        var task = _tasks.LastOrDefault();
-
-        if (task != null && task.Task != null && !task.Task.IsCompleted)
+        if (_tasks.Remove(key, out var task))
         {
-            _tasks.Remove(task);
-            task.SetResult(result);
+            task.SetResult(confirmed);
         }
 
         DialogsChanged?.Invoke();
     }
 
-    private void AddDialog<TDialog>(Dictionary<string, object> parameters) where TDialog : IComponent
+    private Guid AddDialog<TDialog>(Dictionary<string, object> parameters) where TDialog : IComponent
     {
-        _dialogs.Add(new(Guid.NewGuid(), builder =>
+        var key = Guid.NewGuid();
+
+        _dialogs.Add(new(key, builder =>
         {
             builder.OpenComponent<TDialog>(0);
 
@@ -100,5 +104,7 @@ public class DialogService
         }));
 
         DialogsChanged?.Invoke();
+
+        return key;
     }
 }

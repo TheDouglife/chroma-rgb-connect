@@ -60,7 +60,7 @@ public partial class VendorList
 
             var confirmed = await DialogService.ShowWarning($"Controlling {vendor.Name} lighting carries an increased risk of permanently damaging the hardware. Only turn it on if you accept that risk.");
 
-            if (confirmed == null)
+            if (!confirmed)
             {
                 vendor.Enabled = false;
                 StateHasChanged();

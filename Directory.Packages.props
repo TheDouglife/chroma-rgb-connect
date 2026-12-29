@@ -8,7 +8,9 @@
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="8.2.2" />
     <PackageVersion Include="BlazorDesktop" Version="9.0.2" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="10.0.130" />
+    <!-- BlazorDesktop 9 is built against version 9 of this package and crashes at startup with version 10. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="9.0.120" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView" Version="10.0.16" />
     <PackageVersion Include="CommonTypeUnions" Version="1.0.1" />
     <PackageVersion Include="Google.Protobuf" Version="3.37.1" />
     <PackageVersion Include="Grpc.AspNetCore" Version="2.85.0" />

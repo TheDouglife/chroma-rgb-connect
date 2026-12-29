@@ -19,11 +19,32 @@ if (-not (Test-Path "$appFolder\runtimes\win-x64\native\ChromaConnect.OpenRGB.ex
 }
 if (Get-ChildItem $appFolder -Recurse -Filter 'WinRing0*') { throw 'The flagged WinRing0 driver is still installed.' }
 
-Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes
 Add-Type @'
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class NativeWindow {
+    private delegate bool EnumWindowsCallback(IntPtr window, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int size);
+    public static List<string> Describe(uint owner) {
+        var result = new List<string>();
+        EnumWindows((window, _) => {
+            GetWindowThreadProcessId(window, out var id);
+            if (id == owner) {
+                var name = new StringBuilder(256);
+                GetClassName(window, name, name.Capacity);
+                GetWindowRect(window, out var r);
+                result.Add($"visible={IsWindowVisible(window)} size={r.Right - r.Left}x{r.Bottom - r.Top} class={name}");
+            }
+            return true;
+        }, IntPtr.Zero);
+        return result;
+    }
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
@@ -73,6 +94,26 @@ try {
     Write-Host ("The window was first seen drawn after {0:n1} seconds, with {1} colors at the end." -f $firstDrawn, $colors)
 }
 finally {
+    Write-Host '--- Windows of the app'
+    [NativeWindow]::Describe([uint32]$app.Id) | Write-Host
+    Write-Host '--- Text in the window'
+    try {
+        if (-not $app.HasExited -and $app.MainWindowHandle -ne 0) {
+            $root = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            $root.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) |
+                ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique -First 80 | Write-Host
+        }
+    }
+    catch { Write-Host "The window text could not be read: $_" }
+    Write-Host '--- WebView2'
+    Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object | ForEach-Object { Write-Host "$($_.Count) processes" }
+    foreach ($log in Get-ChildItem "$env:LOCALAPPDATA\ChromaConnect\logs" -File -Recurse -ErrorAction SilentlyContinue) {
+        Write-Host "--- $($log.Name)"
+        Get-Content $log.FullName -Tail 60 | Write-Host
+    }
+    Write-Host '--- Windows error events'
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+        Select-Object -First 5 | ForEach-Object { Write-Host $_.Message }
     Copy-Item "$env:LOCALAPPDATA\ChromaConnect\logs\*" $output -ErrorAction SilentlyContinue
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }

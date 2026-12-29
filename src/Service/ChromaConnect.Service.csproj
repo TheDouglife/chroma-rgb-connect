@@ -27,8 +27,8 @@
 
   <!-- The engine is an external process, so it must be copied next to the service in every build and publish output. -->
   <ItemGroup>
-    <Content Include="..\Native\ChromaConnect.Native.OpenRGB\runtimes\win-x64\native\*"
-             Link="runtimes\win-x64\native\%(Filename)%(Extension)"
+    <Content Include="..\Native\ChromaConnect.Native.OpenRGB\runtimes\win-x64\native\**"
+             Link="runtimes\win-x64\native\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
              Pack="false" />

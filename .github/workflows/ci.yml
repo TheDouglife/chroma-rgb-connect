@@ -149,6 +149,7 @@ jobs:
 
           Remove-Item $certificatePath -Force
       - name: Install and start the app
+        timeout-minutes: 10
         shell: pwsh
         run: ./.github/scripts/smoke-test.ps1
       - name: Upload smoke test results

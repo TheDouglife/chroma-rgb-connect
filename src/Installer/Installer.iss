@@ -20,6 +20,11 @@ SetupIconFile={#PublishDir}\wwwroot\favicon.ico
 LicenseFile={#LicenseFile}
 MissingRunOnceIdsWarning=no
 
+[InstallDelete]
+; Clear the previous engine, including the WinRing0 driver that Windows Defender flags.
+Type: filesandordirs; Name: "{app}\runtimes\win-x64\native"
+Type: filesandordirs; Name: "{app}\runtimes\win-x86\native"
+
 [Files]
 Source: "{#PublishDir}\**"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion; Excludes: "VC_redist.x64.exe,VC_redist.x86.exe"
 Source: "{#PublishDir}\VC_redist.x64.exe"; DestName: "vc_redist.x64.exe"; Flags: dontcopy

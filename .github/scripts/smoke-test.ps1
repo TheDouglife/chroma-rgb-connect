@@ -7,13 +7,17 @@ New-Item -ItemType Directory -Force $output | Out-Null
 
 $installer = Get-ChildItem 'src/Installer/bin' -Filter 'ChromaRGBConnectSetup-*.exe' -Recurse |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
-$install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$output\install.log" -Wait -PassThru
+$install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$output\install.log" -PassThru
+# Start-Process -Wait would also wait for the lighting service, which the installer leaves running.
+$null = $install.Handle
+if (-not $install.WaitForExit(300000)) { throw 'The installer did not finish within five minutes.' }
 if ($install.ExitCode -ne 0) { throw "The installer exited with code $($install.ExitCode)." }
 
 $appFolder = Join-Path $env:ProgramFiles 'Chroma RGB Connect'
 if (-not (Test-Path "$appFolder\runtimes\win-x64\native\ChromaConnect.OpenRGB.exe")) {
     throw 'The installed app has no lighting engine.'
 }
+if (Get-ChildItem $appFolder -Recurse -Filter 'WinRing0*') { throw 'The flagged WinRing0 driver is still installed.' }
 
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 Add-Type @'
@@ -63,6 +67,8 @@ try {
     }
 
     if (-not (Get-Process 'ChromaRGBConnect.Service' -ErrorAction SilentlyContinue)) { throw 'The lighting service is not running.' }
+    if (-not (Get-Process 'ChromaConnect.OpenRGB' -ErrorAction SilentlyContinue)) { throw 'The lighting engine is not running.' }
+    if (-not (Get-NetTCPConnection -LocalPort 22742 -State Listen -ErrorAction SilentlyContinue)) { throw 'The lighting engine does not accept connections.' }
     if ($null -eq $firstDrawn) { throw "The window stayed blank. Only $colors colors were found in it." }
     Write-Host ("The window was first seen drawn after {0:n1} seconds, with {1} colors at the end." -f $firstDrawn, $colors)
 }

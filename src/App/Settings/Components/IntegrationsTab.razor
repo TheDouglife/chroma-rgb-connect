@@ -5,4 +5,27 @@
 <h2>Hardware brands</h2>
 <p class="note-text">Turn on the brands in this PC, then choose Apply and scan.</p>
 
+@if (!s_pawnIOInstalled)
+{
+    <p class="note-text">Memory and some motherboards also need the free <a href="https://pawnio.eu/">PawnIO driver</a>. Install it, then restart Windows.</p>
+}
+
 <VendorList />
+
+@code {
+    // The lighting engine reaches memory and motherboard lighting through this driver.
+    private static readonly bool s_pawnIOInstalled = IsPawnIOInstalled();
+
+    private static bool IsPawnIOInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
+        using var localMachine = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64);
+        using var key = localMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO");
+
+        return key != null;
+    }
+}

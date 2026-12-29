@@ -6,7 +6,8 @@
 - Rounded corners, sharp text on mixed-scale monitors and no white flash at startup on Windows 11.
 - The lighting service keeps running and retries when the engine or Razer Synapse is missing or stops.
 - Less work for static effects, and one failing device no longer stops the others from updating.
-- Nearly 1,000 more device names and 31 more brands are listed, ready for the OpenRGB 1.1 engine. Existing installs get them without losing their settings.
+- Moved from OpenRGB 0.9 to 1.1. The WinRing0 driver that Windows Defender flags is gone. Memory and some motherboards now need the separate PawnIO driver from https://pawnio.eu/.
+- Nearly 1,000 more device names and 31 more brands are listed. Existing installs get them without losing their settings.
 - Esc closes dialogs, and closing the hardware risk warning always leaves the brand off.
 - Update checks and Report issue now use this repository.
 - Moved from .NET 8, which is out of support, to .NET 10.

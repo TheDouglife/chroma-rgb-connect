@@ -32,7 +32,7 @@ internal sealed class Job : IDisposable
             nLength = (uint)Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES))
         };
 
-        var jobHandle = PInvoke.CreateJobObject(securityAttributes, "ChromaConnect.SDK.OpenRGB");
+        var jobHandle = PInvoke.CreateJobObject(securityAttributes, null);
 
         if (jobHandle.IsInvalid)
         {

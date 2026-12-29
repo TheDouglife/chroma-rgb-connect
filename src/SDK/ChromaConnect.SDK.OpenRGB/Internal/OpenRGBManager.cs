@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using ChromaConnect.SDK.OpenRGB.Internal.Windows;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -19,8 +20,8 @@ internal sealed partial class OpenRGBManager : IDisposable
 
     public OpenRGBManager()
     {
+        // Closing the job ends every process in it, so it must only ever hold the engine and never this process.
         _job = new();
-        _job.AssignProcess(Process.GetCurrentProcess());
     }
 
     public void UpdateConfigFile(JsonNode config)
@@ -37,8 +38,20 @@ internal sealed partial class OpenRGBManager : IDisposable
     {
         if (_process == null)
         {
-            _process = CreateProcess();
-            _process.Start();
+            var process = CreateProcess();
+
+            try
+            {
+                process.Start();
+                _job.AssignProcess(process);
+            }
+            catch
+            {
+                process.Dispose();
+                throw;
+            }
+
+            _process = process;
         }
     }
 
@@ -46,8 +59,7 @@ internal sealed partial class OpenRGBManager : IDisposable
     {
         if (_process != null)
         {
-            _process.Kill();
-            _process.Dispose();
+            TryKill(_process);
             _process = null;
         }
 
@@ -55,7 +67,22 @@ internal sealed partial class OpenRGBManager : IDisposable
 
         foreach (var process in processes)
         {
-            process.Kill();
+            TryKill(process);
+        }
+    }
+
+    private static void TryKill(Process process)
+    {
+        using (process)
+        {
+            try
+            {
+                process.Kill();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                // The process already exited, or it belongs to another user.
+            }
         }
     }
 
@@ -79,8 +106,6 @@ internal sealed partial class OpenRGBManager : IDisposable
             Directory.CreateDirectory(configPath);
         }
 
-        configPath = $"{configPath}";
-
         var arguments = new string[]
         {
             "--server",
@@ -90,10 +115,10 @@ internal sealed partial class OpenRGBManager : IDisposable
             $"--config \"{configPath}\""
         };
 
-        process.StartInfo.FileName = "cmd.exe";
-        process.StartInfo.UseShellExecute = true;
-        process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-        process.StartInfo.Arguments = $"/C \"\"{FindExecutablePath()}\" {string.Join(' ', arguments)}\"";
+        process.StartInfo.FileName = FindExecutablePath();
+        process.StartInfo.UseShellExecute = false;
+        process.StartInfo.CreateNoWindow = true;
+        process.StartInfo.Arguments = string.Join(' ', arguments);
 
         return process;
     }

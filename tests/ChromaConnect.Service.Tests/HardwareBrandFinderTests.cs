@@ -25,6 +25,12 @@ public sealed class HardwareBrandFinderTests
     }
 
     [Fact]
+    public void AStreamDeckDoesNotTurnOnItsBrand()
+    {
+        Assert.Empty(HardwareBrandFinder.Recognize([], [], [@"USB\VID_0FD9&PID_0080\A00SA3232MA4T2"]));
+    }
+
+    [Fact]
     public void IgnoresDamagedInput()
     {
         var table = Smbios((2, 0x04, "ASUSTeK COMPUTER INC."));

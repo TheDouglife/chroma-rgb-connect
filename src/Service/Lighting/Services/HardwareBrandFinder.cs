@@ -65,6 +65,8 @@ public sealed partial class HardwareBrandFinder : IHardwareBrandFinder
         [0x8086] = "Intel"
     };
 
+    // Elgato is left out on purpose. The engine replaces the button pictures of a Stream Deck with plain colors, so that
+    // brand must only be turned on by hand.
     private static readonly Dictionary<int, string> s_usbVendors = new()
     {
         [0x041E] = "Creative",
@@ -75,7 +77,6 @@ public sealed partial class HardwareBrandFinder : IHardwareBrandFinder
         [0x0951] = "HyperX",
         [0x0B05] = "ASUS",
         [0x0CF2] = "Lian Li",
-        [0x0FD9] = "Elgato",
         [0x1038] = "SteelSeries",
         [0x10F5] = "Turtle Beach",
         [0x1462] = "MSI",

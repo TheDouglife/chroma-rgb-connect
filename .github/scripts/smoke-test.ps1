@@ -30,6 +30,7 @@ public static class NativeWindow {
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
@@ -188,6 +189,8 @@ function Click-Item([string]$name) {
     if ($name -eq 'Help') { Start-Sleep -Seconds 2 }
     $bounds = $item.Current.BoundingRectangle
     Write-Host "Clicking $name at $bounds"
+    $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    if ($bounds.X + $bounds.Width / 2 -ge $screen.Width -or $bounds.Y + $bounds.Height / 2 -ge $screen.Height) { throw "$name is outside of the screen of $($screen.Width)x$($screen.Height)." }
     [NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
     [NativeWindow]::SetCursorPos([int]($bounds.X + $bounds.Width / 2), [int]($bounds.Y + $bounds.Height / 2)) | Out-Null
     Start-Sleep -Milliseconds 300
@@ -231,6 +234,9 @@ function Start-Again {
     Wait-Window $true 'Starting the app again did not show its window.'
 }
 $mainWindow = $app.MainWindowHandle
+# The screen of the build machine is only 1024 pixels wide, so the buttons on the right start outside of it.
+[NativeWindow]::SetWindowPos($mainWindow, [IntPtr]::Zero, 0, 0, 980, 700, 0) | Out-Null
+Start-Sleep -Seconds 1
 Click-Item 'Minimize'
 Wait-Window $false 'Minimizing did not hide the window in the system tray.'
 Start-Again

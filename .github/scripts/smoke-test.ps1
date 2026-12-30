@@ -121,6 +121,10 @@ finally {
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
 
+foreach ($notice in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'licenses\GPL-2.0.txt') {
+    if (-not (Test-Path "$appFolder\$notice")) { throw "$notice is not installed." }
+}
+
 # The menus are not on the first-run pages, so go through those first. Then real mouse clicks on File and Exit must close
 # the app. The title bar around the menus also drags the window, which once swallowed the clicks.
 $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)

@@ -1,0 +1,126 @@
+THIRD-PARTY NOTICES
+
+Chroma RGB Connect is published under the MIT License in LICENSE.txt. It is based on and includes the components
+below. Full license texts that are not printed here are in the "licenses" folder.
+
+
+BASED ON
+
+Chroma Control - https://github.com/ChromaControl/ChromaControl
+Copyright (c) Chroma Control Contributors. MIT License, see LICENSE.txt.
+
+
+BUNDLED PROGRAM: OPENRGB
+
+OpenRGB 1.1 - https://gitlab.com/CalcProgrammer1/OpenRGB
+Copyright (c) Adam Honse (CalcProgrammer1) and the OpenRGB contributors.
+GNU General Public License, version 2, see licenses/GPL-2.0.txt.
+
+OpenRGB is a separate program that Chroma RGB Connect starts and talks to over a local network connection. It is the
+official Windows build of release 1.1 (commit 8e16de27858cf2be6af54a33ce003df74cb9fd3e) without changes, except that
+the file OpenRGB.exe is named ChromaConnect.OpenRGB.exe. Its complete source code is at
+https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/release_1.1 and is also attached to each Chroma RGB Connect release
+that includes it, at https://github.com/TheDouglife/chroma-rgb-connect/releases
+
+The OpenRGB build comes with these libraries:
+
+- Qt 6.8.3 (Qt6*.dll, imageformats, platforms, styles). Copyright (C) The Qt Company Ltd. and other contributors.
+  GNU Lesser General Public License, version 3, see licenses/LGPL-3.0.txt and licenses/GPL-3.0.txt.
+  Source code: https://download.qt.io/archive/qt/6.8/6.8.3/
+- libusb (libusb-1.0.dll). Copyright holders are listed in licenses/libusb-AUTHORS.txt.
+  GNU Lesser General Public License, version 2.1, see licenses/LGPL-2.1.txt.
+  Source code: https://github.com/libusb/libusb
+- HIDAPI (hidapi-hotplug.dll). Copyright (c) 2010, Alan Ott, Signal 11 Software.
+  Used under its BSD-style license, see licenses/hidapi.txt.
+- PawnIO modules and library (*.bin, PawnIOLib.dll). Copyright (C) namazso.
+  GNU Lesser General Public License, version 2.1, see licenses/LGPL-2.1.txt.
+  Source code: https://github.com/namazso/PawnIO.Modules and https://github.com/namazso/PawnIOLib
+- DirectX Shader Compiler (dxcompiler.dll, dxil.dll). Copyright (c) Microsoft Corporation and the LLVM contributors.
+  See licenses/DirectXShaderCompiler.txt.
+
+
+OPTIONAL DRIVER: PAWNIO
+
+The PawnIO driver is not part of the installer. If you turn on memory lighting, the installer downloads its official
+setup program from https://github.com/namazso/PawnIO.Setup. Copyright (C) namazso. GNU General Public License,
+version 2 or later, with an exception for programs that use it through its device interface.
+
+
+LIBRARIES UNDER THE MIT LICENSE
+
+- .NET, ASP.NET Core, Entity Framework Core and Microsoft.Extensions. Copyright (c) .NET Foundation and Contributors,
+  Copyright (c) Microsoft Corporation.
+- BlazorDesktop and CommonTypeUnions. Copyright (c) .NET Extension Contributors.
+- NetSparkle and NetSparkleUpdater.Chaos.NaCl. Copyright (c) 2024 Deadpikle and earlier contributors.
+- NReco.Logging.File. Copyright (c) 2017-2024 Vitalii Fedorchenko and contributors.
+- AsmResolver. Copyright (c) Washi 2016-2024.
+- Newtonsoft.Json. Copyright (c) 2007 James Newton-King.
+- Humanizer. Copyright (c) .NET Foundation and Contributors.
+- Mono.TextTemplating. Copyright (c) Mikayla Hutchinson.
+- Octicons (icons). Copyright (c) GitHub Inc.
+
+Permission ishereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+LIBRARIES UNDER THE APACHE LICENSE, VERSION 2.0
+
+See licenses/Apache-2.0.txt.
+
+- gRPC for .NET. Copyright 2019 The gRPC Authors.
+- MediatR 12. Copyright Jimmy Bogard.
+- Model Context Protocol C# SDK. Copyright Model Context Protocol, a Series of LF Projects, LLC.
+- OpenTelemetry .NET. Copyright The OpenTelemetry Authors.
+- SQLitePCLRaw. Copyright 2014-2024 SourceGear, LLC. It includes SQLite, which is in the public domain.
+
+
+LIBRARIES UNDER THE BSD 3-CLAUSE LICENSE
+
+- Protocol Buffers. Copyright 2008 Google Inc.
+- Polly. Copyright (c) 2015-2024, App vNext.
+- Microsoft Edge WebView2 SDK. Copyright (C) Microsoft Corporation. See licenses/WebView2.txt.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the copyright holder nor the names of its
+      contributors may be used to endorse or promote products derived from
+      this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+MICROSOFT VISUAL C++ REDISTRIBUTABLE
+
+The installer runs Microsoft's own Visual C++ setup programs where needed. They are licensed by Microsoft under the
+terms shown by those programs.

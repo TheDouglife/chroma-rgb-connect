@@ -187,10 +187,19 @@ jobs:
             exit 1
           fi
           cp "$installer" release/ChromaRGBConnectSetup-latest.exe
+      # The GPL requires the source code of the bundled OpenRGB to be offered next to the installer that contains it.
+      - name: Add the OpenRGB source code
+        shell: bash
+        run: |
+          file=release/OpenRGB-1.1-source.tar.gz
+          curl -fsSL --retry 5 -o "$file" https://gitlab.com/CalcProgrammer1/OpenRGB/-/archive/release_1.1/OpenRGB-release_1.1.tar.gz
+          [ "$(gunzip -c "$file" | git get-tar-commit-id)" = 8e16de27858cf2be6af54a33ce003df74cb9fd3e ]
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release/**/ChromaRGBConnectSetup-*.exe
+          files: |
+            release/**/ChromaRGBConnectSetup-*.exe
+            release/OpenRGB-1.1-source.tar.gz
 
   package-check:
     runs-on: ubuntu-latest

@@ -16,6 +16,7 @@
 - The File, View and Help menu items work with the mouse. Clicks on them were taken as dragging the window.
 - Esc closes dialogs, and closing the hardware risk warning always leaves the brand off.
 - Update checks and Report issue now use this repository.
+- Credits the Chroma Control Contributors, whose MIT-licensed code this app is based on, and includes the licenses of OpenRGB and the other bundled components.
 - Moved from .NET 8, which is out of support, to .NET 10.
 
 ## 1.0.4

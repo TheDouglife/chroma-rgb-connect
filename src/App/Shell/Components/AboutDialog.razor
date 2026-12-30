@@ -16,6 +16,9 @@
         <Row Center="true" Margin="Row.MarginType.None">
             <a href="https://github.com/TheDouglife/chroma-rgb-connect/releases">Release notes</a>
         </Row>
+        <Row Center="true" Margin="Row.MarginType.None">
+            <button type="button" class="about-link" @onclick="OpenLicense">License and open source notices</button>
+        </Row>
         <Row Center="true">
             @if (UpdateService.IsDevelopmentMode())
             {

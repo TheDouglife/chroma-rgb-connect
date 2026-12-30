@@ -75,4 +75,6 @@ Pull requests should include focused tests or an explanation of why tests are no
 
 ## License
 
-Chroma RGB Connect is licensed under the [MIT License](LICENSE).
+Chroma RGB Connect is licensed under the [MIT License](LICENSE). It is based on [Chroma Control](https://github.com/ChromaControl/ChromaControl) by the Chroma Control Contributors, also under the MIT License.
+
+The installer includes [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) 1.1, a separate program under the GNU General Public License, version 2. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for it and the other components.

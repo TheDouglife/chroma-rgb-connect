@@ -2,6 +2,24 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
+.about-app-logo {
+    margin-top: 24px;
+}
+
+.about-link {
+    padding: 0;
+    border: 0;
+    color: var(--foreground-color-default);
+    font: inherit;
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}
+
+    .about-link:hover {
+        color: var(--foreground-color-accent);
+    }
+
 .update-spin-icon {
     animation: spin 1s linear infinite;
     fill: currentColor;

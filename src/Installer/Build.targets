@@ -51,6 +51,14 @@
           SkipUnchangedFiles="true" />
 
     <ItemGroup>
+      <NoticeFiles Include="$(MSBuildThisFileDirectory)..\..\LICENSE.txt" />
+      <NoticeFiles Include="$(MSBuildThisFileDirectory)..\..\THIRD-PARTY-NOTICES.txt" />
+      <LicenseTexts Include="$(MSBuildThisFileDirectory)..\..\licenses\*.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NoticeFiles)" DestinationFolder="$(InstallerInputDir)" />
+    <Copy SourceFiles="@(LicenseTexts)" DestinationFolder="$(InstallerInputDir)licenses" />
+
+    <ItemGroup>
       <DebugFiles Include="$(InstallerInputDir)\*.pdb"/>
       <DocumentFiles Include="$(InstallerInputDir)\*.xml"/>
       <InstallerFiles Include="$(PublishDir)\ChromaRGBConnectSetup-*.exe"/>

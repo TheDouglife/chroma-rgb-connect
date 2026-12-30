@@ -4,6 +4,7 @@
 
 .license-text {
     font-family: var(--font-family-monospace);
+    font-size: 12px;
     white-space: pre-wrap;
     margin-top: 0;
     margin-bottom: var(--spacing-double);

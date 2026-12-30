@@ -41,22 +41,33 @@
 }
 
 .led {
+    --unlit: #262a33;
     width: 14px;
     height: 14px;
     border-radius: 3px;
-    background: #262a33;
-}
-
-.lit .led {
+    background: var(--led, var(--unlit));
+    box-shadow: 0 0 14px 1px var(--led, transparent);
     transition: background-color 90ms linear;
-    box-shadow: 0 0 14px 1px currentColor;
 }
 
-.lit .led-0 { color: var(--led-0); background: var(--led-0); }
-.lit .led-1 { color: var(--led-1); background: var(--led-1); }
-.lit .led-2 { color: var(--led-2); background: var(--led-2); }
-.lit .led-3 { color: var(--led-3); background: var(--led-3); }
-.lit .led-4 { color: var(--led-4); background: var(--led-4); }
+.compact {
+    gap: 14px;
+    padding: 20px 24px;
+}
+
+    .compact .strip {
+        grid-template-columns: minmax(120px, 200px) 1fr 40px;
+    }
+
+    .compact .leds {
+        gap: 5px;
+    }
+
+    .compact .led {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+    }
 
 .preview-note {
     margin: 0;
@@ -64,7 +75,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lit .led {
+    .led {
         transition: none;
     }
 }

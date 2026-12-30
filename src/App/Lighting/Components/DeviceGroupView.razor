@@ -3,7 +3,11 @@
 @* See the LICENSE file in the project root for more information. *@
 
 <div class="workspace">
-    <nav class="sidebar" aria-label="Devices">
+    <nav class="sidebar" aria-label="Lighting">
+        <button type="button" class="group home @(_showHome ? "active" : "")" aria-current="@(_showHome ? "page" : null)" @onclick="() => _showHome = true">
+            <DeviceIcon Type="home" />
+            <span class="group-name">Home</span>
+        </button>
         <div class="sidebar-header">
             <h2>Devices</h2>
             @if (_groups.Count > 0)
@@ -14,7 +18,7 @@
         <div class="sidebar-list">
             @foreach (var group in _groups)
             {
-                <button @key="group.Name" type="button" class="group @(group.Name == _activeGroup?.Name ? "active" : "")" aria-current="@(group.Name == _activeGroup?.Name ? "page" : null)" @onclick="() => SelectGroup(group)">
+                <button @key="group.Name" type="button" class="group @(IsActive(group) ? "active" : "")" aria-current="@(IsActive(group) ? "page" : null)" @onclick="() => OpenGroup(group)">
                     <DeviceIcon Type="@group.Type" />
                     <span class="group-text">
                         <span class="group-name" title="@group.Name">@group.Name</span>
@@ -26,7 +30,11 @@
         <StatusPanel />
     </nav>
     <main class="stage">
-        @if (_activeGroup != null && _activeDevice != null)
+        @if (_showHome && _groups.Count > 0)
+        {
+            <EffectDashboard />
+        }
+        else if (_activeGroup != null && _activeDevice != null)
         {
             <header class="stage-header">
                 <div class="stage-title">

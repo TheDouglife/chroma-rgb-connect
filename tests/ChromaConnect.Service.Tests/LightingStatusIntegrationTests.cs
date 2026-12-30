@@ -2,6 +2,7 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Lighting;
 using ChromaConnect.Common.Protos.Status;
 using ChromaConnect.Service.Lighting.Services;
@@ -44,17 +45,40 @@ public sealed class LightingStatusIntegrationTests : IClassFixture<ServiceWebApp
     }
 
     [Fact]
-    public async Task ColorStreamSendsPublishedColors()
+    public async Task LightStreamSendsPublishedLights()
     {
         using var channel = CreateChannel();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 
-        _factory.Services.GetRequiredService<ColorFeed>().Publish([System.Drawing.Color.FromArgb(0x12, 0x34, 0x56)]);
+        var lights = new DeviceLights { Index = 3, Name = "Fans" };
+        lights.Colors.Add(0x123456u);
 
-        using var call = new StatusGrpc.StatusGrpcClient(channel).StreamColors(new(), cancellationToken: timeout.Token);
+        var frame = new LightsFrame();
+        frame.Devices.Add(lights);
+
+        _factory.Services.GetRequiredService<LightFeed>().Publish(frame);
+
+        using var call = new EffectsGrpc.EffectsGrpcClient(channel).StreamLights(new(), cancellationToken: timeout.Token);
 
         Assert.True(await call.ResponseStream.MoveNext(timeout.Token));
-        Assert.Equal([0x123456u], call.ResponseStream.Current.Colors);
+        Assert.Equal(frame, call.ResponseStream.Current);
+    }
+
+    [Fact]
+    public async Task ChangedEffectIsBroughtIntoRangeAndRemembered()
+    {
+        using var channel = CreateChannel();
+
+        var client = new EffectsGrpc.EffectsGrpcClient(channel);
+        var expected = new Effect { Kind = EffectKind.Starlight, Color = 0xFF8800, Speed = 100, Brightness = 1 };
+
+        Assert.Equal(expected, await client.SetEffectAsync(new() { Kind = EffectKind.Starlight, Color = 0xFF8800, Speed = 900, Brightness = 0 }));
+        Assert.Equal(expected, await client.GetEffectAsync(new()));
+
+        using var restarted = new EffectStore(_factory.Services.GetRequiredService<IServiceScopeFactory>());
+        await restarted.LoadAsync(CancellationToken.None);
+
+        Assert.Equal(expected, restarted.Current);
     }
 
     [Fact]

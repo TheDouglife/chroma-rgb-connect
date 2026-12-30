@@ -16,11 +16,8 @@ namespace ChromaConnect.Service.Lighting.Services;
 /// </summary>
 public class StatusService : StatusGrpc.StatusGrpcBase
 {
-    private static readonly TimeSpan s_frameInterval = TimeSpan.FromMilliseconds(80);
-
     private readonly IOpenRGBService _openRGBService;
     private readonly ISynapseService _synapseService;
-    private readonly ColorFeed _colorFeed;
     private readonly IHardwareBrandFinder _brandFinder;
 
     /// <summary>
@@ -28,13 +25,11 @@ public class StatusService : StatusGrpc.StatusGrpcBase
     /// </summary>
     /// <param name="openRGBService">The <see cref="IOpenRGBService"/>.</param>
     /// <param name="synapseService">The <see cref="ISynapseService"/>.</param>
-    /// <param name="colorFeed">The <see cref="ColorFeed"/>.</param>
     /// <param name="brandFinder">The <see cref="IHardwareBrandFinder"/>.</param>
-    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, ColorFeed colorFeed, IHardwareBrandFinder brandFinder)
+    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, IHardwareBrandFinder brandFinder)
     {
         _openRGBService = openRGBService;
         _synapseService = synapseService;
-        _colorFeed = colorFeed;
         _brandFinder = brandFinder;
     }
 
@@ -81,43 +76,5 @@ public class StatusService : StatusGrpc.StatusGrpcBase
         response.Names.AddRange(_brandFinder.Find().Select(brand => brand.Name));
 
         return Task.FromResult(response);
-    }
-
-    /// <summary>
-    /// Streams the colors that Synapse is sending. Frames are only written when they change.
-    /// </summary>
-    /// <param name="request">The <see cref="StatusRequest"/>.</param>
-    /// <param name="responseStream">The <see cref="IServerStreamWriter{T}"/>.</param>
-    /// <param name="context">The <see cref="ServerCallContext"/>.</param>
-    /// <returns>A <see cref="Task"/>.</returns>
-    public override async Task StreamColors(StatusRequest request, IServerStreamWriter<ColorFrame> responseStream, ServerCallContext context)
-    {
-        using var timer = new PeriodicTimer(s_frameInterval);
-        System.Drawing.Color[] previous = [];
-
-        try
-        {
-            do
-            {
-                var latest = _colorFeed.Latest;
-
-                if (ReferenceEquals(latest, previous) || latest.AsSpan().SequenceEqual(previous))
-                {
-                    continue;
-                }
-
-                previous = latest;
-
-                var frame = new ColorFrame();
-                frame.Colors.AddRange(latest.Select(color => (uint)(color.ToArgb() & 0xFFFFFF)));
-
-                await responseStream.WriteAsync(frame, context.CancellationToken);
-            }
-            while (await timer.WaitForNextTickAsync(context.CancellationToken));
-        }
-        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
-        {
-            // The client disconnected.
-        }
     }
 }

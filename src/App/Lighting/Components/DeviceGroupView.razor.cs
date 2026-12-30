@@ -40,6 +40,8 @@ public partial class DeviceGroupView : IDisposable
     private Common.Protos.Lighting.DeviceGroup? _activeGroup;
     private Common.Protos.Lighting.Device? _activeDevice;
 
+    private bool _showHome = true;
+
     private StatusResponse? Status => StatusMonitor.Current;
 
     /// <inheritdoc/>
@@ -63,6 +65,18 @@ public partial class DeviceGroupView : IDisposable
     private static string Describe(Common.Protos.Lighting.DeviceGroup group)
     {
         return string.IsNullOrWhiteSpace(group.Vendor) ? group.Type : $"{group.Type} by {group.Vendor}";
+    }
+
+    private bool IsActive(Common.Protos.Lighting.DeviceGroup group)
+    {
+        return !_showHome && group.Name == _activeGroup?.Name;
+    }
+
+    private Task OpenGroup(Common.Protos.Lighting.DeviceGroup group)
+    {
+        _showHome = false;
+
+        return SelectGroup(group);
     }
 
     private void OnChanged()

@@ -2,26 +2,22 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
-<div class="preview @(_lit ? "lit" : "")" style="@_colorStyle" role="img" aria-label="@(_lit ? "Live preview of the colors Razer Synapse is sending" : "No colors received from Razer Synapse yet")">
-    @foreach (var zone in Zones)
+<div class="preview @(Compact ? "compact" : "")" style="@_colorStyle" role="img" aria-label="@(_lit ? "Live view of your lights" : "The lights are dark")">
+    @foreach (var strip in GetVisibleStrips())
     {
-        <div class="strip" @key="zone.Index">
-            <span class="strip-name">@zone.Name</span>
+        <div class="strip" @key="(strip.Device, strip.Offset, strip.Name)">
+            <span class="strip-name" title="@strip.Name">@strip.Name</span>
             <span class="leds">
-                @for (var i = 0; i < Math.Min(zone.LedCount, MaximumLedsPerZone); i++)
+                @for (var i = 0; i < Math.Min(strip.Count, MaximumLedsPerStrip); i++)
                 {
-                    <i class="led led-@((_offsets.GetValueOrDefault(zone.Index) + i) % ColorCount)"></i>
+                    <i class="led" style="--led: var(--d@(strip.Device)-@(strip.Offset + i))"></i>
                 }
             </span>
-            <span class="strip-count">@(zone.LedCount == 0 ? "Not set" : zone.LedCount)</span>
+            <span class="strip-count">@(strip.Count == 0 ? "Not set" : strip.Count)</span>
         </div>
     }
-    @if (Zones.Count == 0)
+    @if (Strips?.Count == 0)
     {
         <p class="preview-note">This device did not report any LEDs.</p>
-    }
-    else if (!_lit)
-    {
-        <p class="preview-note">The preview lights up when Razer Synapse sends an effect.</p>
     }
 </div>

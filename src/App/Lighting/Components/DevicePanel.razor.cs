@@ -59,6 +59,23 @@ public partial class DevicePanel
         }
     }
 
+    private IReadOnlyList<LightStrip> Strips
+    {
+        get
+        {
+            var strips = new List<LightStrip>();
+            var offset = 0;
+
+            foreach (var zone in _zones.OrderBy(zone => zone.Index))
+            {
+                strips.Add(new(zone.Name, DeviceIndex, offset, zone.LedCount));
+                offset += zone.LedCount;
+            }
+
+            return strips;
+        }
+    }
+
     private static bool IsResizable(DeviceZone zone)
     {
         return zone.MinimumLeds != zone.MaximumLeds;

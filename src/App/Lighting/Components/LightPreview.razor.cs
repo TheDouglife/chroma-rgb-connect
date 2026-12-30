@@ -3,38 +3,59 @@
 // See the LICENSE file in the project root for more information.
 
 using BlazorDesktop.Wpf;
-using ChromaConnect.Common.Protos.Lighting;
-using ChromaConnect.Common.Protos.Status;
+using ChromaConnect.Common.Protos.Effects;
 using Grpc.Core;
 using Microsoft.AspNetCore.Components;
+using System.Text;
 using System.Windows;
 
 namespace ChromaConnect.App.Lighting.Components;
 
 /// <summary>
-/// Shows the LEDs of a device in the colors Synapse is sending.
+/// A row of LEDs in the preview.
+/// </summary>
+/// <param name="Name">The name to show.</param>
+/// <param name="Device">The index of the device.</param>
+/// <param name="Offset">The number of LEDs on the device before this row.</param>
+/// <param name="Count">The number of LEDs.</param>
+public sealed record LightStrip(string Name, int Device, int Offset, int Count);
+
+/// <summary>
+/// Shows LEDs in the colors they have right now.
 /// </summary>
 public partial class LightPreview : IDisposable
 {
-    private const int ColorCount = 5;
-    private const int MaximumLedsPerZone = 60;
+    private const int MaximumLedsPerStrip = 60;
 
     private readonly CancellationTokenSource _disposed = new();
-    private readonly Dictionary<int, int> _offsets = [];
+    private IReadOnlyList<LightStrip> _allDevices = [];
     private string? _colorStyle;
     private bool _lit;
+    private Effect? _effect;
 
     /// <summary>
-    /// The zones to draw.
+    /// The rows to draw, or <see langword="null"/> for one row for each device.
     /// </summary>
-    [Parameter, EditorRequired]
-    public required IReadOnlyList<DeviceZone> Zones { get; set; }
+    [Parameter]
+    public IReadOnlyList<LightStrip>? Strips { get; set; }
 
     /// <summary>
-    /// The <see cref="StatusGrpc.StatusGrpcClient"/>.
+    /// If the rows should take little space.
+    /// </summary>
+    [Parameter]
+    public bool Compact { get; set; }
+
+    /// <summary>
+    /// Occurs when the lights show a different effect than before.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Effect> EffectChanged { get; set; }
+
+    /// <summary>
+    /// The <see cref="EffectsGrpc.EffectsGrpcClient"/>.
     /// </summary>
     [Inject]
-    public required StatusGrpc.StatusGrpcClient StatusClient { get; set; }
+    public required EffectsGrpc.EffectsGrpcClient EffectsClient { get; set; }
 
     /// <summary>
     /// The <see cref="BlazorDesktopWindow"/>.
@@ -45,20 +66,17 @@ public partial class LightPreview : IDisposable
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
-        _ = FollowColors(_disposed.Token);
+        _ = FollowLights(_disposed.Token);
     }
 
-    /// <inheritdoc/>
-    protected override void OnParametersSet()
+    /// <summary>
+    /// Makes sure that a faintly lit LED never looks darker than one that is off.
+    /// </summary>
+    /// <param name="color">The color, packed as 0xRRGGBB.</param>
+    /// <returns>The CSS color.</returns>
+    public static string ToScreenColor(uint color)
     {
-        // The service repeats the five colors over the whole device, not per zone.
-        var offset = 0;
-
-        foreach (var zone in Zones.OrderBy(zone => zone.Index))
-        {
-            _offsets[zone.Index] = offset % ColorCount;
-            offset += zone.LedCount;
-        }
+        return $"#{Math.Max((color >> 16) & 0xFF, 0x26):x2}{Math.Max((color >> 8) & 0xFF, 0x2A):x2}{Math.Max(color & 0xFF, 0x33):x2}";
     }
 
     /// <inheritdoc/>
@@ -70,13 +88,18 @@ public partial class LightPreview : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private async Task FollowColors(CancellationToken cancellationToken)
+    private IReadOnlyList<LightStrip> GetVisibleStrips()
+    {
+        return Strips ?? _allDevices;
+    }
+
+    private async Task FollowLights(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                using var call = StatusClient.StreamColors(new(), cancellationToken: cancellationToken);
+                using var call = EffectsClient.StreamLights(new(), cancellationToken: cancellationToken);
 
                 await foreach (var frame in call.ResponseStream.ReadAllAsync(cancellationToken))
                 {
@@ -99,16 +122,41 @@ public partial class LightPreview : IDisposable
         }
     }
 
-    private void Show(ColorFrame frame)
+    private async Task Show(LightsFrame frame)
     {
+        if (frame.Effect != null && !frame.Effect.Equals(_effect))
+        {
+            _effect = frame.Effect;
+
+            await EffectChanged.InvokeAsync(frame.Effect);
+        }
+
         // Nobody can see the preview while the window is minimized, so do not spend time drawing it.
         if (Window.WindowState == WindowState.Minimized)
         {
             return;
         }
 
-        _lit = frame.Colors.Any(color => color != 0);
-        _colorStyle = string.Join(';', frame.Colors.Select((color, index) => $"--led-{index}:#{color:x6}"));
+        _allDevices = [.. frame.Devices.Select(device => new LightStrip(device.Name, device.Index, 0, device.Colors.Count))];
+        _lit = frame.Devices.Any(device => device.Colors.Any(color => color != 0));
+
+        var style = new StringBuilder();
+
+        foreach (var strip in GetVisibleStrips())
+        {
+            var colors = frame.Devices.FirstOrDefault(device => device.Index == strip.Device)?.Colors;
+            var end = Math.Min(strip.Offset + Math.Min(strip.Count, MaximumLedsPerStrip), colors?.Count ?? 0);
+
+            for (var led = strip.Offset; led < end; led++)
+            {
+                if (colors![led] != 0)
+                {
+                    style.Append($"--d{strip.Device}-{led}:{ToScreenColor(colors[led])};");
+                }
+            }
+        }
+
+        _colorStyle = style.ToString();
 
         StateHasChanged();
     }

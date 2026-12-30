@@ -1,5 +1,5 @@
 <p align="center">
-	<img src="social.png" alt="Chroma RGB Connect logo and RGB lighting hardware" width="960">
+	<img src="social.png" alt="Chroma RGB Connect, one app for your PC's lights, with or without Razer Synapse. Beside it, the app's Home screen shows a motherboard, memory and a graphics card lit in red and orange." width="960">
 </p>
 
 <p align="center">
@@ -11,30 +11,39 @@
 
 # Chroma RGB Connect
 
-Connect supported third-party RGB lighting hardware to Razer Synapse through OpenRGB, then manage it from one Windows desktop app.
+Chroma RGB Connect controls the RGB lights in your Windows PC from one app, even when the parts come from different brands. Let them follow Razer Synapse, or use the effects built into the app.
 
-> **Current release:** `1.0.7` for Windows x64
+**[Download the installer](https://github.com/TheDouglife/chroma-rgb-connect/releases/latest)** · [Website](https://thedouglife.github.io/chroma-rgb-connect/) · [Release notes](release-notes.md)
 
 ## What it does
 
-- Bridges supported third-party lighting devices into Razer Synapse.
-- Uses OpenRGB to detect and communicate with compatible hardware.
-- Runs a local lighting service alongside the desktop control app.
-- Includes an installer that starts the service and app after setup.
-- Checks for the Microsoft Visual C++ runtime and WebView2 during installation.
+- **Shows your hardware with its live lights.** The Home screen draws each device and the colors it has right now. You can use your own picture of a device instead, and it stays on your PC.
+- **Follows Razer Synapse.** Your other lights match the effect you choose in Synapse. This is the default.
+- **Has its own effects.** Wave, Fire, Starlight, Spectrum, Breathing and Static work without Synapse, with settings such as color, speed and brightness.
+- **Finds your brands.** The app recognizes many of the brands in your PC and turns them on for you. Memory and brands with a known hardware risk stay off until you turn them on.
+- **Works with AI assistants.** Apps that support MCP, such as Claude Desktop, can list your devices and change the effect. This is off until you turn it on in **Settings**.
 
-Hardware support depends on the devices and providers supported by the bundled OpenRGB integration. See the [issues](https://github.com/TheDouglife/chroma-rgb-connect/issues) for compatibility questions and reports.
+<p align="center">
+	<img src=".github/images/home.webp" alt="The Home screen with the Starlight effect in blue. Cards show a motherboard with two light rings, two memory sticks and a graphics card. A panel on the right holds the effects, color, speed and brightness." width="960">
+</p>
+
+<p align="center"><sub>The Home screen, with sample lighting.</sub></p>
+
+## Will it work with my hardware?
+
+The app reaches your lights through [OpenRGB](https://openrgb.org/) 1.1, which lists devices from more than 130 brands. A listed device can still behave differently on your PC. If yours doesn't respond, check the [issues](https://github.com/TheDouglife/chroma-rgb-connect/issues) or open a new one.
+
+Memory (RAM) lighting needs an extra driver called PawnIO. Tick **Control memory lighting** in the installer to add it.
 
 ## Install
 
-### Recommended: Windows installer
+You need 64-bit Windows 10 or later. Razer Synapse is optional.
 
-1. Download the latest [`ChromaConnectSetup` installer](https://thedouglife.github.io/chroma-rgb-connect/installer/) or choose an installer from the [GitHub Releases](https://github.com/TheDouglife/chroma-rgb-connect/releases) page.
-2. Run the installer as an administrator.
-3. Complete the prerequisite checks if the Microsoft Visual C++ runtime or Microsoft Edge WebView2 Runtime is missing.
-4. Launch **Chroma RGB Connect** and follow the in-app setup flow.
+1. Download the installer from the [latest release](https://github.com/TheDouglife/chroma-rgb-connect/releases/latest).
+2. Run it, and allow it to make changes when Windows asks. If the Microsoft Visual C++ runtime or WebView2 is missing, it helps you install them.
+3. Open **Chroma RGB Connect** and follow the setup steps.
 
-The installer targets 64-bit Windows and is intended for Windows 10 or later. Close other RGB control utilities if they conflict with the devices you want Chroma RGB Connect to manage.
+Close other RGB apps first, because two apps controlling the same lights can conflict.
 
 ## Development
 

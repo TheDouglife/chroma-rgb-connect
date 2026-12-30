@@ -1,6 +1,7 @@
 # Release Notes
 
 ## 1.1.0
+- New app icon, and a redesigned About window that also says when an update check fails.
 - New home screen that draws your hardware with its live lights, and built-in effects for all your devices: Wave, Fire, Starlight, Spectrum, Breathing, Static and Off, with color, speed and brightness. They work without Razer Synapse, which stays the default.
 - You can use your own picture of each device. It stays on your PC, and the live colors glow behind it.
 - AI assistants that support MCP can list your devices and change the effect. This is off until you turn it on in Settings, under AI assistants.

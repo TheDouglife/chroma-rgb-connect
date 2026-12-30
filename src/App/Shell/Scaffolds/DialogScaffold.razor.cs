@@ -49,6 +49,12 @@ public partial class DialogScaffold
     public string? Title { get; set; }
 
     /// <summary>
+    /// What screen readers call the dialog, when it has no title to show.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>
     /// The cancel text of the dialog.
     /// </summary>
     [Parameter]

@@ -11,8 +11,10 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The about dialog.
 /// </summary>
-public partial class AboutDialog
+public partial class AboutDialog : IDisposable
 {
+    private UpdateState _status = new("neutral", string.Empty, null, UpdateAction.None);
+
     /// <summary>
     /// The <see cref="UpdateService"/>.
     /// </summary>
@@ -28,12 +30,57 @@ public partial class AboutDialog
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
+        _status = GetStatus();
+
         UpdateService.StateChanged += UpdateServiceStateChanged;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        UpdateService.StateChanged -= UpdateServiceStateChanged;
+
+        GC.SuppressFinalize(this);
     }
 
     private void UpdateServiceStateChanged()
     {
-        InvokeAsync(StateHasChanged);
+        InvokeAsync(() =>
+        {
+            _status = GetStatus();
+
+            StateHasChanged();
+        });
+    }
+
+    private UpdateState GetStatus()
+    {
+        if (UpdateService.IsDevelopmentMode())
+        {
+            return new("neutral", "Development build", "Updates are turned off.", UpdateAction.None);
+        }
+
+        if (UpdateService.IsCheckingForUpdate())
+        {
+            return new("busy", "Checking for updates...", null, UpdateAction.None);
+        }
+
+        if (UpdateService.IsDownloadingUpdate())
+        {
+            return new("busy", "Downloading update...", $"Version {UpdateService.GetLatestVersion()}", UpdateAction.None);
+        }
+
+        if (UpdateService.GetLatestVersion() is { } latestVersion)
+        {
+            return new("good", "Update ready", $"Version {latestVersion}", UpdateAction.Install);
+        }
+
+        if (UpdateService.DidLastCheckFail())
+        {
+            return new("busy", "Couldn't check for updates", "Check your internet connection.", UpdateAction.Check);
+        }
+
+        return new("good", "You have the latest version", null, UpdateAction.Check);
     }
 
     private void OpenLicense()
@@ -47,4 +94,13 @@ public partial class AboutDialog
 
         await Task.Delay(500);
     }
+
+    private enum UpdateAction
+    {
+        None,
+        Check,
+        Install
+    }
+
+    private sealed record UpdateState(string Dot, string Title, string? Detail, UpdateAction Action);
 }

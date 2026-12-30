@@ -41,7 +41,7 @@
 
 .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     gap: 8px;
 }
 
@@ -49,8 +49,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 10px;
-    padding: 10px 10px 9px;
+    padding: 14px 6px 12px;
+    text-align: center;
     border: 1px solid var(--border-color-muted);
     border-radius: 6px;
 }
@@ -76,21 +78,6 @@
     .tile:has(input:focus-visible) {
         outline: 2px solid var(--foreground-color-default);
         outline-offset: 2px;
-    }
-
-.sample {
-    display: flex;
-    gap: 3px;
-    padding: 9px 8px;
-    border-radius: 3px;
-    background: #0e1014;
-}
-
-    .sample i {
-        flex: 1;
-        height: 10px;
-        border-radius: 2px;
-        background: var(--led, #262a33);
     }
 
 .note {

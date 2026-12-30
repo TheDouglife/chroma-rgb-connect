@@ -4,7 +4,6 @@
 
 using ChromaConnect.App.Lighting.Commands;
 using ChromaConnect.App.Lighting.Queries;
-using ChromaConnect.Common.Lighting;
 using ChromaConnect.Common.Protos.Effects;
 using Grpc.Core;
 using MediatR;
@@ -18,12 +17,9 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class EffectDashboard
 {
-    private const int SampleLeds = 12;
-    private const double SampleTime = 1.6;
-
     private static readonly (EffectKind Kind, string Name)[] s_options =
     [
-        (EffectKind.Synapse, "Razer Synapse"),
+        (EffectKind.Synapse, "Synapse"),
         (EffectKind.Wave, "Wave"),
         (EffectKind.Fire, "Fire"),
         (EffectKind.Starlight, "Starlight"),
@@ -45,8 +41,6 @@ public partial class EffectDashboard
         ("Pink", 0xFF2090),
         ("White", 0xFFFFFF)
     ];
-
-    private static readonly double[] s_samplePositions = EffectRenderer.GetPositions([SampleLeds]);
 
     private Effect? _effect;
     private bool _pending;
@@ -73,26 +67,6 @@ public partial class EffectDashboard
         {
             // The live preview brings the effect once the service answers.
         }
-    }
-
-    private uint[] GetSample(EffectKind kind)
-    {
-        // Spectrum and breathing give all lights one color at a time, so their sample shows the colors over time.
-        var effect = new Effect { Kind = kind, Color = _effect!.Color, Speed = 50, Brightness = 100 };
-
-        if (kind == EffectKind.Synapse)
-        {
-            return [.. Enumerable.Repeat(0x44D62Cu, SampleLeds)];
-        }
-
-        if (kind is EffectKind.Spectrum or EffectKind.Breathing)
-        {
-            var cycle = kind == EffectKind.Spectrum ? 12.0 : 4.0;
-
-            return [.. Enumerable.Range(0, SampleLeds).Select(i => EffectRenderer.Render(effect, cycle * i / SampleLeds, [0], 1)[0])];
-        }
-
-        return EffectRenderer.Render(effect, SampleTime, s_samplePositions, 1);
     }
 
     private void OnEffectChanged(Effect effect)

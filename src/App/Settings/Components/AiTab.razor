@@ -12,8 +12,10 @@
 
 @if (_allowed)
 {
-    <h3>Connect your AI app</h3>
+    <div class="connect">
+        <h3>Connect your AI app</h3>
+        <Button Style="Button.StyleType.Secondary" @onclick="Copy">@(_copied ? "Copied" : "Copy")</Button>
+    </div>
     <p class="note-text">Add this to the MCP server settings of an app that supports MCP, such as Claude Desktop. Then restart that app.</p>
     <pre class="config">@s_configuration</pre>
-    <Button Style="Button.StyleType.Secondary" @onclick="Copy">@(_copied ? "Copied" : "Copy")</Button>
 }

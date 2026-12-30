@@ -76,7 +76,14 @@ public partial class LightPreview : IDisposable
     /// <returns>The CSS color.</returns>
     public static string ToScreenColor(uint color)
     {
-        return $"#{Math.Max((color >> 16) & 0xFF, 0x26):x2}{Math.Max((color >> 8) & 0xFF, 0x2A):x2}{Math.Max(color & 0xFF, 0x33):x2}";
+        var red = (color >> 16) & 0xFF;
+        var green = (color >> 8) & 0xFF;
+        var blue = color & 0xFF;
+
+        // The brighter the light, the less of the unlit grey shows, so that colors stay pure.
+        var unlit = 255 - Math.Max(red, Math.Max(green, blue));
+
+        return $"#{Math.Max(red, 0x26 * unlit / 255):x2}{Math.Max(green, 0x2A * unlit / 255):x2}{Math.Max(blue, 0x33 * unlit / 255):x2}";
     }
 
     /// <inheritdoc/>

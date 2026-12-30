@@ -17,12 +17,7 @@
                 {
                     <label class="tile">
                         <input type="radio" name="effect" checked="@(_effect.Kind == option.Kind)" @onchange="() => Change(effect => effect.Kind = option.Kind)" />
-                        <span class="sample" aria-hidden="true">
-                            @foreach (var color in GetSample(option.Kind))
-                            {
-                                <i style="@(color == 0 ? null : $"--led:{LightPreview.ToScreenColor(color)}")"></i>
-                            }
-                        </span>
+                        <EffectIcon Kind="option.Kind" Color="_effect.Color" Active="@(_effect.Kind == option.Kind)" />
                         <span class="tile-name">@option.Name</span>
                     </label>
                 }

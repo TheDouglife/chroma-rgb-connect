@@ -1,0 +1,96 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+/* Black in both themes, like the preview, because light needs a dark background. */
+.badge {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #0e1014;
+}
+
+svg {
+    border-radius: 50%;
+}
+
+.wheel {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: conic-gradient(#ff2d2d, #ffb000, #e6ff00, #2de05a, #1fd0ff, #3b5bff, #a03cff, #ff2d9b, #ff2d2d);
+}
+
+g,
+path {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* Only the running effect moves. */
+@media (prefers-reduced-motion: no-preference) {
+    .active .wheel,
+    .active .sync {
+        animation: turn 8s linear infinite;
+    }
+
+    .active .wave {
+        animation: hue 5s linear infinite;
+    }
+
+    .active .flame {
+        transform-origin: bottom;
+        animation: flicker 1.6s ease-in-out infinite alternate;
+    }
+
+    .active .star {
+        animation: fade 2.4s ease-in-out infinite alternate;
+    }
+
+    .active .late {
+        animation-delay: -1.3s;
+    }
+
+    .active .later {
+        animation-delay: -2.1s;
+    }
+
+    .active .breath {
+        animation: fade 2.4s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes hue {
+    to {
+        filter: hue-rotate(-360deg);
+    }
+}
+
+@keyframes flicker {
+    33% {
+        transform: scale(1.04, .94);
+    }
+
+    66% {
+        transform: scale(.97, 1.04);
+    }
+
+    to {
+        transform: scale(1.03, .97);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: .25;
+    }
+}

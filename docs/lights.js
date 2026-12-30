@@ -107,6 +107,38 @@ const ambient = () => {
 setInterval(() => { if (!document.hidden && !still.matches) ambient(); }, 120);
 addEventListener('lights', ambient);
 
+// Where the visitor is in the story: 0 at the top, then 1 to 4 for the stops of the tour.
+const tour = byId('tour'), stops = [...tour.querySelectorAll('li')];
+const room = () => tour.offsetHeight - innerHeight;
+export const journey = () => {
+  const top = tour.getBoundingClientRect().top;
+  return top > 0 ? Math.max(0, 1 - top / innerHeight) : 1 + Math.min(1, -top / room()) * (stops.length - 1);
+};
+const mark = () => { const now = Math.max(1, Math.round(journey())) - 1; stops.forEach((stop, i) => stop.classList.toggle('now', i === now)); };
+tour.classList.add('live');
+stops.forEach((stop, i) => stop.querySelector('button').addEventListener('click', () => {
+  scrollTo({ top: scrollY + tour.getBoundingClientRect().top + room() * i / (stops.length - 1), behavior: still.matches ? 'auto' : 'smooth' });
+}));
+addEventListener('scroll', mark, { passive: true });
+addEventListener('resize', mark);
+mark();
+
+// Questions for an assistant of the visitor's choice. The question goes in the link, and on the clipboard for those that ignore it.
+const prompt = byId('prompt'), copied = byId('copied'), questions = [...document.querySelectorAll('#ask button')];
+for (const button of questions) button.addEventListener('click', () => {
+  prompt.value = button.value;
+  questions.forEach(other => other.setAttribute('aria-pressed', other === button));
+});
+for (const link of document.querySelectorAll('.assistants a')) {
+  const base = link.getAttribute('href');
+  const open = () => {
+    if (base.endsWith('=')) link.href = base + encodeURIComponent(prompt.value);
+    navigator.clipboard?.writeText(prompt.value).then(() => { copied.textContent = `Question copied. If ${link.textContent} opens empty, paste it there.`; }, () => {});
+  };
+  link.addEventListener('click', open);
+  link.addEventListener('auxclick', open);
+}
+
 // The assistant example: each request changes the lights on this page.
 const chat = byId('chat');
 if (chat) {

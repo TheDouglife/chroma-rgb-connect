@@ -3,6 +3,7 @@ import * as T from './vendor/three.js';
 import { colorOf, journey, step, stillAt } from './lights.js';
 
 const FLOOR = -2.36;
+const desktop = new Set(['keyboard', 'mouse', 'mat', 'headset']);
 const small = matchMedia('(max-width: 820px)');
 
 // Where the camera stands for each part of the story: position, target, and how far the desk moves aside for the text.
@@ -10,7 +11,7 @@ const views = [
   { eye: [4.9, 1.7, 12.2], look: [.2, -.62, .6], aside: .23 },
   { eye: [4.1, .75, 3.9], look: [1.25, .1, -.5], aside: .2 },
   { eye: [-2.6, .35, 4.1], look: [-.45, -.55, 0], aside: .2 },
-  { eye: [2.9, 1.05, 8.3], look: [1.0, -2.2, 3.1], aside: .22 },
+  { eye: [3.6, .7, 9.2], look: [1.25, -1.75, 2.5], aside: .24 },
   { eye: [6.4, 1.9, 12.6], look: [.2, -.7, .6], aside: .23 }
 ];
 
@@ -163,7 +164,7 @@ export const start = (canvas, still) => {
   caps.forEach((matrix, i) => keys.setMatrixAt(i, matrix));
   desk.add(keys);
   const mouse = new T.Group();
-  mouse.position.set(2.35, 0, .02); mouse.rotation.y = -.12;
+  mouse.position.set(2.42, .03, .02); mouse.rotation.y = -.12;
   desk.add(mouse);
   const shell = new T.CylinderGeometry(1, 1, 1, 48, 12);
   const body = shell.attributes.position;
@@ -178,6 +179,38 @@ export const start = (canvas, still) => {
   for (let i = 0; i < 64; i++) {
     const a = i / 64 * Math.PI * 2, turn = Math.atan2(Math.cos(a) * .5, -Math.sin(a) * .285);
     led('mouse', i, i / 64, 51, new T.Matrix4().multiplyMatrices(mouse.matrixWorld, place(Math.cos(a) * .275, .035, Math.sin(a) * .48, .055, .022, .03, [0, -turn, 0])));
+  }
+
+  // ---- Mouse mat with a lit edge
+  const matW = 1.5, matD = 1.5, corner = .14, round = Math.PI * corner / 2, sideX = matW - 2 * corner, sideZ = matD - 2 * corner;
+  add(box(matW, .035, matD, .017), dark, 2.42, .02, .02, desk);
+  for (let i = 0; i < 84; i++) {
+    let along = i / 84 * (2 * (sideX + sideZ) + 4 * round), side = 0;
+    for (; along > (side % 2 ? sideZ : sideX) + round; side++) along -= (side % 2 ? sideZ : sideX) + round;
+    const length = side % 2 ? sideZ : sideX, bend = Math.max(0, along - length) / corner, run = Math.min(along, length);
+    // One side and its corner, turned a quarter for each next side
+    const x = -length / 2 + run + Math.sin(bend) * corner, z = -(side % 2 ? matW : matD) / 2 + corner - Math.cos(bend) * corner;
+    const turn = -side * Math.PI / 2, cos = Math.cos(turn), sin = Math.sin(turn);
+    led('mat', i, i / 84, 52, new T.Matrix4().multiplyMatrices(desk.matrixWorld, place(2.42 + x * cos + z * sin, .042, .02 - x * sin + z * cos, .074, .02, .028, [0, turn - bend, 0])));
+  }
+
+  // ---- Headset on its stand
+  const headset = new T.Group(), soft = new T.MeshStandardMaterial({ color: 0x59606d, metalness: .2, roughness: .45 });
+  headset.position.set(2.5, FLOOR, 1.72); headset.rotation.y = -1;
+  scene.add(headset); headset.updateMatrixWorld();
+  add(new T.CylinderGeometry(.36, .4, .06, 48), metal, 0, .03, 0, headset);
+  add(new T.CylinderGeometry(.035, .035, 1.4, 16), metal, 0, .72, 0, headset);
+  add(box(.4, .06, .2, .03), plastic, 0, 1.43, 0, headset);
+  const band = new T.CatmullRomCurve3([[-.5, .8], [-.52, 1.12], [-.37, 1.4], [0, 1.52], [.37, 1.4], [.52, 1.12], [.5, .8]].map(([x, y]) => new T.Vector3(x, y, 0)));
+  add(new T.TubeGeometry(band, 48, .045, 12), soft, 0, 0, 0, headset).scale.z = 2.1;
+  for (const side of [-1, 1]) {
+    add(new T.CylinderGeometry(.27, .29, .16, 48), soft, side * .47, .74, 0, headset).rotation.z = -side * Math.PI / 2;
+    add(new T.CylinderGeometry(.25, .22, .12, 48), dark, side * .34, .74, 0, headset).rotation.z = -side * Math.PI / 2;
+    add(new T.CylinderGeometry(.14, .14, .02, 48), metal, side * .555, .74, 0, headset).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 32; i++) {
+      const a = i / 32 * Math.PI * 2;
+      led('headset', i, i / 32, 53, new T.Matrix4().multiplyMatrices(headset.matrixWorld, place(side * .555, .74 + Math.cos(a) * .2, Math.sin(a) * .2, .02, .03, .044, [a, 0, 0])));
+    }
   }
 
   const leds = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff }), lights.length);
@@ -197,7 +230,8 @@ export const start = (canvas, still) => {
   const lamps = [
     lamp('fans', 1.3, .8, .1, 5, 6, one => one.seed <= 3), lamp('fans', -.6, -1.5, .3, 4, 5, one => one.seed > 3),
     lamp('memory', .4, 1.05, .05, 2.6, 3.5), lamp('card', -.6, -.4, 1.0, 3, 4),
-    lamp('strip', 0, 1.9, .8, 3, 5), lamp('keyboard', -.3, FLOOR + .7, 3.1, 2.6, 4)
+    lamp('strip', 0, 1.9, .8, 3, 5), lamp('keyboard', -.3, FLOOR + .7, 3.1, 2.6, 4),
+    lamp('mat', 2.1, FLOOR + .5, 2.9, 1.4, 2.6)
   ];
 
   // ---- Desk surface with a soft reflection
@@ -269,7 +303,7 @@ export const start = (canvas, still) => {
       // Pure blue looks darker than pure green, so even out what the eye sees a little.
       return paint.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).multiplyScalar(factor);
     };
-    lights.forEach((light, i) => leds.setColorAt(i, paintLight(light, light.kind === 'keyboard' || light.kind === 'mouse' ? .8 : .96)));
+    lights.forEach((light, i) => leds.setColorAt(i, paintLight(light, desktop.has(light.kind) ? .8 : .96)));
     leds.instanceColor.needsUpdate = true;
     for (const { light, power, members } of lamps) {
       let r = 0, g = 0, b = 0;

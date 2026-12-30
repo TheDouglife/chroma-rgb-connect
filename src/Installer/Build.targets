@@ -22,8 +22,6 @@
            Text="MCP publish output not found at $(McpPublishDir). Ensure publish completed before building installer." />
         <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\..\VC_redist.x64.exe')"
           Text="Missing VC++ redistributable at ../../VC_redist.x64.exe. Add VC_redist.x64.exe to the repository root before building the installer." />
-        <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\..\VC_redist.x86.exe')"
-          Text="Missing VC++ redistributable at ../../VC_redist.x86.exe. Add VC_redist.x86.exe to the repository root before building the installer." />
 
     <RemoveDir Directories="$(InstallerInputDir)"
                Condition="Exists('$(InstallerInputDir)')" />
@@ -34,7 +32,6 @@
       <ServicePublishFiles Include="$(ServicePublishDir)**\*" />
       <McpPublishFiles Include="$(McpPublishDir)**\*" />
       <VCRuntimePrereqFiles Include="$(MSBuildThisFileDirectory)..\..\VC_redist.x64.exe" />
-      <VCRuntimePrereqFiles Include="$(MSBuildThisFileDirectory)..\..\VC_redist.x86.exe" />
     </ItemGroup>
 
     <Copy SourceFiles="@(McpPublishFiles)"
@@ -75,6 +72,19 @@
 
   <Target Name="CompileInstaller">
 
+    <!-- An update writes over the old files and does not remove any, so the installer must delete these itself. -->
+    <PropertyGroup>
+      <UnusedFilesList>$(MSBuildProjectExtensionsPath)unused-files.iss</UnusedFilesList>
+    </PropertyGroup>
+    <ItemGroup>
+      <UnusedInstalledFile Include="@(UnusedFrameworkFile)" />
+      <!-- %2A is the wildcard for the .NET version in the name of a second copy. -->
+      <UnusedInstalledFile Include="mscordaccore_%2A.dll" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(UnusedFilesList)"
+                      Lines="@(UnusedInstalledFile->'Type: files%3B Name: &quot;{app}\%(Identity)&quot;')"
+                      Overwrite="true" />
+
     <Message Text="Generating installer executable. This process might take a while."
              Importance="High"/>
 
@@ -87,6 +97,7 @@
                    /DAuthors=&quot;$(Authors)&quot; ^
                    /DObjDir=&quot;$(MSBuildProjectExtensionsPath)&quot; ^
                    /DPublishDir=&quot;$(InstallerInputDir)&quot; ^
+                   /DUnusedFilesList=&quot;$(UnusedFilesList)&quot; ^
                    /DLicenseFile=&quot;$(MSBuildThisFileDirectory)../../LICENSE.txt&quot; $(InnoSetupArguments)"/>
     
     <RemoveDir Directories="$(PublishDir)"/>

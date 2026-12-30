@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
+    <!-- Nothing here uses the Windows Runtime, and its library alone is 57 MB. -->
+    <IncludeWindowsSDKRefFrameworkReferences>false</IncludeWindowsSDKRefFrameworkReferences>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <AssemblyTitle>Chroma RGB Connect Service</AssemblyTitle>
     <AssemblyName>ChromaRGBConnect.Service</AssemblyName>
@@ -9,6 +11,11 @@
     <SelfContained>false</SelfContained>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- The web defaults reserve memory for a busy server. This runs in the background on someone's PC all day. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- Skips measuring the code while it starts, which would only pay off in long calculations. -->
+    <TieredPGO>false</TieredPGO>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 

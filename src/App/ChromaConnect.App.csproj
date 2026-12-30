@@ -10,6 +10,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- The web defaults reserve memory for a busy server. This is an app with one window. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- Skips measuring the code while it starts, which would only pay off in long calculations. -->
+    <TieredPGO>false</TieredPGO>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -19,6 +23,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" />
     <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="NetSparkleUpdater.SparkleUpdater" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
@@ -30,5 +35,42 @@
   <ItemGroup>
     <ProjectReference Include="..\Common\ChromaConnect.Common.csproj" />
   </ItemGroup>
+
+  <!--
+    The Windows Runtime library is 57 MB, and only the window uses a few of its types: to follow the Windows theme and to
+    capture itself. This keeps those types and drops the rest. All other files stay whole, because WPF does not support trimming.
+  -->
+  <UsingTask TaskName="ILLink" AssemblyFile="$(PkgMicrosoft_NET_ILLink_Tasks)\tools\net\ILLink.Tasks.dll" />
+  <Target Name="TrimWindowsRuntimeLibrary"
+          BeforeTargets="_PrepareForReadyToRunCompilation"
+          Condition="'$(SelfContained)' == 'true'">
+    <PropertyGroup>
+      <_TrimmedFolder>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)trimmed\</_TrimmedFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <_TrimInput Include="@(ResolvedFileToPublish->WithMetadataValue('PostprocessAssembly', 'true'))" TrimMode="copy" />
+      <_TrimInput Condition="'%(Filename)' == 'Microsoft.Windows.SDK.NET'" TrimMode="link" />
+      <_WindowsRuntimeLibrary Include="@(_TrimInput->WithMetadataValue('TrimMode', 'link'))" />
+      <_TrimRoot Include="ChromaConnect.App;BlazorDesktop;Microsoft.Web.WebView2.Wpf" RootMode="All" />
+    </ItemGroup>
+    <Error Condition="'@(_WindowsRuntimeLibrary->Count())' != '1'" Text="Microsoft.Windows.SDK.NET.dll was not found, so it cannot be trimmed." />
+
+    <RemoveDir Directories="$(_TrimmedFolder)" />
+    <ILLink AssemblyPaths="@(_TrimInput)"
+            RootAssemblyNames="@(_TrimRoot)"
+            TrimMode="copy"
+            DefaultAction="copy"
+            RemoveSymbols="true"
+            Warn="0"
+            NoWarn="$(NoWarn)"
+            OutputDirectory="$(_TrimmedFolder)"
+            ToolExe="$([System.IO.Path]::GetFileName($(DOTNET_HOST_PATH)))"
+            ToolPath="$([System.IO.Path]::GetDirectoryName($(DOTNET_HOST_PATH)))" />
+
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(_WindowsRuntimeLibrary)" />
+      <ResolvedFileToPublish Include="@(_WindowsRuntimeLibrary->'$(_TrimmedFolder)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
 
 </Project>

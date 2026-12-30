@@ -130,6 +130,19 @@ if (-not [BitConverter]::ToString([IO.File]::ReadAllBytes("$appFolder\ChromaConn
 }
 Write-Host 'The installed app has the current icon.'
 
+# How heavy the app is while nothing happens.
+$size = (Get-ChildItem $appFolder -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+Write-Host ("The installed app takes {0:n0} MB. The installer is {1:n0} MB." -f $size, ($installer.Length / 1MB))
+$before = @{}
+$watched = Get-Process 'ChromaConnect.App', 'ChromaRGBConnect.Service', 'ChromaConnect.OpenRGB'
+$watched | ForEach-Object { $before[$_.Id] = $_.TotalProcessorTime.TotalMilliseconds }
+Start-Sleep -Seconds 15
+foreach ($process in $watched) {
+    $process.Refresh()
+    Write-Host ("{0}: {1:n2}% of one processor core, {2:n0} MB private memory, {3:n0} MB working set" -f $process.Name,
+        (($process.TotalProcessorTime.TotalMilliseconds - $before[$process.Id]) / 150), ($process.PrivateMemorySize64 / 1MB), ($process.WorkingSet64 / 1MB))
+}
+
 foreach ($notice in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'licenses\GPL-2.0.txt') {
     if (-not (Test-Path "$appFolder\$notice")) { throw "$notice is not installed." }
 }
@@ -215,10 +228,16 @@ try {
 finally { $mcp | Stop-Process -Force -ErrorAction SilentlyContinue }
 
 # Install again with memory lighting, which adds a driver and a scheduled task.
+# These stand for files of an older version, which an update must delete.
+$oldFiles = "$appFolder\Microsoft.AspNetCore.Mvc.Core.dll", "$appFolder\mscordaccore_amd64_amd64_10.0.0.0.dll", "$appFolder\runtimes\win-x64\native\dxcompiler.dll"
+Set-Content $oldFiles 'old'
 $install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=memorylighting', "/LOG=$output\install-memory.log" -PassThru
 $null = $install.Handle
 if (-not $install.WaitForExit(300000)) { throw 'The second installation did not finish within five minutes.' }
 if ($install.ExitCode -ne 0) { throw "The second installation exited with code $($install.ExitCode)." }
+
+$leftBehind = @($oldFiles | Where-Object { Test-Path $_ })
+if ($leftBehind) { throw "The update did not delete $($leftBehind -join ', ')." }
 
 $taskName = 'Chroma RGB Connect Service'
 $task = Get-ScheduledTask -TaskName $taskName

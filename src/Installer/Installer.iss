@@ -36,11 +36,12 @@ Type: files; Name: "{app}\memory-lighting.enabled"
 ; Clear the previous engine, including the WinRing0 driver that Windows Defender flags.
 Type: filesandordirs; Name: "{app}\runtimes\win-x64\native"
 Type: filesandordirs; Name: "{app}\runtimes\win-x86\native"
+; Files that older versions installed and this one no longer needs. The build writes this list from UnusedFiles.props.
+#include UnusedFilesList
 
 [Files]
-Source: "{#PublishDir}\**"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion; Excludes: "VC_redist.x64.exe,VC_redist.x86.exe"
+Source: "{#PublishDir}\**"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion; Excludes: "VC_redist.x64.exe"
 Source: "{#PublishDir}\VC_redist.x64.exe"; DestName: "vc_redist.x64.exe"; Flags: dontcopy
-Source: "{#PublishDir}\VC_redist.x86.exe"; DestName: "vc_redist.x86.exe"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\{#Product}"; Filename: "{app}\ChromaConnect.App.exe"; WorkingDir: "{app}"
@@ -69,13 +70,23 @@ const
   ServiceTaskName = 'Chroma RGB Connect Service';
   WebView2BootstrapperUrl = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
   VCRedistRegistryKeyX64 = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64';
-  VCRedistRegistryKeyX86 = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86';
+  WebView2ClientKey = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
 
 function IsVCRedistInstalled(const RegistryKey: String): Boolean;
 var
   Installed: Cardinal;
 begin
   Result := RegQueryDWordValue(HKLM, RegistryKey, 'Installed', Installed) and (Installed = 1);
+end;
+
+{ Windows 11 always has it, so most people skip a download here. }
+function IsWebView2Installed: Boolean;
+var
+  Version: String;
+begin
+  Result := (RegQueryStringValue(HKLM32, 'SOFTWARE\' + WebView2ClientKey, 'pv', Version)
+      or RegQueryStringValue(HKCU, 'Software\' + WebView2ClientKey, 'pv', Version))
+    and (Version <> '') and (Version <> '0.0.0.0');
 end;
 
 function InstallBundledPrerequisite(const FileName, Parameters, Description: String): Boolean;
@@ -154,15 +165,7 @@ begin
       'the Microsoft Visual C++ x64 runtime');
   end;
 
-  if Result and (not IsVCRedistInstalled(VCRedistRegistryKeyX86)) then
-  begin
-    Result := InstallBundledPrerequisite(
-      'vc_redist.x86.exe',
-      '/install /quiet /norestart',
-      'the Microsoft Visual C++ x86 runtime');
-  end;
-
-  if Result then
+  if Result and (not IsWebView2Installed) then
   begin
     Result := InstallDownloadedPrerequisite(
       WebView2BootstrapperUrl,

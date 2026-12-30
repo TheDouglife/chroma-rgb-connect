@@ -132,6 +132,10 @@ jobs:
           dotnet publish src/Installer/ChromaConnect.Installer.csproj -c Release -r win-x64 --self-contained true /p:PrepareInstallerOnly=true "/p:InnoSetupCompilerPath=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" @version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Check the files that were left out
+        shell: pwsh
+        run: ./.github/scripts/check-unused-files.ps1
+
       # Smart App Control blocks every unsigned file, not only the main program. Files that are already signed stay as they are.
       # Signing starts once the repository has the SIGNING_ variables and AZURE_ secrets. Until then these steps are skipped.
       - name: Find the files to sign

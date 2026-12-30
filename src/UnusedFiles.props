@@ -1,0 +1,83 @@
+<Project>
+
+  <!--
+    Files of .NET that the app never uses. They are left out when it is published, and the installer deletes them when it
+    updates an older version. .github/scripts/check-unused-files.ps1 stops the build if any program does need one of them.
+  -->
+  <ItemGroup>
+    <!-- Web server features. The service only offers gRPC to the app on the same PC. -->
+    <UnusedFrameworkFile Include="aspnetcorev2_inprocess.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Antiforgery.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Authentication.Cookies.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Authentication.OAuth.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Components.Endpoints.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Components.Server.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Cors.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Http.Connections.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Http.Results.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.HttpLogging.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Identity.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Abstractions.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.ApiExplorer.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Core.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Cors.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.DataAnnotations.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Formatters.Json.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Formatters.Xml.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Localization.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.Razor.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.RazorPages.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.TagHelpers.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Mvc.ViewFeatures.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.OutputCaching.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.RateLimiting.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Razor.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Razor.Runtime.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.ResponseCaching.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.ResponseCompression.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Rewrite.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.Session.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.SignalR.Common.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.SignalR.Core.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.SignalR.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.SignalR.Protocols.Json.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.StaticAssets.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.StaticFiles.dll" />
+    <UnusedFrameworkFile Include="Microsoft.AspNetCore.WebSockets.dll" />
+    <UnusedFrameworkFile Include="Microsoft.Extensions.Identity.Core.dll" />
+    <UnusedFrameworkFile Include="Microsoft.Extensions.Identity.Stores.dll" />
+    <UnusedFrameworkFile Include="msquic.dll" />
+    <UnusedFrameworkFile Include="System.Formats.Cbor.dll" />
+
+    <!-- Window themes of older Windows versions, and controls that the app does not have. -->
+    <UnusedFrameworkFile Include="PresentationFramework.Aero.dll" />
+    <UnusedFrameworkFile Include="PresentationFramework.Fluent.dll" />
+    <UnusedFrameworkFile Include="PresentationFramework.Luna.dll" />
+    <UnusedFrameworkFile Include="PresentationFramework.Royale.dll" />
+    <UnusedFrameworkFile Include="System.Windows.Controls.Ribbon.dll" />
+    <UnusedFrameworkFile Include="UIAutomationClient.dll" />
+    <UnusedFrameworkFile Include="UIAutomationClientSideProviders.dll" />
+
+    <!-- Parts of the .NET libraries. -->
+    <UnusedFrameworkFile Include="Microsoft.CSharp.dll" />
+    <UnusedFrameworkFile Include="Microsoft.VisualBasic.Core.dll" />
+    <UnusedFrameworkFile Include="System.CodeDom.dll" />
+    <UnusedFrameworkFile Include="System.Diagnostics.PerformanceCounter.dll" />
+    <UnusedFrameworkFile Include="System.Linq.AsyncEnumerable.dll" />
+    <UnusedFrameworkFile Include="System.Linq.Parallel.dll" />
+    <UnusedFrameworkFile Include="System.Net.HttpListener.dll" />
+    <UnusedFrameworkFile Include="System.Net.Mail.dll" />
+    <UnusedFrameworkFile Include="System.Private.DataContractSerialization.dll" />
+    <UnusedFrameworkFile Include="System.Threading.Tasks.Dataflow.dll" />
+
+    <!-- Only for debuggers, and garbage collectors that must be turned on by hand. -->
+    <UnusedFrameworkFile Include="clretwrc.dll" />
+    <UnusedFrameworkFile Include="clrgc.dll" />
+    <UnusedFrameworkFile Include="clrgcexp.dll" />
+    <UnusedFrameworkFile Include="Microsoft.DiaSymReader.Native.amd64.dll" />
+    <UnusedFrameworkFile Include="mscordaccore.dll" />
+    <UnusedFrameworkFile Include="mscordbi.dll" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,35 @@
+<Project>
+
+  <Import Project="UnusedFiles.props" />
+
+  <!-- Compiled ahead of time to start faster, which doubles the size. Telemetry is only loaded when a developer turns it on. -->
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="OpenTelemetry.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Api.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Api.ProviderBuilderExtensions.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Exporter.OpenTelemetryProtocol.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Extensions.Hosting.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Instrumentation.AspNetCore.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Instrumentation.EntityFrameworkCore.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Instrumentation.GrpcNetClient.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Instrumentation.Http.dll" />
+    <PublishReadyToRunExclude Include="OpenTelemetry.Instrumentation.Runtime.dll" />
+  </ItemGroup>
+
+  <!-- Runs before the list of required files is written, because .NET does not start when a file on that list is missing. -->
+  <Target Name="RemoveUnusedFrameworkFiles"
+          AfterTargets="ResolveRuntimePackAssets"
+          Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_RuntimeAssetByName Include="@(RuntimePackAsset->'%(Filename)%(Extension)')" FullFile="%(RuntimePackAsset.Identity)" />
+      <_KeptRuntimeAssetByName Include="@(_RuntimeAssetByName)" Exclude="@(UnusedFrameworkFile)" />
+      <_UnusedRuntimeAssetByName Include="@(_RuntimeAssetByName)" Exclude="@(_KeptRuntimeAssetByName)" />
+      <!-- A second copy with the .NET version in its name. -->
+      <_UnusedRuntimeAssetByName Include="@(_KeptRuntimeAssetByName)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('mscordaccore_'))" />
+      <_UnusedRuntimeAsset Include="@(_UnusedRuntimeAssetByName->'%(FullFile)')" />
+      <RuntimePackAsset Remove="@(_UnusedRuntimeAsset)" />
+      <ReferenceCopyLocalPaths Remove="@(_UnusedRuntimeAsset)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

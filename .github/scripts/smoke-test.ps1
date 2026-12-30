@@ -29,7 +29,27 @@ public static class NativeWindow {
     private delegate bool EnumWindowsCallback(IntPtr window, IntPtr parameter);
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
-    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern int GetMenuItemCount(IntPtr menu);
+    [DllImport("user32.dll")] private static extern IntPtr GetSubMenu(IntPtr menu, int position);
+    [DllImport("user32.dll")] private static extern uint GetMenuState(IntPtr menu, uint position, uint byPosition);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetMenuString(IntPtr menu, uint position, StringBuilder text, int size, uint byPosition);
+    public static string[] DescribeMenu(IntPtr menu) {
+        var result = new List<string>();
+        for (var i = 0; i < GetMenuItemCount(menu); i++) {
+            var text = new StringBuilder(256);
+            GetMenuString(menu, (uint)i, text, text.Capacity, 0x400);
+            var children = GetSubMenu(menu, i);
+            var isChecked = children == IntPtr.Zero && (GetMenuState(menu, (uint)i, 0x400) & 8) != 0;
+            result.Add(text + (children != IntPtr.Zero ? $" > {GetMenuItemCount(children)} items" : "") + (isChecked ? " (checked)" : ""));
+        }
+        return result.ToArray();
+    }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int size);
     public static List<string> Describe(uint owner) {
         var result = new List<string>();
@@ -52,6 +72,18 @@ public static class NativeWindow {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
+
+# The build machine can run without a taskbar, and then there is no system tray to test.
+Write-Host "Taskbar: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value)), explorer: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
+if ([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value) -eq 0) {
+    Start-Process explorer.exe
+    foreach ($attempt in 1..60) {
+        if ([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value) -ne 0) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    Start-Sleep -Seconds 5
+    Write-Host "Taskbar after starting it: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value))"
+}
 
 $started = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
@@ -170,6 +202,8 @@ function Click-Item([string]$name) {
     if ($name -eq 'Help') { Start-Sleep -Seconds 2 }
     $bounds = $item.Current.BoundingRectangle
     Write-Host "Clicking $name at $bounds"
+    $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    if ($bounds.X + $bounds.Width / 2 -ge $screen.Width -or $bounds.Y + $bounds.Height / 2 -ge $screen.Height) { throw "$name is outside of the screen of $($screen.Width)x$($screen.Height)." }
     [NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
     [NativeWindow]::SetCursorPos([int]($bounds.X + $bounds.Width / 2), [int]($bounds.Y + $bounds.Height / 2)) | Out-Null
     Start-Sleep -Milliseconds 300
@@ -194,6 +228,102 @@ Click-Item 'Exit full screen'
 Find-Item 'Minimize' | Out-Null
 Start-Sleep -Seconds 1
 Write-Host 'Exit full screen returned to the normal window.'
+
+# Minimizing must hide the window in the system tray, and starting the app again must bring it back.
+function Wait-Window([bool]$visible, [string]$message) {
+    foreach ($attempt in 1..40) {
+        if ([NativeWindow]::IsWindowVisible($mainWindow) -eq $visible) { return }
+        Start-Sleep -Milliseconds 250
+    }
+    Write-Host "Visible: $([NativeWindow]::IsWindowVisible($mainWindow)), minimized: $([NativeWindow]::IsIconic($mainWindow)), taskbar: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value))"
+    Get-Content "$env:LOCALAPPDATA\ChromaConnect\logs\ChromaConnect.App.log" -ErrorAction SilentlyContinue | Select-String 'WARN|FAIL|CRIT|Tray' | Write-Host
+    throw $message
+}
+function Start-Again {
+    $second = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
+    $null = $second.Handle
+    if (-not $second.WaitForExit(15000)) { throw 'A second app kept running next to the first one.' }
+    if ($second.ExitCode -ne 0) { throw "Starting the app again failed with code $($second.ExitCode)." }
+    Wait-Window $true 'Starting the app again did not show its window.'
+}
+$mainWindow = $app.MainWindowHandle
+# The screen of the build machine is only 1024 pixels wide, so the buttons on the right start outside of it.
+[NativeWindow]::SetWindowPos($mainWindow, [IntPtr]::Zero, 0, 0, 980, 700, 0) | Out-Null
+Start-Sleep -Seconds 1
+Click-Item 'Minimize'
+Wait-Window $false 'Minimizing did not hide the window in the system tray.'
+Start-Again
+Write-Host 'Minimizing hides the window in the system tray, and starting the app again shows it.'
+
+# The menu of the icon. The message is the one that Windows sends for a right click.
+$tray = [NativeWindow]::FindWindow([NullString]::Value, 'Chroma RGB Connect tray')
+if ($tray -eq 0) { throw 'The system tray icon has no window.' }
+function Open-TrayMenu {
+    [NativeWindow]::PostMessage($tray, 0x8001, [IntPtr](300 -bor (300 -shl 16)), [IntPtr]0x1007B) | Out-Null
+    foreach ($attempt in 1..40) {
+        $popup = [NativeWindow]::FindWindow('#32768', [NullString]::Value)
+        if ($popup -ne 0 -and [NativeWindow]::IsWindowVisible($popup)) { return [NativeWindow]::SendMessage($popup, 0x01E1, [IntPtr]::Zero, [IntPtr]::Zero) }
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'The menu of the system tray icon did not open.'
+}
+function Close-TrayMenu {
+    foreach ($attempt in 1..40) {
+        $popup = [NativeWindow]::FindWindow('#32768', [NullString]::Value)
+        if ($popup -eq 0 -or -not [NativeWindow]::IsWindowVisible($popup)) { return }
+        # Closes the menu, also when it has no keyboard focus here.
+        [NativeWindow]::PostMessage($tray, 0x001F, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'The menu of the system tray icon did not close.'
+}
+function Choose-TrayItem([string]$key) {
+    # Sent to the menu itself, so it works without keyboard focus. Each item is chosen by its first letter.
+    [NativeWindow]::PostMessage($tray, 0x0102, [IntPtr][int][char]$key, [IntPtr]::Zero) | Out-Null
+    foreach ($attempt in 1..40) {
+        $popup = [NativeWindow]::FindWindow('#32768', [NullString]::Value)
+        if ($popup -eq 0 -or -not [NativeWindow]::IsWindowVisible($popup)) { return }
+        Start-Sleep -Milliseconds 250
+    }
+    throw "Choosing the item with $key did nothing."
+}
+$menu = Open-TrayMenu
+$items = [NativeWindow]::DescribeMenu($menu)
+$items | ForEach-Object { Write-Host "Tray menu: $_" }
+if ($items[2] -ne 'Lights on (checked)') { throw 'The menu does not show that the lights are on.' }
+if ($items.Count -ne 8 -or -not ($items | Where-Object { $_ -eq 'Effect > 20 items' })) { throw 'The menu of the system tray icon is not complete.' }
+Choose-TrayItem 'l'
+Start-Sleep -Seconds 1
+$items = [NativeWindow]::DescribeMenu((Open-TrayMenu))
+if ($items[2] -ne 'Lights on') { throw 'The menu did not turn the lights off.' }
+Choose-TrayItem 'l'
+Start-Sleep -Seconds 1
+$items = [NativeWindow]::DescribeMenu((Open-TrayMenu))
+if ($items[2] -ne 'Lights on (checked)') { throw 'The menu did not turn the lights on again.' }
+Close-TrayMenu
+Write-Host 'The menu of the system tray icon turns the lights off and on.'
+
+# With the second switch the Close button hides the window too, and File and Exit must still close the app.
+[NativeWindow]::SetForegroundWindow($mainWindow) | Out-Null
+Click-Item 'Settings'
+Click-Item 'Appearance'
+Start-Sleep -Seconds 1
+$switches = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) |
+    Where-Object { try { $_.Current.Name -like 'Keep running when I close the window*' -and $_.GetSupportedPatterns().ProgrammaticName -contains 'TogglePatternIdentifiers.Pattern' } catch { $false } }
+if (@($switches).Count -ne 1) { throw 'The switch to keep the app running was not found.' }
+$switch = @($switches)[0].GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+$switch.Toggle()
+Start-Sleep -Seconds 1
+if ($switch.Current.ToggleState -ne 'On') { throw 'The switch to keep the app running did not stay on.' }
+[NativeWindow]::SetForegroundWindow($mainWindow) | Out-Null
+[Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep -Seconds 1
+[NativeWindow]::PostMessage($mainWindow, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Wait-Window $false 'Closing did not hide the window in the system tray.'
+if ($app.HasExited) { throw 'Closing the window closed the app although it should keep running.' }
+Start-Again
+Start-Sleep -Seconds 1
+Write-Host 'Closing hides the window in the system tray when the user chose that.'
 
 foreach ($name in 'File', 'Exit') { Click-Item $name }
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }

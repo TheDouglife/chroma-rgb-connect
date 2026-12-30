@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.2.0
+- Minimizing the app now hides it in the system tray, next to the clock. Click its icon to open the app again, or right-click it to turn the lights on or off, choose an effect, change the brightness or exit.
+- **Settings > Appearance** has two new switches: one to minimize to the taskbar as before, and one to keep the app in the system tray when you close its window.
+- Starting the app while it is already running shows its window.
+
 ## 1.1.1
 **This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
 

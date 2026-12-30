@@ -6,7 +6,7 @@
     <MenuBarDropdown Title="File">
         <MenuBarDropdownItem Label="Settings" Shortcut="Ctrl+," @onmousedown="ShowSettings" />
         <MenuBarDropdownLine />
-        <MenuBarDropdownItem Label="Exit" Shortcut="Alt+F4" @onmousedown="Exit" />
+        <MenuBarDropdownItem Label="Exit" Shortcut="@(TraySettings.CloseToTray ? null : "Alt+F4")" @onmousedown="Exit" />
     </MenuBarDropdown>
     <MenuBarDropdown Title="View">
         <MenuBarDropdownItem Label="@(Window.IsFullscreen ? "Exit full screen" : "Full screen")" Shortcut="F11" @onmousedown="ToggleFullScreen" />

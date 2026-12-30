@@ -4,6 +4,7 @@
 
 using BlazorDesktop.Wpf;
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.App.Shell.Tray;
 using Microsoft.AspNetCore.Components;
 using System.Windows;
 
@@ -20,12 +21,19 @@ public partial class WindowControls
     [Inject]
     public required BlazorDesktopWindow Window { get; set; }
 
+    /// <summary>
+    /// The <see cref="Tray.TrayService"/>.
+    /// </summary>
+    [Inject]
+    public required TrayService TrayService { get; set; }
+
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         Window.StateChanged += OnWindowStateChanged;
         Window.OnFullscreenChanged += OnFullscreenChanged;
         WindowAppearance.RoundWindowCorners(Window);
+        TrayService.Attach(Window);
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)

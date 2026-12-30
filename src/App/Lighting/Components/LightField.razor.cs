@@ -22,6 +22,7 @@ public partial class LightField : IDisposable
     private readonly CancellationTokenSource _disposed = new();
     private string? _colorStyle;
     private Effect? _effect;
+    private LightsFrame? _missedFrame;
 
     /// <summary>
     /// The content that shows the lights.
@@ -50,6 +51,9 @@ public partial class LightField : IDisposable
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
+        Window.StateChanged += OnWindowStateChanged;
+        Window.IsVisibleChanged += OnWindowVisibleChanged;
+
         _ = FollowLights(_disposed.Token);
     }
 
@@ -71,6 +75,9 @@ public partial class LightField : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
+        Window.StateChanged -= OnWindowStateChanged;
+        Window.IsVisibleChanged -= OnWindowVisibleChanged;
+
         _disposed.Cancel();
         _disposed.Dispose();
 
@@ -106,6 +113,27 @@ public partial class LightField : IDisposable
         }
     }
 
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        ShowMissedFrame();
+    }
+
+    private void OnWindowVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        ShowMissedFrame();
+    }
+
+    /// <summary>
+    /// Shows the lights when the window comes back. Effects that do not move send no new ones.
+    /// </summary>
+    private void ShowMissedFrame()
+    {
+        if (_missedFrame is { } frame)
+        {
+            _ = InvokeAsync(() => Show(frame));
+        }
+    }
+
     private async Task Show(LightsFrame frame)
     {
         if (frame.Effect != null && !frame.Effect.Equals(_effect))
@@ -115,11 +143,15 @@ public partial class LightField : IDisposable
             await EffectChanged.InvokeAsync(frame.Effect);
         }
 
-        // Nobody can see the lights while the window is minimized, so do not spend time drawing it.
-        if (Window.WindowState == WindowState.Minimized)
+        // Nobody can see the lights while the window is minimized or in the system tray, so do not spend time drawing them.
+        if (Window.WindowState == WindowState.Minimized || !Window.IsVisible)
         {
+            _missedFrame = frame;
+
             return;
         }
+
+        _missedFrame = null;
 
         var style = new StringBuilder();
 

@@ -13,6 +13,12 @@ using ChromaConnect.App.Shell.Services;
 using System.IO;
 
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
+if (SingleInstance.ShowRunningApp())
+{
+    return;
+}
+
 WindowAppearance.SetInitialBackground();
 
 var builder = BlazorDesktopHostBuilder.CreateDefault(args);

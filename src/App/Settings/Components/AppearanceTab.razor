@@ -13,3 +13,20 @@
         </button>
     }
 </div>
+
+<h2>Window</h2>
+
+<label class="option">
+    <span>
+        Minimize to the system tray
+        <span class="option-note">The app hides behind its icon next to the clock. Right-click the icon to change your lights.</span>
+    </span>
+    <input type="checkbox" role="switch" checked="@_minimizeToTray" disabled="@(!TraySettings.Loaded)" @onchange="ChangeMinimizeToTray" />
+</label>
+<label class="option">
+    <span>
+        Keep running when I close the window
+        <span class="option-note">Closing the window also hides it in the system tray. To quit, choose Exit from the icon or the File menu.</span>
+    </span>
+    <input type="checkbox" role="switch" checked="@_closeToTray" disabled="@(!TraySettings.Loaded)" @onchange="ChangeCloseToTray" />
+</label>

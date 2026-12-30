@@ -5,6 +5,7 @@
 using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Lighting.Commands;
 using ChromaConnect.App.Lighting.Queries;
+using ChromaConnect.App.Lighting.Services;
 using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Status;
@@ -20,32 +21,6 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class EffectPanel
 {
-    private static readonly (string Title, (EffectKind Kind, string Name)[] Options)[] s_groups =
-    [
-        ("Nature",
-        [
-            (EffectKind.Fire, "Fire"),
-            (EffectKind.Lava, "Lava"),
-            (EffectKind.Candle, "Candle"),
-            (EffectKind.Lightning, "Lightning"),
-            (EffectKind.Aurora, "Aurora"),
-            (EffectKind.Ocean, "Ocean"),
-            (EffectKind.Rain, "Rain"),
-            (EffectKind.Starlight, "Starlight")
-        ]),
-        ("Color and motion",
-        [
-            (EffectKind.Wave, "Wave"),
-            (EffectKind.Spectrum, "Spectrum"),
-            (EffectKind.ColorCycle, "Cycle"),
-            (EffectKind.Comet, "Comet"),
-            (EffectKind.Heartbeat, "Heartbeat"),
-            (EffectKind.Breathing, "Breathing"),
-            (EffectKind.Gradient, "Gradient"),
-            (EffectKind.Static, "Static")
-        ])
-    ];
-
     private (string Text, string Class) Engine => StatusMonitor.Current?.Engine switch
     {
         EngineState.Running => ("Lighting engine running", "good"),
@@ -67,7 +42,6 @@ public partial class EffectPanel
     private bool _pending;
     private bool _sending;
     private bool _failed;
-    private EffectKind _lastKind = EffectKind.Synapse;
 
     /// <summary>
     /// If there are devices to change.
@@ -93,6 +67,12 @@ public partial class EffectPanel
     [Inject]
     public required IMediator Mediator { get; set; }
 
+    /// <summary>
+    /// The <see cref="Services.LastEffect"/>.
+    /// </summary>
+    [Inject]
+    public required LastEffect LastEffect { get; set; }
+
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {
@@ -101,6 +81,7 @@ public partial class EffectPanel
             if ((await Mediator.Send(new GetEffect.Query())).IsSuccess(out var effect))
             {
                 _effect ??= effect.Clone();
+                LastEffect.Remember(_effect);
             }
         }
         catch (RpcException)
@@ -120,6 +101,7 @@ public partial class EffectPanel
         if (!_sending)
         {
             _effect = effect.Clone();
+            LastEffect.Remember(_effect);
 
             StateHasChanged();
         }
@@ -131,12 +113,10 @@ public partial class EffectPanel
     {
         if (_effect!.Kind != EffectKind.Off)
         {
-            _lastKind = _effect.Kind;
-
             return Change(effect => effect.Kind = EffectKind.Off);
         }
 
-        return Change(effect => effect.Kind = _lastKind);
+        return Change(effect => effect.Kind = LastEffect.Kind);
     }
 
     private Task ChangeNumber(ChangeEventArgs e, Action<Effect, int> change)
@@ -149,6 +129,7 @@ public partial class EffectPanel
     private async Task Change(Action<Effect> change)
     {
         change(_effect!);
+        LastEffect.Remember(_effect!);
         _pending = true;
 
         // Dragging a slider changes the effect many times a second, so only the latest value is sent after each answer.

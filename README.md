@@ -21,6 +21,7 @@ Chroma RGB Connect controls the RGB lights in your Windows PC from one app, even
 - **Follows Razer Synapse.** Your other lights match the effect you choose in Synapse. This is the default.
 - **Has its own effects.** Sixteen effects, such as Aurora, Fire, Rain, Comet and Wave, work without Synapse, with settings such as color, speed and brightness.
 - **Follows your music.** Lights can move with whatever your PC plays. The app never uses the microphone, and saves or sends no sound.
+- **Stays out of the way.** Minimize the app to the system tray, and right-click its icon to turn the lights on or off, choose an effect or change the brightness.
 - **Finds your brands.** The app recognizes many of the brands in your PC and turns them on for you. Memory and brands with a known hardware risk stay off until you turn them on.
 - **Works with AI assistants.** Apps that support MCP, such as Claude Desktop, can list your devices and change the effect. This is off until you turn it on in **Settings**.
 

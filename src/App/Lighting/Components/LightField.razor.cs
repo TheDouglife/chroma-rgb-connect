@@ -22,7 +22,8 @@ public partial class LightField : IDisposable
     private readonly CancellationTokenSource _disposed = new();
     private string? _colorStyle;
     private Effect? _effect;
-    private LightsFrame? _missedFrame;
+    private TaskCompletionSource _inView = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private CancellationTokenSource? _stream;
 
     /// <summary>
     /// The content that shows the lights.
@@ -53,6 +54,8 @@ public partial class LightField : IDisposable
     {
         Window.StateChanged += OnWindowStateChanged;
         Window.IsVisibleChanged += OnWindowVisibleChanged;
+
+        FollowWindow();
 
         _ = FollowLights(_disposed.Token);
     }
@@ -90,47 +93,68 @@ public partial class LightField : IDisposable
         {
             try
             {
-                using var call = EffectsClient.StreamLights(new(), cancellationToken: cancellationToken);
+                // The service sends the lights 20 times a second, so ask for them only while somebody can see them.
+                await _inView.Task.WaitAsync(cancellationToken);
 
-                await foreach (var frame in call.ResponseStream.ReadAllAsync(cancellationToken))
+                using var stream = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                _stream = stream;
+
+                // A new stream always begins with what the lights show now, also when they do not move.
+                using var call = EffectsClient.StreamLights(new(), cancellationToken: stream.Token);
+
+                await foreach (var frame in call.ResponseStream.ReadAllAsync(stream.Token))
                 {
                     await InvokeAsync(() => Show(frame));
                 }
-
-                await Task.Delay(1000, cancellationToken);
             }
             catch (Exception ex) when (ex is RpcException or InvalidOperationException or OperationCanceledException or ObjectDisposedException)
             {
-                try
-                {
-                    await Task.Delay(1000, cancellationToken);
-                }
-                catch (Exception delayException) when (delayException is OperationCanceledException or ObjectDisposedException)
-                {
-                    return;
-                }
+                // The service stopped, or the window is no longer in view.
+            }
+            finally
+            {
+                _stream = null;
+            }
+
+            if (!_inView.Task.IsCompleted)
+            {
+                continue;
+            }
+
+            try
+            {
+                await Task.Delay(1000, cancellationToken);
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+            {
+                return;
             }
         }
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
-        ShowMissedFrame();
+        FollowWindow();
     }
 
     private void OnWindowVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        ShowMissedFrame();
+        FollowWindow();
     }
 
     /// <summary>
-    /// Shows the lights when the window comes back. Effects that do not move send no new ones.
+    /// Stops the lights in the window while it is minimized or in the system tray, and starts them again when it comes back.
     /// </summary>
-    private void ShowMissedFrame()
+    private void FollowWindow()
     {
-        if (_missedFrame is { } frame)
+        if (Window.WindowState != WindowState.Minimized && Window.IsVisible)
         {
-            _ = InvokeAsync(() => Show(frame));
+            _inView.TrySetResult();
+        }
+        else if (_inView.Task.IsCompleted)
+        {
+            _inView = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _stream?.Cancel();
         }
     }
 
@@ -142,16 +166,6 @@ public partial class LightField : IDisposable
 
             await EffectChanged.InvokeAsync(frame.Effect);
         }
-
-        // Nobody can see the lights while the window is minimized or in the system tray, so do not spend time drawing them.
-        if (Window.WindowState == WindowState.Minimized || !Window.IsVisible)
-        {
-            _missedFrame = frame;
-
-            return;
-        }
-
-        _missedFrame = null;
 
         var style = new StringBuilder();
 

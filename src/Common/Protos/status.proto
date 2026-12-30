@@ -12,6 +12,9 @@ service StatusGrpc {
     // Gets the state of the lighting engine and the Synapse connection.
     rpc GetStatus (StatusRequest) returns (StatusResponse);
 
+    // Gets the brands that were recognized in this PC, whether or not they are turned on.
+    rpc GetBrandsFound (StatusRequest) returns (BrandsFoundResponse);
+
     // Streams the colors that Synapse is sending, for the live preview.
     rpc StreamColors (StatusRequest) returns (stream ColorFrame);
 }
@@ -37,6 +40,10 @@ message StatusResponse {
     string engine_message = 2;
     SynapseState synapse = 3;
     int32 device_count = 4;
+}
+
+message BrandsFoundResponse {
+    repeated string names = 1;
 }
 
 message ColorFrame {

@@ -20,6 +20,12 @@ public partial class Tabs
     public required RenderFragment ChildContent { get; set; }
 
     /// <summary>
+    /// Runs with the label of the tab that was opened.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> TabOpened { get; set; }
+
+    /// <summary>
     /// Occurs when the active tab changes.
     /// </summary>
     public event EventHandler<TabItem>? ActiveTabChanged;
@@ -35,5 +41,7 @@ public partial class Tabs
         ActiveTabChanged?.Invoke(this, newItem);
 
         StateHasChanged();
+
+        _ = TabOpened.InvokeAsync(newItem.Label);
     }
 }

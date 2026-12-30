@@ -7,6 +7,7 @@
     <AssemblyName>ChromaRGBConnect.Service</AssemblyName>
     <OutputType>WinExe</OutputType>
     <SelfContained>false</SelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

@@ -1,6 +1,8 @@
 # Release Notes
 
 ## 1.1.0
+- The app recognizes the brands in your PC. A new installation turns them on for you, except memory and brands with a hardware risk, which are listed first in Settings.
+- The app no longer says "No devices found" while it is still looking for them.
 - Fixed the blank white or grey window at startup. The installer now includes the lighting engine, and the app always opens and says what it is waiting for.
 - New interface with a device list, a live preview of the colors Razer Synapse sends, status for the engine and Synapse, and a searchable brand list.
 - Rounded corners, sharp text on mixed-scale monitors and no white flash at startup on Windows 11.

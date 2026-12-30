@@ -13,7 +13,7 @@
                     <i class="led led-@((_offsets.GetValueOrDefault(zone.Index) + i) % ColorCount)"></i>
                 }
             </span>
-            <span class="strip-count">@zone.LedCount</span>
+            <span class="strip-count">@(zone.LedCount == 0 ? "Not set" : zone.LedCount)</span>
         </div>
     }
     @if (Zones.Count == 0)

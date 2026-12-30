@@ -14,6 +14,10 @@ namespace ChromaConnect.App.Settings.Components;
 /// </summary>
 public partial class SettingsDialog
 {
+    private const string BrandsLabel = "Brands";
+
+    private bool _brandsOpen = true;
+
     /// <summary>
     /// The <see cref="IMediator"/>.
     /// </summary>

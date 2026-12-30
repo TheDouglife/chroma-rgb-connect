@@ -223,7 +223,7 @@ public class LightingService : LightingGrpc.LightingGrpcBase
             .Select(z => new DeviceZone()
             {
                 Index = z.Index,
-                Name = z.Name,
+                Name = FriendlyZoneName(z.Name),
                 MinimumLeds = z.MinimumLeds,
                 MaximumLeds = z.MaximumLeds,
                 LedCount = z.LedCount
@@ -249,5 +249,15 @@ public class LightingService : LightingGrpc.LightingGrpcBase
         await _openRGBService.ResizeZoneAsync(request.DeviceIndex, request.ZoneIndex, request.NewSize, context.CancellationToken);
 
         return new EmptyMessage();
+    }
+
+    /// <summary>
+    /// The engine calls the lights of some Gigabyte boards "Name for Led 1", which reads like a placeholder.
+    /// </summary>
+    internal static string FriendlyZoneName(string name)
+    {
+        const string Placeholder = "Name for Led ";
+
+        return name.StartsWith(Placeholder, StringComparison.OrdinalIgnoreCase) ? $"LED {name[Placeholder.Length..]}" : name;
     }
 }

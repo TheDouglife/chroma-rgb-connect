@@ -21,6 +21,7 @@ public class StatusService : StatusGrpc.StatusGrpcBase
     private readonly IOpenRGBService _openRGBService;
     private readonly ISynapseService _synapseService;
     private readonly ColorFeed _colorFeed;
+    private readonly IHardwareBrandFinder _brandFinder;
 
     /// <summary>
     /// Creates a <see cref="StatusService"/> instance.
@@ -28,11 +29,13 @@ public class StatusService : StatusGrpc.StatusGrpcBase
     /// <param name="openRGBService">The <see cref="IOpenRGBService"/>.</param>
     /// <param name="synapseService">The <see cref="ISynapseService"/>.</param>
     /// <param name="colorFeed">The <see cref="ColorFeed"/>.</param>
-    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, ColorFeed colorFeed)
+    /// <param name="brandFinder">The <see cref="IHardwareBrandFinder"/>.</param>
+    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, ColorFeed colorFeed, IHardwareBrandFinder brandFinder)
     {
         _openRGBService = openRGBService;
         _synapseService = synapseService;
         _colorFeed = colorFeed;
+        _brandFinder = brandFinder;
     }
 
     /// <summary>
@@ -63,6 +66,21 @@ public class StatusService : StatusGrpc.StatusGrpcBase
                 : _synapseService.CurrentStatus == SynapseStatus.Live ? SynapseState.Connected : SynapseState.Waiting,
             DeviceCount = devices.Count
         };
+    }
+
+    /// <summary>
+    /// Gets the brands that were recognized in this PC.
+    /// </summary>
+    /// <param name="request">The <see cref="StatusRequest"/>.</param>
+    /// <param name="context">The <see cref="ServerCallContext"/>.</param>
+    /// <returns>A <see cref="BrandsFoundResponse"/>.</returns>
+    public override Task<BrandsFoundResponse> GetBrandsFound(StatusRequest request, ServerCallContext context)
+    {
+        var response = new BrandsFoundResponse();
+
+        response.Names.AddRange(_brandFinder.Find().Select(brand => brand.Name));
+
+        return Task.FromResult(response);
     }
 
     /// <summary>

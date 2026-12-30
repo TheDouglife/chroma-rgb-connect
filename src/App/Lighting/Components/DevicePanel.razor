@@ -9,7 +9,7 @@
     {
         <section class="section">
             <h2>LED counts</h2>
-            <p class="section-hint">Match each header to the number of LEDs on the strip or fan plugged into it. Changes apply right away.</p>
+            <p class="section-hint">Match each header to the number of LEDs on the strip or fan plugged into it. Lights on a header stay off while its count is 0. Changes apply right away.</p>
             @foreach (var zone in _zones.Where(IsResizable))
             {
                 <div class="zone" @key="zone.Index">

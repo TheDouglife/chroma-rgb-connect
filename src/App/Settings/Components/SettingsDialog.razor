@@ -4,8 +4,8 @@
 
 <DialogScaffold Height="560" Width="720" Padding="DialogScaffold.PaddingType.None" CancelText="Close" Title="Settings">
     <Content>
-        <Tabs>
-            <TabItem Label="Brands"
+        <Tabs TabOpened="label => _brandsOpen = label == BrandsLabel">
+            <TabItem Label="@BrandsLabel"
                      Content="typeof(IntegrationsTab)"
                      Icon="Icon.IconStyle.Package"
                      DefaultItem="true" />
@@ -16,6 +16,9 @@
         </Tabs>
     </Content>
     <AdditionalButtons>
-        <Button Style="Button.StyleType.Primary" @onclick="RestartService">Apply and scan</Button>
+        @if (_brandsOpen)
+        {
+            <Button Style="Button.StyleType.Primary" @onclick="RestartService">Apply and scan</Button>
+        }
     </AdditionalButtons>
 </DialogScaffold>

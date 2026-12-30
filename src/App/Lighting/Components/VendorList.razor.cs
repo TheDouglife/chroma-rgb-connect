@@ -18,6 +18,7 @@ namespace ChromaConnect.App.Lighting.Components;
 public partial class VendorList
 {
     private RepeatedField<Vendor> _vendors = [];
+    private HashSet<string> _found = [];
     private string _filter = string.Empty;
 
     private IEnumerable<Vendor> FilteredVendors => _vendors.Where(vendor => vendor.Name.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -37,6 +38,14 @@ public partial class VendorList
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {
+        var foundResponse = await Mediator.Send(new GetBrandsFound.Query());
+
+        // Only the order and the labels depend on this, so a failure is not worth an error message.
+        if (foundResponse.IsSuccess(out var found))
+        {
+            _found = [.. found];
+        }
+
         var response = await Mediator.Send(new GetVendors.Query());
 
         if (response.IsSuccess(out var vendors))
@@ -47,6 +56,11 @@ public partial class VendorList
         {
             DialogService.ShowError(error);
         }
+    }
+
+    private bool IsFound(Vendor vendor)
+    {
+        return _found.Contains(vendor.Name);
     }
 
     private async Task OnVendorChanged(Vendor vendor, ChangeEventArgs e)

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using ChromaConnect.Service.Lighting.Entities;
+using ChromaConnect.Service.Lighting.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -34,12 +35,32 @@ public sealed class DatabaseMigrationRunner : IDatabaseMigrationRunner
 
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        if (!await context.Database.EnsureCreatedAsync(cancellationToken))
+        if (await context.Database.EnsureCreatedAsync(cancellationToken))
+        {
+            await TurnOnFoundBrandsAsync(context, services.GetService<IHardwareBrandFinder>(), cancellationToken);
+        }
+        else
         {
             await AddMissingDevicesAsync(context, cancellationToken);
         }
 
         await context.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = delete;", cancellationToken);
+    }
+
+    /// <summary>
+    /// Turns on the brands that are in this PC, so a new user does not have to know who made the parts.
+    /// Brands that carry a hardware risk are left for the user to decide.
+    /// </summary>
+    private static async Task TurnOnFoundBrandsAsync(AppDbContext context, IHardwareBrandFinder? finder, CancellationToken cancellationToken)
+    {
+        var names = finder?.Find().Where(brand => brand.SafeToTurnOn).Select(brand => brand.Name).ToList() ?? [];
+
+        if (names.Count > 0)
+        {
+            await context.DeviceVendors
+                .Where(v => names.Contains(v.Name) && !v.Hidden && !v.Dangerous)
+                .ExecuteUpdateAsync(p => p.SetProperty(v => v.Enabled, true), cancellationToken);
+        }
     }
 
     /// <summary>

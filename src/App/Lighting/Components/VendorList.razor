@@ -5,10 +5,14 @@
 <div class="vendors">
     <input type="search" class="vendor-search" placeholder="Find a brand" aria-label="Find a brand" @bind="_filter" @bind:event="oninput" />
     <div class="vendor-list" role="group" aria-label="Brands">
-        @foreach (var vendor in FilteredVendors)
+        @foreach (var vendor in FilteredVendors.OrderByDescending(IsFound))
         {
             <label class="vendor" @key="vendor.Name">
                 <span class="vendor-name">@vendor.Name</span>
+                @if (IsFound(vendor))
+                {
+                    <span class="vendor-found">In this PC</span>
+                }
                 @if (vendor.Dangerous)
                 {
                     <span class="vendor-risk">Hardware risk</span>

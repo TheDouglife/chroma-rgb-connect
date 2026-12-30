@@ -17,12 +17,19 @@ public class OpenRGBService : IOpenRGBService, IAsyncDisposable
     private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan s_connectRetryDelay = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>
+    /// How long an empty device list is taken to mean that detection is still running. The engine does not report when it is done.
+    /// </summary>
+    private static readonly TimeSpan s_scanTimeout = TimeSpan.FromSeconds(15);
+
     private readonly SemaphoreSlim _requestLock = new(1, 1);
     private readonly Lock _stateLock = new();
     private TaskCompletionSource _restartRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile IReadOnlyList<OpenRGBDevice>? _cachedDevices;
     private NativeOpenRGBService _service;
     private readonly OpenRGBManager _manager;
+    private bool _anyDetectorEnabled = true;
+    private long _scanStartedAt;
 
     /// <inheritdoc/>
     public bool Started { get; internal set; }
@@ -53,6 +60,7 @@ public class OpenRGBService : IOpenRGBService, IAsyncDisposable
     /// <inheritdoc/>
     public void UpdateConfiguration(JsonNode config)
     {
+        _anyDetectorEnabled = config["Detectors"]?["detectors"] is not JsonObject detectors || detectors.Any(detector => detector.Value?.GetValue<bool>() == true);
         _manager.UpdateConfigFile(config);
     }
 
@@ -275,6 +283,7 @@ public class OpenRGBService : IOpenRGBService, IAsyncDisposable
             await _service.SetClientNameAsync("Chroma RGB Connect", cancellationToken);
             await _service.RequestProtocolVersionAsync(cancellationToken);
 
+            _scanStartedAt = Environment.TickCount64;
             SetState(OpenRGBEngineState.Running, null);
 
             _service.OnDeviceListUpdated(_service, new());
@@ -382,6 +391,26 @@ public class OpenRGBService : IOpenRGBService, IAsyncDisposable
             if (State != OpenRGBEngineState.Running)
             {
                 return;
+            }
+
+            if (devices.Count == 0 && !Started && _anyDetectorEnabled)
+            {
+                var service = _service;
+                var remaining = s_scanTimeout.TotalMilliseconds - (Environment.TickCount64 - _scanStartedAt);
+
+                if (remaining > 0)
+                {
+                    // Stay in the starting state, so nobody is told that there are no devices while the engine still looks for them.
+                    await Task.Delay(TimeSpan.FromMilliseconds(remaining));
+
+                    if (Started || service != _service || State != OpenRGBEngineState.Running)
+                    {
+                        return;
+                    }
+
+                    _cachedDevices = null;
+                    devices = await GetDeviceListAsync();
+                }
             }
 
             Started = true;

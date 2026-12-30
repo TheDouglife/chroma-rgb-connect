@@ -17,7 +17,7 @@
 
 .strip {
     display: grid;
-    grid-template-columns: 132px 1fr 40px;
+    grid-template-columns: 132px 1fr 56px;
     align-items: center;
     gap: 16px;
 }

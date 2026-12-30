@@ -45,6 +45,7 @@ public static class LightingExtensions
     {
         builder.Services.AddSingleton<EventDispatcher>();
         builder.Services.AddSingleton<ColorFeed>();
+        builder.Services.AddSingleton<IHardwareBrandFinder, HardwareBrandFinder>();
         builder.Services.AddHostedService<LightingWorker>();
 
         return builder;

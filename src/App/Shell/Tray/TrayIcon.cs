@@ -55,6 +55,11 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     public bool IsShown { get; private set; }
 
     /// <summary>
+    /// The Windows error code if the icon could not be shown.
+    /// </summary>
+    public int Error { get; private set; }
+
+    /// <summary>
     /// The window that receives the messages of the icon and owns its menu.
     /// </summary>
     public nint Handle => _source.Handle;
@@ -134,6 +139,14 @@ internal sealed unsafe partial class TrayIcon : IDisposable
 
         IsShown = Shell_NotifyIcon(AddIcon, in data);
 
+        if (!IsShown)
+        {
+            // Without a taskbar there is no place for the icon. Windows announces the taskbar when it starts.
+            Error = Marshal.GetLastPInvokeError();
+
+            return;
+        }
+
         data.Version = 4;
         Shell_NotifyIcon(SetIconVersion, in data);
     }
@@ -199,7 +212,7 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     }
 #pragma warning restore IDE1006
 
-    [LibraryImport("shell32.dll", EntryPoint = "Shell_NotifyIconW")]
+    [LibraryImport("shell32.dll", EntryPoint = "Shell_NotifyIconW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool Shell_NotifyIcon(uint message, in NotifyIconData data);
 

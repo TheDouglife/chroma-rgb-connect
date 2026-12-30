@@ -17,7 +17,7 @@ namespace ChromaConnect.App.Shell.Tray;
 /// <summary>
 /// Hides the window in the system tray, and lets the user change the lights from there.
 /// </summary>
-public sealed class TrayService : IDisposable
+public sealed partial class TrayService : IDisposable
 {
     private const string AppName = "Chroma RGB Connect";
     private static readonly TimeSpan s_menuTimeout = TimeSpan.FromSeconds(1);
@@ -27,11 +27,15 @@ public sealed class TrayService : IDisposable
     private readonly DialogService _dialogService;
     private readonly LastEffect _lastEffect;
     private readonly TraySettings _settings;
+    private readonly ILogger _logger;
 
     private Window? _window;
     private TrayIcon? _icon;
     private WindowState? _shownState;
     private bool _menuOpen;
+
+    [LoggerMessage(0, LogLevel.Warning, "Windows did not show the system tray icon (error {Error}). The window minimizes to the taskbar.", EventName = "TrayIconMissing")]
+    private static partial void LogTrayIconMissing(ILogger logger, int error);
 
     /// <summary>
     /// Creates a <see cref="TrayService"/> instance.
@@ -41,13 +45,15 @@ public sealed class TrayService : IDisposable
     /// <param name="dialogService">The <see cref="DialogService"/>.</param>
     /// <param name="lastEffect">The <see cref="LastEffect"/>.</param>
     /// <param name="settings">The <see cref="TraySettings"/>.</param>
-    public TrayService(EffectsGrpc.EffectsGrpcClient effectsClient, StatusMonitor statusMonitor, DialogService dialogService, LastEffect lastEffect, TraySettings settings)
+    /// <param name="logger">The <see cref="ILogger{TCategoryName}"/>.</param>
+    public TrayService(EffectsGrpc.EffectsGrpcClient effectsClient, StatusMonitor statusMonitor, DialogService dialogService, LastEffect lastEffect, TraySettings settings, ILogger<TrayService> logger)
     {
         _effectsClient = effectsClient;
         _statusMonitor = statusMonitor;
         _dialogService = dialogService;
         _lastEffect = lastEffect;
         _settings = settings;
+        _logger = logger;
     }
 
     /// <summary>
@@ -65,6 +71,11 @@ public sealed class TrayService : IDisposable
         _icon = new TrayIcon(AppName);
         _icon.Selected += ShowWindow;
         _icon.MenuRequested += async (x, y) => await ShowMenu(x, y);
+
+        if (!_icon.IsShown)
+        {
+            LogTrayIconMissing(_logger, _icon.Error);
+        }
 
         // The window starts minimized until its page is ready, and must not hide then.
         RememberState();

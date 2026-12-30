@@ -30,6 +30,7 @@ public static class NativeWindow {
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
@@ -70,6 +71,18 @@ public static class NativeWindow {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
+
+# The build machine can run without a taskbar, and then there is no system tray to test.
+Write-Host "Taskbar: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value)), explorer: $(@(Get-Process explorer -ErrorAction SilentlyContinue).Count)"
+if ([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value) -eq 0) {
+    Start-Process explorer.exe
+    foreach ($attempt in 1..60) {
+        if ([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value) -ne 0) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    Start-Sleep -Seconds 5
+    Write-Host "Taskbar after starting it: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value))"
+}
 
 $started = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
@@ -206,6 +219,8 @@ function Wait-Window([bool]$visible, [string]$message) {
         if ([NativeWindow]::IsWindowVisible($mainWindow) -eq $visible) { return }
         Start-Sleep -Milliseconds 250
     }
+    Write-Host "Visible: $([NativeWindow]::IsWindowVisible($mainWindow)), minimized: $([NativeWindow]::IsIconic($mainWindow)), taskbar: $([NativeWindow]::FindWindow('Shell_TrayWnd', [NullString]::Value))"
+    Get-Content "$env:LOCALAPPDATA\ChromaConnect\logs\ChromaConnect.App.log" -ErrorAction SilentlyContinue | Select-String 'WARN|FAIL|CRIT|Tray' | Write-Host
     throw $message
 }
 function Start-Again {

@@ -6,6 +6,7 @@ using BlazorDesktop.Wpf;
 using ChromaConnect.App.Lighting.Components;
 using ChromaConnect.App.Settings.Components;
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.App.Shell.Tray;
 using ChromaConnect.Common.Extensions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Win32;
@@ -42,6 +43,12 @@ public partial class WindowMenuBar
     /// </summary>
     [Inject]
     public required DialogService DialogService { get; set; }
+
+    /// <summary>
+    /// The <see cref="Tray.TraySettings"/>.
+    /// </summary>
+    [Inject]
+    public required TraySettings TraySettings { get; set; }
 
     /// <inheritdoc/>
     protected override void OnInitialized()

@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.2.0
+- Minimizing the app now hides it in the system tray, next to the clock. Click its icon to open the app again, or right-click it to turn the lights on or off, choose an effect, change the brightness or exit.
+- **Settings > Appearance** has two new switches: one to minimize to the taskbar as before, and one to keep the app in the system tray when you close its window.
+- Starting the app while it is already running shows its window.
+
 ## 1.1.1
 - Lights can follow your music. Choose **Music** and they move with whatever your PC plays, in two colors you pick. The app listens only while this effect is on, never uses the microphone, and saves or sends no sound.
 - Ten new effects: Aurora, Ocean, Rain, Comet, Lightning, Candle, Heartbeat, Lava, Cycle and Gradient. AI assistants can choose them too.

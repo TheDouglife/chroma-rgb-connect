@@ -6,6 +6,7 @@
     display: flex;
     gap: 12px;
     margin-top: 12px;
+    margin-bottom: 24px;
 }
 
 .theme {
@@ -45,4 +46,18 @@
 
 .theme-sample-system {
     background: linear-gradient(90deg, #cfd5de 32%, #f8f9fb 32% 50%, #14171b 50% 66%, #323843 66%);
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 10px 8px 10px 0;
+}
+
+.option-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--foreground-color-muted);
 }

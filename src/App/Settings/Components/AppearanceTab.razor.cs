@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.App.Shell.Tray;
 using Microsoft.AspNetCore.Components;
 
 namespace ChromaConnect.App.Settings.Components;
@@ -21,6 +22,8 @@ public partial class AppearanceTab
 
     private ThemeService.Theme _theme;
     private bool _loading = true;
+    private bool _minimizeToTray;
+    private bool _closeToTray;
 
     /// <summary>
     /// The <see cref="ThemeService"/>.
@@ -28,12 +31,39 @@ public partial class AppearanceTab
     [Inject]
     public required ThemeService ThemeService { get; set; }
 
+    /// <summary>
+    /// The <see cref="Shell.Tray.TraySettings"/>.
+    /// </summary>
+    [Inject]
+    public required TraySettings TraySettings { get; set; }
+
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {
+        _minimizeToTray = TraySettings.MinimizeToTray;
+        _closeToTray = TraySettings.CloseToTray;
         _theme = await ThemeService.GetCurrentTheme();
 
         _loading = false;
+    }
+
+    private async Task ChangeMinimizeToTray(ChangeEventArgs e)
+    {
+        // Show the new state first, so that a failure puts the switch back.
+        _minimizeToTray = e.Value is true;
+
+        await TraySettings.SetMinimizeToTray(_minimizeToTray);
+
+        _minimizeToTray = TraySettings.MinimizeToTray;
+    }
+
+    private async Task ChangeCloseToTray(ChangeEventArgs e)
+    {
+        _closeToTray = e.Value is true;
+
+        await TraySettings.SetCloseToTray(_closeToTray);
+
+        _closeToTray = TraySettings.CloseToTray;
     }
 
     private async Task ChooseTheme(ThemeService.Theme theme)

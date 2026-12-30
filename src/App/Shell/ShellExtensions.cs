@@ -4,6 +4,7 @@
 
 using BlazorDesktop.Hosting;
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.App.Shell.Tray;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace ChromaConnect.App.Shell;
@@ -32,6 +33,8 @@ public static class ShellExtensions
         builder.Services.AddSingleton<DialogService>();
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<ThemeService>();
+        builder.Services.AddSingleton<TraySettings>();
+        builder.Services.AddSingleton<TrayService>();
 
         return builder;
     }

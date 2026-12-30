@@ -28,7 +28,7 @@
                     </label>
                 </div>
             </fieldset>
-            @foreach (var (title, options) in s_groups)
+            @foreach (var (title, options) in EffectCatalog.Groups)
             {
                 <fieldset @key="title" class="effects">
                     <legend>@title</legend>

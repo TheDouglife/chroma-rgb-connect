@@ -19,6 +19,7 @@ public class StatusService : StatusGrpc.StatusGrpcBase
     private readonly IOpenRGBService _openRGBService;
     private readonly ISynapseService _synapseService;
     private readonly IHardwareBrandFinder _brandFinder;
+    private readonly SetupChecker _setupChecker;
 
     /// <summary>
     /// Creates a <see cref="StatusService"/> instance.
@@ -26,11 +27,13 @@ public class StatusService : StatusGrpc.StatusGrpcBase
     /// <param name="openRGBService">The <see cref="IOpenRGBService"/>.</param>
     /// <param name="synapseService">The <see cref="ISynapseService"/>.</param>
     /// <param name="brandFinder">The <see cref="IHardwareBrandFinder"/>.</param>
-    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, IHardwareBrandFinder brandFinder)
+    /// <param name="setupChecker">The <see cref="SetupChecker"/>.</param>
+    public StatusService(IOpenRGBService openRGBService, ISynapseService synapseService, IHardwareBrandFinder brandFinder, SetupChecker setupChecker)
     {
         _openRGBService = openRGBService;
         _synapseService = synapseService;
         _brandFinder = brandFinder;
+        _setupChecker = setupChecker;
     }
 
     /// <summary>
@@ -76,5 +79,21 @@ public class StatusService : StatusGrpc.StatusGrpcBase
         response.Names.AddRange(_brandFinder.Find().Select(brand => brand.Name));
 
         return Task.FromResult(response);
+    }
+
+    /// <summary>
+    /// Looks for reasons why lights do not respond.
+    /// </summary>
+    /// <param name="request">The <see cref="StatusRequest"/>.</param>
+    /// <param name="context">The <see cref="ServerCallContext"/>.</param>
+    /// <returns>A <see cref="SetupReport"/>.</returns>
+    public override async Task<SetupReport> CheckSetup(StatusRequest request, ServerCallContext context)
+    {
+        var status = await GetStatus(request, context);
+        var report = new SetupReport();
+
+        report.Findings.AddRange(await _setupChecker.CheckAsync(status, context.CancellationToken));
+
+        return report;
     }
 }

@@ -158,7 +158,7 @@ foreach ($name in 'File', 'Exit') {
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }
 Write-Host 'File > Exit closed the app.'
 
-# The assistant program must start, offer its three tools and refuse to act, because AI control is off by default.
+# The assistant program must start, offer its four tools and refuse to act, because AI control is off by default.
 $start = New-Object Diagnostics.ProcessStartInfo "$appFolder\ChromaRGBConnect.Mcp.exe"
 $start.UseShellExecute = $false
 $start.RedirectStandardInput = $true
@@ -181,7 +181,7 @@ try {
         $answer = $line.Result | ConvertFrom-Json
         $answers[[int]$answer.id] = $answer
     }
-    if (@($answers[2].result.tools).Count -ne 3) { throw 'The assistant program does not offer three tools.' }
+    if (@($answers[2].result.tools).Count -ne 4) { throw 'The assistant program does not offer four tools.' }
     if (-not $answers[3].result.isError -or $answers[3].result.content[0].text -notmatch 'turned off') { throw 'An assistant could change the lights without permission.' }
 }
 finally { $mcp | Stop-Process -Force -ErrorAction SilentlyContinue }

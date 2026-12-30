@@ -71,6 +71,7 @@
             }
         }
     </div>
+    <button type="button" class="help" @onclick="() => DialogService.Open<SetupHelperDialog>()">Lights not working?</button>
     <footer class="footer">
         <span class="engine" aria-live="polite"><span class="dot @Engine.Class"></span>@Engine.Text</span>
         <button type="button" class="settings" @onclick="() => DialogService.Open<Settings.Components.SettingsDialog>()">

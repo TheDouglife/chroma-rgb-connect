@@ -1,0 +1,68 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.setup {
+    max-height: min(480px, calc(100vh - 220px));
+    overflow: hidden auto;
+}
+
+.setup-summary {
+    margin: 0;
+    color: var(--foreground-color-muted);
+}
+
+.findings {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.finding {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 4px 14px 0;
+    border-bottom: 1px solid var(--border-color-muted);
+}
+
+    .finding:last-child {
+        border-bottom: 0;
+    }
+
+    .finding h2 {
+        margin: 0;
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .finding p {
+        margin: 4px 0 0;
+        color: var(--foreground-color-muted);
+    }
+
+    .finding ::deep .button {
+        flex-shrink: 0;
+    }
+
+.finding-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.mark {
+    flex-shrink: 0;
+    align-self: flex-start;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+}
+
+    .mark.problem {
+        background: var(--background-color-danger);
+    }
+
+    .mark.hint {
+        background: var(--color-busy);
+    }

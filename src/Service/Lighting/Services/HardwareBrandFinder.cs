@@ -13,7 +13,8 @@ namespace ChromaConnect.Service.Lighting.Services;
 /// </summary>
 /// <param name="Name">The name of the brand, as in the list of vendors.</param>
 /// <param name="SafeToTurnOn">If it can be turned on without asking. Memory is only suggested, because its lighting shares a bus with other parts.</param>
-public sealed record HardwareBrand(string Name, bool SafeToTurnOn);
+/// <param name="IsMemory">If the brand made the memory modules.</param>
+public sealed record HardwareBrand(string Name, bool SafeToTurnOn, bool IsMemory = false);
 
 /// <summary>
 /// Recognizes the brands of the hardware in this PC.
@@ -151,7 +152,7 @@ public sealed partial class HardwareBrandFinder : IHardwareBrandFinder
     /// <returns>The brands, without duplicates.</returns>
     internal static IReadOnlyList<HardwareBrand> Recognize(ReadOnlySpan<byte> smbios, IEnumerable<string> graphicsCards, IEnumerable<string> usbDevices)
     {
-        var brands = new Dictionary<string, bool>();
+        var brands = new Dictionary<string, HardwareBrand>();
 
         foreach (var (isMemory, maker) in ReadMakers(smbios))
         {
@@ -159,7 +160,7 @@ public sealed partial class HardwareBrandFinder : IHardwareBrandFinder
             {
                 if (maker.StartsWith(text, StringComparison.OrdinalIgnoreCase))
                 {
-                    Add(brand, !isMemory);
+                    Add(brand, !isMemory, isMemory);
                 }
             }
         }
@@ -181,11 +182,13 @@ public sealed partial class HardwareBrandFinder : IHardwareBrandFinder
             }
         }
 
-        return [.. brands.Select(brand => new HardwareBrand(brand.Key, brand.Value))];
+        return [.. brands.Values];
 
-        void Add(string brand, bool safe)
+        void Add(string brand, bool safe, bool memory = false)
         {
-            brands[brand] = safe || brands.GetValueOrDefault(brand);
+            var known = brands.GetValueOrDefault(brand);
+
+            brands[brand] = new(brand, safe || known?.SafeToTurnOn == true, memory || known?.IsMemory == true);
         }
     }
 

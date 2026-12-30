@@ -90,12 +90,17 @@ public sealed class LightingStatusIntegrationTests : IClassFixture<ServiceWebApp
         using var channel = CreateChannel();
 
         var settings = new SettingsGrpc.SettingsGrpcClient(channel);
-        var tools = new LightingTools(new(channel), settings);
+        var tools = new LightingTools(new(channel), settings, new(channel));
 
         var refused = await Assert.ThrowsAsync<McpException>(() => tools.SetEffect(LightingTools.EffectName.Fire));
         Assert.Contains("turned off", refused.Message);
 
+        await Assert.ThrowsAsync<McpException>(() => tools.CheckSetup(CancellationToken.None));
+
         await settings.SetBoolAsync(new() { Module = "Ai", Name = "Allowed", Value = true });
+
+        // The engine does not run in this test, and that is what the check must report.
+        Assert.Contains(await tools.CheckSetup(CancellationToken.None), finding => finding.Title == "Still looking for your devices");
 
         var expected = new LightingTools.EffectDescription(LightingTools.EffectName.Breathing, "#00AAFF", 20, 60);
 

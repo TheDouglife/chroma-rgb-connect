@@ -21,7 +21,7 @@ public sealed class HardwareBrandFinderTests
             [@"PCI\VEN_10DE&DEV_2504&SUBSYS_40741458&REV_A1\4&2283F625&0&0008"],
             [@"USB\ROOT_HUB30\4&1", @"USB\VID_1B1C&PID_1B2D\5&2"]);
 
-        Assert.Equal([new("Gigabyte", true), new("Kingston", false), new("Corsair", true)], brands);
+        Assert.Equal([new("Gigabyte", true), new("Kingston", false, true), new("Corsair", true)], brands);
     }
 
     [Fact]

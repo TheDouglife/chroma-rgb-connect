@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using BlazorDesktop.Wpf;
+using ChromaConnect.App.Lighting.Components;
 using ChromaConnect.App.Settings.Components;
 using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Extensions;
@@ -81,6 +82,11 @@ public partial class WindowMenuBar
     private void ZoomOut()
     {
         Window.ZoomOut();
+    }
+
+    private void ShowSetupHelper()
+    {
+        DialogService.Open<SetupHelperDialog>();
     }
 
     private static void ReportIssue()

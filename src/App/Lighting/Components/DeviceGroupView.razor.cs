@@ -6,14 +6,13 @@ using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Lighting.Queries;
 using ChromaConnect.App.Lighting.Services;
 using ChromaConnect.Common.Protos.Status;
-using Google.Protobuf.Collections;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 
 namespace ChromaConnect.App.Lighting.Components;
 
 /// <summary>
-/// The main view: devices on the left, the selected device on the right.
+/// The main view: the devices with their live lights on the left, the effect on the right.
 /// </summary>
 public partial class DeviceGroupView : IDisposable
 {
@@ -35,12 +34,10 @@ public partial class DeviceGroupView : IDisposable
     [Inject]
     public required StatusMonitor StatusMonitor { get; set; }
 
-    private RepeatedField<Common.Protos.Lighting.DeviceGroup> _groups = [];
-    private RepeatedField<Common.Protos.Lighting.Device> _devices = [];
-    private Common.Protos.Lighting.DeviceGroup? _activeGroup;
-    private Common.Protos.Lighting.Device? _activeDevice;
-
-    private bool _showHome = true;
+    private IReadOnlyList<LightGroup> _groups = [];
+    private LightGroup? _active;
+    private LightUnit? _activeUnit;
+    private EffectPanel? _panel;
 
     private StatusResponse? Status => StatusMonitor.Current;
 
@@ -62,21 +59,15 @@ public partial class DeviceGroupView : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private static string Describe(Common.Protos.Lighting.DeviceGroup group)
+    private static string Describe(LightGroup group)
     {
         return string.IsNullOrWhiteSpace(group.Vendor) ? group.Type : $"{group.Type} by {group.Vendor}";
     }
 
-    private bool IsActive(Common.Protos.Lighting.DeviceGroup group)
+    private void Open(LightGroup? group)
     {
-        return !_showHome && group.Name == _activeGroup?.Name;
-    }
-
-    private Task OpenGroup(Common.Protos.Lighting.DeviceGroup group)
-    {
-        _showHome = false;
-
-        return SelectGroup(group);
+        _active = group;
+        _activeUnit = group?.Units[0];
     }
 
     private void OnChanged()
@@ -93,44 +84,55 @@ public partial class DeviceGroupView : IDisposable
         if (Status?.Engine != EngineState.Running)
         {
             _groups = [];
-            _devices = [];
-            _activeDevice = null;
+            Open(null);
 
             return;
         }
 
         var response = await Mediator.Send(new GetDeviceGroups.Query());
 
-        // A failure here means the service is going away, which the status panel already reports.
+        // A failure here means the service is going away, which the panel already reports.
         if (!response.IsSuccess(out var groups))
         {
             return;
         }
 
-        _groups = groups;
+        var loaded = await Task.WhenAll(groups.Select(async group => new LightGroup(group.Name, group.Type, group.Vendor, await GetUnits(group.Name))));
 
-        var group = _groups.FirstOrDefault(g => g.Name == _activeGroup?.Name) ?? _groups.FirstOrDefault();
+        // The device with the most lights comes first, because an odd number of devices gives the first one a full row.
+        _groups = [.. loaded.Where(group => group.Units.Count > 0).OrderByDescending(group => group.LedCount)];
 
-        if (group == null)
-        {
-            _activeGroup = null;
-            _activeDevice = null;
-        }
-        else
-        {
-            await SelectGroup(group);
-        }
+        var unit = _activeUnit?.Index;
+
+        _active = _groups.FirstOrDefault(group => group.Name == _active?.Name);
+        _activeUnit = _active?.Units.FirstOrDefault(u => u.Index == unit) ?? _active?.Units[0];
     }
 
-    private async Task SelectGroup(Common.Protos.Lighting.DeviceGroup group)
+    private async Task<IReadOnlyList<LightUnit>> GetUnits(string group)
     {
-        var response = await Mediator.Send(new GetGroupDevices.Query(group.Name));
-
-        if (response.IsSuccess(out var devices))
+        if (!(await Mediator.Send(new GetGroupDevices.Query(group))).IsSuccess(out var devices))
         {
-            _activeGroup = group;
-            _devices = devices;
-            _activeDevice = _devices.FirstOrDefault(d => d.Index == _activeDevice?.Index) ?? _devices.FirstOrDefault();
+            return [];
         }
+
+        return await Task.WhenAll(devices.Select(async device => new LightUnit(device.Index, device.Name, await GetZones(device.Index))));
+    }
+
+    private async Task<IReadOnlyList<LightZone>> GetZones(int device)
+    {
+        var zones = new List<LightZone>();
+
+        if ((await Mediator.Send(new GetDeviceZones.Query(device))).IsSuccess(out var found))
+        {
+            var offset = 0;
+
+            foreach (var zone in found.OrderBy(zone => zone.Index))
+            {
+                zones.Add(new(zone.Name, offset, zone.LedCount, zone.MinimumLeds != zone.MaximumLeds));
+                offset += zone.LedCount;
+            }
+        }
+
+        return zones;
     }
 }

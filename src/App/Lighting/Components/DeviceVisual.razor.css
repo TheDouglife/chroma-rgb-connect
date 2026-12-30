@@ -1,0 +1,141 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.visual {
+    container-type: size;
+    width: 100%;
+    height: 100%;
+}
+
+.parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: min(9cqh, 24px) min(7cqw, 56px);
+    width: 100%;
+    height: 100%;
+}
+
+/* The LEDs of some shapes are made in code, which scoped styles only reach from their parent. */
+.visual ::deep i {
+    display: block;
+    flex: 1;
+    border-radius: 3px;
+    background: var(--led, #262a33);
+    box-shadow: 0 0 22px 1px var(--led, transparent);
+    transition: background-color 90ms linear;
+}
+
+.module {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 30px;
+    height: min(82cqh, 260px);
+    padding: 5px;
+    border-radius: 8px;
+    background: #1a1d23;
+}
+
+.card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    place-items: center;
+    gap: 6cqmin 4cqmin;
+    width: min(86cqw, 200cqh * .78, 420px);
+    aspect-ratio: 2.1;
+    padding: 5cqmin 6cqmin;
+    border-radius: 12px;
+    background: #1a1d23;
+}
+
+.bar {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 3px;
+    width: 100%;
+    height: 10px;
+}
+
+.fan {
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #2f343e 0 17%, transparent 18%),
+        repeating-conic-gradient(#0e1014 0 7deg, #23272f 22deg 40deg);
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    gap: 4px;
+    width: min(94cqw, 230cqh, 640px);
+    padding: 8px;
+    border-radius: 8px;
+    background: #1a1d23;
+}
+
+    .keys ::deep i {
+        aspect-ratio: 1;
+        box-shadow: 0 0 10px var(--led, transparent);
+    }
+
+.ring {
+    --radius: min(39cqh, 17cqw, 130px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--radius) * 2 + 12px);
+    aspect-ratio: 1;
+    text-align: center;
+}
+
+    .ring i {
+        position: absolute;
+        top: calc(50% - 5px);
+        left: calc(50% - var(--radius) * var(--length) / 2);
+        width: calc(var(--radius) * var(--length));
+        height: 10px;
+        transform: rotate(var(--turn)) translateY(calc(var(--radius) * -1));
+    }
+
+    .ring.unset {
+        border: 2px dashed #4a515e;
+        border-radius: 50%;
+    }
+
+.ring-name {
+    max-width: calc(var(--radius) * 1.7);
+    overflow: hidden;
+    color: #eceef2;
+    font-size: clamp(11px, calc(var(--radius) * .19), 16px);
+    font-weight: var(--font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ring-count {
+    color: #a4acb9;
+    font-size: var(--font-size-sm);
+}
+
+.strip {
+    display: flex;
+    gap: 5px;
+    width: min(80cqw, 420px);
+    height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .visual ::deep i {
+        transition: none;
+    }
+}

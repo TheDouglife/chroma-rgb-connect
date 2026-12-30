@@ -12,38 +12,19 @@ using System.Windows;
 namespace ChromaConnect.App.Lighting.Components;
 
 /// <summary>
-/// A row of LEDs in the preview.
+/// Gives everything inside it the live color of each LED, as the CSS variables --d(device)-(LED).
 /// </summary>
-/// <param name="Name">The name to show.</param>
-/// <param name="Device">The index of the device.</param>
-/// <param name="Offset">The number of LEDs on the device before this row.</param>
-/// <param name="Count">The number of LEDs.</param>
-public sealed record LightStrip(string Name, int Device, int Offset, int Count);
-
-/// <summary>
-/// Shows LEDs in the colors they have right now.
-/// </summary>
-public partial class LightPreview : IDisposable
+public partial class LightField : IDisposable
 {
-    private const int MaximumLedsPerStrip = 60;
-
     private readonly CancellationTokenSource _disposed = new();
-    private IReadOnlyList<LightStrip> _allDevices = [];
     private string? _colorStyle;
-    private bool _lit;
     private Effect? _effect;
 
     /// <summary>
-    /// The rows to draw, or <see langword="null"/> for one row for each device.
+    /// The content that shows the lights.
     /// </summary>
-    [Parameter]
-    public IReadOnlyList<LightStrip>? Strips { get; set; }
-
-    /// <summary>
-    /// If the rows should take little space.
-    /// </summary>
-    [Parameter]
-    public bool Compact { get; set; }
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
 
     /// <summary>
     /// Occurs when the lights show a different effect than before.
@@ -95,11 +76,6 @@ public partial class LightPreview : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private IReadOnlyList<LightStrip> GetVisibleStrips()
-    {
-        return Strips ?? _allDevices;
-    }
-
     private async Task FollowLights(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
@@ -138,27 +114,21 @@ public partial class LightPreview : IDisposable
             await EffectChanged.InvokeAsync(frame.Effect);
         }
 
-        // Nobody can see the preview while the window is minimized, so do not spend time drawing it.
+        // Nobody can see the lights while the window is minimized, so do not spend time drawing it.
         if (Window.WindowState == WindowState.Minimized)
         {
             return;
         }
 
-        _allDevices = [.. frame.Devices.Select(device => new LightStrip(device.Name, device.Index, 0, device.Colors.Count))];
-        _lit = frame.Devices.Any(device => device.Colors.Any(color => color != 0));
-
         var style = new StringBuilder();
 
-        foreach (var strip in GetVisibleStrips())
+        foreach (var device in frame.Devices)
         {
-            var colors = frame.Devices.FirstOrDefault(device => device.Index == strip.Device)?.Colors;
-            var end = Math.Min(strip.Offset + Math.Min(strip.Count, MaximumLedsPerStrip), colors?.Count ?? 0);
-
-            for (var led = strip.Offset; led < end; led++)
+            for (var led = 0; led < device.Colors.Count; led++)
             {
-                if (colors![led] != 0)
+                if (device.Colors[led] != 0)
                 {
-                    style.Append($"--d{strip.Device}-{led}:{ToScreenColor(colors[led])};");
+                    style.Append($"--d{device.Index}-{led}:{ToScreenColor(device.Colors[led])};");
                 }
             }
         }

@@ -4,7 +4,8 @@
 
 .empty {
     max-width: 560px;
-    padding: 72px 32px;
+    margin: auto;
+    padding: 32px;
 }
 
     .empty h1 {

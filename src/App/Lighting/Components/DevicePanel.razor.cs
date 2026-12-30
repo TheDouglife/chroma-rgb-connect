@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Components;
 namespace ChromaConnect.App.Lighting.Components;
 
 /// <summary>
-/// Shows the light preview, LED counts and details of one device.
+/// Shows the LED counts and details of one device.
 /// </summary>
 public partial class DevicePanel
 {
@@ -56,23 +56,6 @@ public partial class DevicePanel
         if (infoResult.IsSuccess(out var info))
         {
             _info = info;
-        }
-    }
-
-    private IReadOnlyList<LightStrip> Strips
-    {
-        get
-        {
-            var strips = new List<LightStrip>();
-            var offset = 0;
-
-            foreach (var zone in _zones.OrderBy(zone => zone.Index))
-            {
-                strips.Add(new(zone.Name, DeviceIndex, offset, zone.LedCount));
-                offset += zone.LedCount;
-            }
-
-            return strips;
         }
     }
 

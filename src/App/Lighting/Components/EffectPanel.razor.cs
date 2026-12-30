@@ -2,9 +2,12 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Lighting.Commands;
 using ChromaConnect.App.Lighting.Queries;
+using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Protos.Effects;
+using ChromaConnect.Common.Protos.Status;
 using Grpc.Core;
 using MediatR;
 using Microsoft.AspNetCore.Components;
@@ -13,20 +16,18 @@ using System.Globalization;
 namespace ChromaConnect.App.Lighting.Components;
 
 /// <summary>
-/// The home view: what the lights show, and the effects to choose from.
+/// The effects to choose from, with their settings and the state of the app.
 /// </summary>
-public partial class EffectDashboard
+public partial class EffectPanel
 {
     private static readonly (EffectKind Kind, string Name)[] s_options =
     [
-        (EffectKind.Synapse, "Synapse"),
         (EffectKind.Wave, "Wave"),
         (EffectKind.Fire, "Fire"),
         (EffectKind.Starlight, "Starlight"),
         (EffectKind.Spectrum, "Spectrum"),
         (EffectKind.Breathing, "Breathing"),
-        (EffectKind.Static, "Static"),
-        (EffectKind.Off, "Off")
+        (EffectKind.Static, "Static")
     ];
 
     private static readonly (string Name, uint Color)[] s_colors =
@@ -42,10 +43,46 @@ public partial class EffectDashboard
         ("White", 0xFFFFFF)
     ];
 
+    private (string Text, string Class) Engine => StatusMonitor.Current?.Engine switch
+    {
+        EngineState.Running => ("Lighting engine running", "good"),
+        EngineState.Missing => ("Lighting engine missing", "bad"),
+        EngineState.Failed => ("Lighting engine stopped", "bad"),
+        EngineState.Starting => ("Lighting engine starting", "busy"),
+        _ => StatusMonitor.ServiceUnavailable ? ("Lighting service stopped", "bad") : ("Lighting engine starting", "busy")
+    };
+
+    private (string Text, string Class) Synapse => StatusMonitor.Current?.Synapse switch
+    {
+        SynapseState.Connected => ("Connected", "good"),
+        SynapseState.Waiting => ("Waiting for colors", "busy"),
+        SynapseState.NotInstalled => ("Not installed", "bad"),
+        _ => ("Unknown", "busy")
+    };
+
     private Effect? _effect;
     private bool _pending;
     private bool _sending;
     private bool _failed;
+    private EffectKind _lastKind = EffectKind.Synapse;
+
+    /// <summary>
+    /// If there are devices to change.
+    /// </summary>
+    [Parameter]
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// The <see cref="Core.Services.StatusMonitor"/>.
+    /// </summary>
+    [Inject]
+    public required StatusMonitor StatusMonitor { get; set; }
+
+    /// <summary>
+    /// The <see cref="Shell.Services.DialogService"/>.
+    /// </summary>
+    [Inject]
+    public required DialogService DialogService { get; set; }
 
     /// <summary>
     /// The <see cref="IMediator"/>.
@@ -69,13 +106,34 @@ public partial class EffectDashboard
         }
     }
 
-    private void OnEffectChanged(Effect effect)
+    /// <summary>
+    /// Shows an effect that was started somewhere else.
+    /// </summary>
+    /// <param name="effect">The <see cref="Effect"/>.</param>
+    /// <returns>A <see cref="Task"/>.</returns>
+    public Task ShowEffect(Effect effect)
     {
         // Something else changed the effect. While the user is changing it here, their choice is newer.
         if (!_sending)
         {
             _effect = effect.Clone();
+
+            StateHasChanged();
         }
+
+        return Task.CompletedTask;
+    }
+
+    private Task Toggle()
+    {
+        if (_effect!.Kind != EffectKind.Off)
+        {
+            _lastKind = _effect.Kind;
+
+            return Change(effect => effect.Kind = EffectKind.Off);
+        }
+
+        return Change(effect => effect.Kind = _lastKind);
     }
 
     private Task OnColorPicked(ChangeEventArgs e)

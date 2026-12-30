@@ -1,0 +1,245 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 336px;
+    min-height: 0;
+}
+
+.panel-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 14px;
+    min-height: 0;
+    padding: 4px 16px 16px;
+    overflow: hidden auto;
+}
+
+.power {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    font-family: var(--font-family-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.effects {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 4px 10px;
+    border-radius: 12px;
+    background: var(--background-color-muted);
+    transition: background-color 120ms ease-out;
+}
+
+    .tile:hover {
+        background: var(--background-color-raised);
+    }
+
+    .tile:active ::deep .badge {
+        transform: scale(.94);
+    }
+
+    .tile ::deep .badge {
+        transition: transform 120ms ease-out;
+    }
+
+    .tile input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .tile:has(input:checked) {
+        color: var(--foreground-color-on-accent);
+        background: var(--background-color-accent);
+    }
+
+        .tile:has(input:checked) .tile-name {
+            font-weight: var(--font-weight-semibold);
+        }
+
+    .tile:has(input:focus-visible),
+    .slider:has(input:focus-visible),
+    .any:has(input:focus-visible) {
+        outline: 2px solid var(--foreground-color-default);
+        outline-offset: 2px;
+    }
+
+.wide {
+    flex-direction: row;
+    gap: 12px;
+    padding: 10px 14px 10px 12px;
+}
+
+    .wide ::deep .badge {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+    }
+
+.tile-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.tile-state,
+.engine {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--font-size-sm);
+}
+
+.tile-state {
+    opacity: .8;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--foreground-color-muted);
+}
+
+    .dot.good {
+        background: var(--color-good);
+    }
+
+    .dot.busy {
+        background: var(--color-busy);
+    }
+
+    .dot.bad {
+        background: var(--background-color-danger);
+    }
+
+.note {
+    margin: 0;
+    color: var(--foreground-color-muted);
+}
+
+.swatches {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.swatch {
+    position: relative;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgba(128, 136, 150, .35);
+}
+
+    .swatch[aria-pressed=true],
+    .swatch.picked {
+        box-shadow: inset 0 0 0 2px var(--foreground-color-default), inset 0 0 0 5px var(--background-color-default);
+    }
+
+.any {
+    background: linear-gradient(90deg, #ff2d2d, #ffb000, #2de05a, #1fd0ff, #6a4bff, #ff2d9b);
+}
+
+    .any input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+    }
+
+/* The whole bar is the slider, so there is no small thumb to aim for. */
+.slider {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 14px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--background-color-raised) var(--value), var(--background-color-muted) var(--value));
+}
+
+    .slider::before {
+        position: absolute;
+        top: 12px;
+        bottom: 12px;
+        left: clamp(4px, calc(var(--value) - 8px), calc(100% - 8px));
+        width: 3px;
+        border-radius: 2px;
+        background: var(--foreground-color-default);
+        content: "";
+    }
+
+    .slider output {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .slider input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+    }
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 12px;
+}
+
+.engine {
+    color: var(--foreground-color-muted);
+}
+
+.settings {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+}
+
+    .settings:hover {
+        background: var(--background-color-hover);
+    }

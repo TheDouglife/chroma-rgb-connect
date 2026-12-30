@@ -18,6 +18,7 @@
     --background-color-inset: #ffffff;
     --background-color-tertiary: #e9ecf1;
     --background-color-hover: rgba(26, 29, 35, .06);
+    --background-color-raised: #dfe3ea;
     --background-color-accent: #2b303a;
     --background-color-accent-muted: #414855;
     --background-color-accent-emphasis: #15181d;
@@ -49,6 +50,7 @@
     --background-color-inset: #1f2329;
     --background-color-tertiary: #1f2329;
     --background-color-hover: rgba(236, 238, 242, .07);
+    --background-color-raised: #3b424d;
     --background-color-accent: #e4e8ee;
     --background-color-accent-muted: #ffffff;
     --background-color-accent-emphasis: #c3cad5;
@@ -81,6 +83,7 @@
         --background-color-inset: #ffffff;
         --background-color-tertiary: #e9ecf1;
         --background-color-hover: rgba(26, 29, 35, .06);
+        --background-color-raised: #dfe3ea;
         --background-color-accent: #2b303a;
         --background-color-accent-muted: #414855;
         --background-color-accent-emphasis: #15181d;
@@ -114,6 +117,7 @@
         --background-color-inset: #1f2329;
         --background-color-tertiary: #1f2329;
         --background-color-hover: rgba(236, 238, 242, .07);
+        --background-color-raised: #3b424d;
         --background-color-accent: #e4e8ee;
         --background-color-accent-muted: #ffffff;
         --background-color-accent-emphasis: #c3cad5;
@@ -269,6 +273,15 @@ input[role=switch] {
             background: var(--foreground-color-on-accent);
             transform: translateX(20px);
         }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 hr {
     margin: 4px 0;

@@ -1,0 +1,53 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+<div class="visual" aria-hidden="true">
+    <div class="parts">
+        @switch (Type.ToLowerInvariant())
+        {
+            case "memory" or "dram" or "ram":
+                @foreach (var unit in Units)
+                {
+                    <span class="module">@Leds(unit.Index, unit.Zones, 40)</span>
+                }
+                break;
+            case "graphics card" or "gpu":
+                @foreach (var unit in Units)
+                {
+                    <span class="card">
+                        <span class="bar">@Leds(unit.Index, unit.Zones, 40)</span>
+                        <span class="fan"></span>
+                        <span class="fan"></span>
+                    </span>
+                }
+                break;
+            case "keyboard" or "keypad":
+                @foreach (var unit in Units)
+                {
+                    <span class="keys">@Leds(unit.Index, unit.Zones, 126)</span>
+                }
+                break;
+            default:
+                @foreach (var unit in Units)
+                {
+                    @foreach (var zone in unit.Zones.Where(IsRing))
+                    {
+                        <span class="ring @(zone.Count == 0 ? "unset" : "")">
+                            @for (var i = 0; i < Math.Min(zone.Count, MaximumRingLeds); i++)
+                            {
+                                <i style="@RingStyle(unit.Index, zone, i)"></i>
+                            }
+                            <span class="ring-name">@zone.Name</span>
+                            <span class="ring-count">@(zone.Count == 0 ? "Not set" : $"{zone.Count} LEDs")</span>
+                        </span>
+                    }
+                    @if (unit.Zones.Any(zone => !IsRing(zone)))
+                    {
+                        <span class="strip">@Leds(unit.Index, unit.Zones.Where(zone => !IsRing(zone)), 30)</span>
+                    }
+                }
+                break;
+        }
+    </div>
+</div>

@@ -141,7 +141,7 @@ export const start = (canvas, still) => {
   // ---- Light strips along the top and the right edge
   for (let i = 0; i < 60; i++) led('strip', i, i / 60, 40, place(-2.15 + i * .0729, 2.17, .98, .062, .03, .05));
 
-  // ---- Razer keyboard and mouse on the desk
+  // ---- Keyboard and mouse on the desk
   const desk = new T.Group();
   desk.position.set(-.35, FLOOR, 3.15); desk.rotation.y = .1;
   scene.add(desk); desk.updateMatrixWorld();
@@ -154,8 +154,8 @@ export const start = (canvas, still) => {
     for (const width of row) {
       const w = width * unit, cx = x + w / 2, cz = -.42 + r * .21;
       caps.push(place(cx, .235, cz, w - .05, .07, .155).clone());
-      led('razer', caps.length, 0, 0, new T.Matrix4().multiplyMatrices(desk.matrixWorld, place(cx, .172, cz, w - .008, .02, .2)));
-      led('razer', caps.length, 0, 0, new T.Matrix4().multiplyMatrices(desk.matrixWorld, place(cx, .271, cz - .02, .045, .004, .05)));
+      led('keyboard', caps.length, cx / 3.14 + .5, 50, new T.Matrix4().multiplyMatrices(desk.matrixWorld, place(cx, .172, cz, w - .008, .02, .2)));
+      led('keyboard', caps.length, cx / 3.14 + .5, 50, new T.Matrix4().multiplyMatrices(desk.matrixWorld, place(cx, .271, cz - .02, .045, .004, .05)));
       x += w;
     }
   });
@@ -174,10 +174,10 @@ export const start = (canvas, still) => {
   shell.computeVertexNormals();
   add(shell, plastic, 0, .03, 0, mouse);
   mouse.updateMatrixWorld();
-  led('razer', 0, 0, 0, new T.Matrix4().multiplyMatrices(mouse.matrixWorld, place(0, .29, -.28, .05, .05, .13)));
+  led('mouse', 0, 0, 51, new T.Matrix4().multiplyMatrices(mouse.matrixWorld, place(0, .29, -.28, .05, .05, .13)));
   for (let i = 0; i < 64; i++) {
     const a = i / 64 * Math.PI * 2, turn = Math.atan2(Math.cos(a) * .5, -Math.sin(a) * .285);
-    led('razer', i, 0, 0, new T.Matrix4().multiplyMatrices(mouse.matrixWorld, place(Math.cos(a) * .275, .035, Math.sin(a) * .48, .055, .022, .03, [0, -turn, 0])));
+    led('mouse', i, i / 64, 51, new T.Matrix4().multiplyMatrices(mouse.matrixWorld, place(Math.cos(a) * .275, .035, Math.sin(a) * .48, .055, .022, .03, [0, -turn, 0])));
   }
 
   const leds = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff }), lights.length);
@@ -197,7 +197,7 @@ export const start = (canvas, still) => {
   const lamps = [
     lamp('fans', 1.3, .8, .1, 5, 6, one => one.seed <= 3), lamp('fans', -.6, -1.5, .3, 4, 5, one => one.seed > 3),
     lamp('memory', .4, 1.05, .05, 2.6, 3.5), lamp('card', -.6, -.4, 1.0, 3, 4),
-    lamp('strip', 0, 1.9, .8, 3, 5), lamp('razer', -.3, FLOOR + .7, 3.1, 2.6, 4)
+    lamp('strip', 0, 1.9, .8, 3, 5), lamp('keyboard', -.3, FLOOR + .7, 3.1, 2.6, 4)
   ];
 
   // ---- Desk surface with a soft reflection
@@ -281,7 +281,7 @@ export const start = (canvas, still) => {
       // Pure blue looks darker than pure green, so even out what the eye sees a little.
       return paint.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace).multiplyScalar(factor);
     };
-    lights.forEach((light, i) => leds.setColorAt(i, paintLight(light, light.kind === 'razer' ? .8 : .96)));
+    lights.forEach((light, i) => leds.setColorAt(i, paintLight(light, light.kind === 'keyboard' || light.kind === 'mouse' ? .8 : .96)));
     leds.instanceColor.needsUpdate = true;
     for (const { light, power, members } of lamps) {
       let r = 0, g = 0, b = 0;

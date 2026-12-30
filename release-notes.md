@@ -1,6 +1,8 @@
 # Release Notes
 
 ## 1.1.1
+**This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
+
 - Lights can follow your music. Choose **Music** and they move with whatever your PC plays, in two colors you pick. The app listens only while this effect is on, never uses the microphone, and saves or sends no sound.
 - Ten new effects: Aurora, Ocean, Rain, Comet, Lightning, Candle, Heartbeat, Lava, Cycle and Gradient. AI assistants can choose them too.
 - The effects are in groups, and their color, speed and brightness stay in view while you browse.

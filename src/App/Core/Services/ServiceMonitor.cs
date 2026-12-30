@@ -5,6 +5,7 @@
 using ChromaConnect.Common.Extensions;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace ChromaConnect.App.Core.Services;
 
@@ -13,6 +14,8 @@ namespace ChromaConnect.App.Core.Services;
 /// </summary>
 public partial class ServiceMonitor : IHostedService
 {
+    private const string ElevatedTaskName = "Chroma RGB Connect Service";
+    private const string ElevatedTaskMarker = "memory-lighting.enabled";
     private const int MaxRestartsPerWindow = 5;
     private static readonly TimeSpan s_restartWindow = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan s_restartDelay = TimeSpan.FromSeconds(3);
@@ -43,6 +46,9 @@ public partial class ServiceMonitor : IHostedService
     [LoggerMessage(5, LogLevel.Warning, "Found existing service process '{ProcessPath}' that does not match expected executable path '{ExpectedPath}'. Ignoring.", EventName = "ServiceProcessPathMismatch")]
     private static partial void LogServiceProcessPathMismatch(ILogger logger, string processPath, string expectedPath);
 
+    [LoggerMessage(6, LogLevel.Warning, "The scheduled task for memory lighting did not start the service. Memory lights will not respond.", EventName = "ElevatedTaskFailed")]
+    private static partial void LogElevatedTaskFailed(ILogger logger);
+
     /// <summary>
     /// Creates a <see cref="ServiceMonitor"/> instance.
     /// </summary>
@@ -58,7 +64,8 @@ public partial class ServiceMonitor : IHostedService
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _shutdownTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        StartProcess();
+        // Looking for the service and starting it must not hold up the window.
+        _ = Task.Run(StartProcess, CancellationToken.None);
 
         return Task.CompletedTask;
     }
@@ -96,7 +103,12 @@ public partial class ServiceMonitor : IHostedService
 
             try
             {
-                _serviceProcess = TryFindMatchingServiceProcess();
+                if (_shutdownTokenSource == null)
+                {
+                    return;
+                }
+
+                _serviceProcess = TryFindMatchingServiceProcess() ?? TryStartElevatedTask();
 
                 if (_serviceProcess == null)
                 {
@@ -126,6 +138,83 @@ public partial class ServiceMonitor : IHostedService
         }
     }
 
+    /// <summary>
+    /// Starts the scheduled task that the installer adds for memory lighting, which needs administrator rights.
+    /// </summary>
+    private Process? TryStartElevatedTask()
+    {
+        if (!File.Exists(Path.Combine(Path.GetDirectoryName(_servicePath)!, ElevatedTaskMarker)))
+        {
+            return null;
+        }
+
+        using var scheduler = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), $"/Run /TN \"{ElevatedTaskName}\"")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false
+        });
+
+        if (scheduler?.WaitForExit(5000) != true || scheduler.ExitCode != 0)
+        {
+            LogElevatedTaskFailed(_logger);
+
+            return null;
+        }
+
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            if (TryFindMatchingServiceProcess() is { } process)
+            {
+                return process;
+            }
+
+            Thread.Sleep(250);
+        }
+
+        LogElevatedTaskFailed(_logger);
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the path of a process. Unlike <see cref="Process.MainModule"/> this also works for a process with administrator
+    /// rights, which would otherwise not be recognized and a second service would be started next to it.
+    /// </summary>
+    internal static unsafe string? GetProcessPath(int processId)
+    {
+        const uint QueryLimitedInformation = 0x1000;
+
+        var handle = OpenProcess(QueryLimitedInformation, false, (uint)processId);
+
+        if (handle == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var buffer = stackalloc char[1024];
+            var length = 1024u;
+
+            return QueryFullProcessImageName(handle, 0, buffer, ref length) ? new string(buffer, 0, (int)length) : null;
+        }
+        finally
+        {
+            CloseHandle(handle);
+        }
+    }
+
+    [LibraryImport("kernel32.dll")]
+    private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, uint processId);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool QueryFullProcessImageName(nint process, uint flags, char* path, ref uint length);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseHandle(nint handle);
+
     private Process? TryFindMatchingServiceProcess()
     {
         var expectedPath = Path.GetFullPath(_servicePath);
@@ -134,18 +223,7 @@ public partial class ServiceMonitor : IHostedService
 
         foreach (var process in processes)
         {
-            string? processPath = null;
-
-            try
-            {
-                processPath = process.MainModule?.FileName;
-            }
-            catch
-            {
-                // Some system APIs can deny process metadata access; ignore and continue.
-            }
-
-            candidates.Add((process, processPath));
+            candidates.Add((process, GetProcessPath(process.Id)));
         }
 
         var selectedIndex = SelectMatchingCandidateIndex(expectedPath, candidates.Select((candidate, index) => new ProcessPathCandidate(index, candidate.ProcessPath)));

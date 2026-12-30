@@ -22,6 +22,32 @@ internal sealed partial class OpenRGBManager : IDisposable
     {
         // Closing the job ends every process in it, so it must only ever hold the engine and never this process.
         _job = new();
+
+        CreateConfigFolder();
+    }
+
+    private static void CreateConfigFolder()
+    {
+        if (Directory.Exists(OpenRGBConstants.ConfigPath))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(OpenRGBConstants.ConfigPath);
+
+        if (OpenRGBConstants.ConfigPath == OpenRGBConstants.UserConfigPath || !Directory.Exists(OpenRGBConstants.UserConfigPath))
+        {
+            return;
+        }
+
+        // Keep the LED counts that were set before. Only data files are copied, never plugins.
+        foreach (var file in Directory.EnumerateFiles(OpenRGBConstants.UserConfigPath))
+        {
+            if (Path.GetExtension(file).ToLowerInvariant() is ".json" or ".ors")
+            {
+                File.Copy(file, Path.Combine(OpenRGBConstants.ConfigPath, Path.GetFileName(file)));
+            }
+        }
     }
 
     public void UpdateConfigFile(JsonNode config)
@@ -100,11 +126,6 @@ internal sealed partial class OpenRGBManager : IDisposable
         var process = new Process();
 
         var configPath = OpenRGBConstants.ConfigPath;
-
-        if (!Directory.Exists(configPath))
-        {
-            Directory.CreateDirectory(configPath);
-        }
 
         var arguments = new string[]
         {

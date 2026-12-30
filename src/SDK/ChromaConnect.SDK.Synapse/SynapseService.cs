@@ -110,6 +110,13 @@ public partial class SynapseService : ISynapseService
                 Color.FromArgb(span[19], span[16], span[17], span[18]),
             };
 
+            // Synapse can send colors after reporting that it is not live. Black is skipped, because it also ends a session.
+            if (CurrentStatus != SynapseStatus.Live && colors.Any(color => color.R + color.G + color.B > 0))
+            {
+                CurrentStatus = SynapseStatus.Live;
+                StatusChanged?.Invoke(this, CurrentStatus);
+            }
+
             ColorsReceived?.Invoke(this, colors);
         }
         else if (type == SynapseEventType.Status)

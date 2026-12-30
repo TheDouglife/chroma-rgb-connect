@@ -91,6 +91,7 @@ try {
     if (-not (Get-Process 'ChromaConnect.OpenRGB' -ErrorAction SilentlyContinue)) { throw 'The lighting engine is not running.' }
     if (-not (Get-NetTCPConnection -LocalPort 22742 -State Listen -ErrorAction SilentlyContinue)) { throw 'The lighting engine does not accept connections.' }
     if ($null -eq $firstDrawn) { throw "The window stayed blank. Only $colors colors were found in it." }
+    if (@(Get-Process 'ChromaRGBConnect.Service').Count -ne 1) { throw 'More than one lighting service is running.' }
     Write-Host ("The window was first seen drawn after {0:n1} seconds, with {1} colors at the end." -f $firstDrawn, $colors)
 }
 finally {
@@ -117,3 +118,26 @@ finally {
     Copy-Item "$env:LOCALAPPDATA\ChromaConnect\logs\*" $output -ErrorAction SilentlyContinue
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
+
+# Install again with memory lighting, which adds a driver and a scheduled task.
+$install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=memorylighting', "/LOG=$output\install-memory.log" -PassThru
+$null = $install.Handle
+if (-not $install.WaitForExit(300000)) { throw 'The second installation did not finish within five minutes.' }
+if ($install.ExitCode -ne 0) { throw "The second installation exited with code $($install.ExitCode)." }
+
+$taskName = 'Chroma RGB Connect Service'
+$task = Get-ScheduledTask -TaskName $taskName
+if ($task.Principal.RunLevel -ne 'Highest') { throw 'The scheduled task has no administrator rights.' }
+if (-not (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO')) { throw 'PawnIO was not installed.' }
+if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\Chroma RGB Connect.lnk") { throw 'The service would start twice after signing in.' }
+
+# Starting the app without a running service must go through the task.
+Get-Process 'ChromaRGBConnect.Service', 'ChromaConnect.App' -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 2
+$app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
+Start-Sleep -Seconds 15
+if (@(Get-Process 'ChromaRGBConnect.Service' -ErrorAction SilentlyContinue).Count -ne 1) { throw 'The app did not start exactly one service.' }
+if ((Get-ScheduledTask -TaskName $taskName).State -ne 'Running') { throw 'The app did not use the scheduled task.' }
+if (-not (Test-Path "$appFolder\engine-config\OpenRGB.json")) { throw 'The engine does not use its protected folder.' }
+Write-Host 'Memory lighting: the driver, the scheduled task and the protected folder are in place.'
+$app | Stop-Process -Force

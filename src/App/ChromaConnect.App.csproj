@@ -18,6 +18,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Frees memory after every few MB. Otherwise it first grows to the size of the processor cache. -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="8388608" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="BlazorDesktop" />
     <PackageReference Include="CommonTypeUnions" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" />

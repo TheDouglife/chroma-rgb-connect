@@ -398,7 +398,10 @@ Write-Host 'File > Exit closed the app.'
 $accessibility = 'HKCU:\Software\Microsoft\Accessibility'
 New-Item -Force $accessibility | Out-Null
 Set-ItemProperty $accessibility TextScaleFactor 150 -Type DWord
-Set-Content "$env:LOCALAPPDATA\ChromaConnect\data\window.json" '{"Size":2}'
+$placement = "$env:LOCALAPPDATA\ChromaConnect\window.json"
+if (-not (Test-Path $placement)) { throw 'The app did not remember its window.' }
+Write-Host "Remembered window: $(Get-Content $placement -Raw)"
+Set-Content $placement '{"Size":2}'
 $app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
 foreach ($attempt in 1..60) {
     Start-Sleep -Milliseconds 500

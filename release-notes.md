@@ -1,6 +1,8 @@
 # Release Notes
 
 ## 1.3.0
+**This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
+
 - The window has two new sizes. **View > Small widget** shows every effect, the on/off switch and the brightness. **View > Mini widget** is a slim bar with the current effect and arrows to change it. The system tray menu has them too, and the app opens in the size you used last.
 - Widgets stay in front of other windows. You can turn that off in **Settings > Appearance**.
 - Zoom is no longer in the View menu. The app follows the text size and display scale of Windows, and Ctrl with +, - or 0 still zooms the full window.

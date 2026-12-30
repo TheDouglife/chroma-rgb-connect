@@ -121,29 +121,35 @@ finally {
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
 
-# Real mouse clicks through the first-run pages, then on File and Exit, must close the app. The title bar around the menus also drags the window.
+# The menus are not on the first-run pages, so go through those first. Then real mouse clicks on File and Exit must close
+# the app. The title bar around the menus also drags the window, which once swallowed the clicks.
 $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-[NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
-foreach ($name in 'Choose brands', 'Find my devices', 'File', 'Exit') {
-    $condition = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name
-    $item = $null
-    foreach ($attempt in 1..40) {
-        $item = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
-        if ($null -ne $item) { break }
+function Find-Item([string]$name) {
+    foreach ($attempt in 1..60) {
+        $all = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+        foreach ($element in $all) {
+            try { if ($element.Current.Name -eq $name -or $element.Current.Name -like "$name Alt+*") { return $element } } catch { }
+        }
         Start-Sleep -Milliseconds 250
     }
-    if ($null -eq $item) {
-        $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) |
-            ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique -First 40 | Write-Host
-        throw "$name was not found in the window."
-    }
+    $all | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique -First 40 | Write-Host
+    throw "$name was not found in the window."
+}
+foreach ($name in 'Choose brands', 'Find my devices') {
+    (Find-Item $name).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+foreach ($name in 'File', 'Exit') {
+    $item = Find-Item $name
+    # The page can still be moving right after it opens.
+    if ($name -eq 'File') { Start-Sleep -Seconds 2 }
     $bounds = $item.Current.BoundingRectangle
+    Write-Host "Clicking $name at $bounds"
+    [NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
     [NativeWindow]::SetCursorPos([int]($bounds.X + $bounds.Width / 2), [int]($bounds.Y + $bounds.Height / 2)) | Out-Null
-    Start-Sleep -Milliseconds 200
+    Start-Sleep -Milliseconds 300
     [NativeWindow]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 100
     [NativeWindow]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
-    Start-Sleep -Milliseconds 500
 }
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }
 Write-Host 'File > Exit closed the app.'

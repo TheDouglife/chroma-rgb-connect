@@ -16,9 +16,26 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 CloseApplications=force
+; Makes Windows refresh its icons, so an update does not leave the old one on the taskbar.
+ChangesAssociations=yes
+#ifdef SignedUninstallerDir
+; The first compilation writes the uninstaller here and stops. The second one uses it once it is signed.
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerDir}
+#endif
 SetupIconFile={#PublishDir}\wwwroot\favicon.ico
 LicenseFile={#LicenseFile}
 MissingRunOnceIdsWarning=no
+
+[Tasks]
+Name: "memorylighting"; Description: "Control memory lighting. Installs the PawnIO driver and runs the lighting service with administrator rights."; Flags: unchecked
+
+[InstallDelete]
+Type: files; Name: "{commonstartup}\{#Product}.lnk"
+Type: files; Name: "{app}\memory-lighting.enabled"
+; Clear the previous engine, including the WinRing0 driver that Windows Defender flags.
+Type: filesandordirs; Name: "{app}\runtimes\win-x64\native"
+Type: filesandordirs; Name: "{app}\runtimes\win-x86\native"
 
 [Files]
 Source: "{#PublishDir}\**"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion; Excludes: "VC_redist.x64.exe,VC_redist.x86.exe"
@@ -27,18 +44,29 @@ Source: "{#PublishDir}\VC_redist.x86.exe"; DestName: "vc_redist.x86.exe"; Flags:
 
 [Icons]
 Name: "{group}\{#Product}"; Filename: "{app}\ChromaConnect.App.exe"; WorkingDir: "{app}"
-Name: "{commonstartup}\{#Product}"; Filename: "{app}\ChromaRGBConnect.Service.exe"; WorkingDir: "{app}"
+Name: "{commonstartup}\{#Product}"; Filename: "{app}\ChromaRGBConnect.Service.exe"; WorkingDir: "{app}"; Tasks: not memorylighting
 
 [Run]
-Filename: "{app}\ChromaRGBConnect.Service.exe"; WorkingDir: "{app}"; StatusMsg: "Starting Chroma RGB Connect service..."; Flags: runhidden nowait
+Filename: "{app}\ChromaRGBConnect.Service.exe"; WorkingDir: "{app}"; StatusMsg: "Starting Chroma RGB Connect service..."; Flags: runhidden nowait runasoriginaluser; Tasks: not memorylighting; BeforeInstall: RemoveServiceTask
+Filename: "{app}\ChromaRGBConnect.Service.exe"; WorkingDir: "{app}"; StatusMsg: "Setting up memory lighting..."; Flags: runhidden nowait; Tasks: memorylighting; BeforeInstall: SetUpMemoryLighting
 Filename: "{app}\ChromaConnect.App.exe"; WorkingDir: "{app}"; Description: "Start Chroma RGB Connect"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM ChromaConnect.App.exe"; StatusMsg: "Stopping Chroma RGB Connect..."; Flags: runhidden
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM ChromaRGBConnect.Service.exe"; StatusMsg: "Stopping Chroma RGB Connect service..."; Flags: runhidden
 
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""Chroma RGB Connect Service"""; Flags: runhidden
+
+[UninstallDelete]
+Type: files; Name: "{app}\memory-lighting.enabled"
+Type: filesandordirs; Name: "{app}\engine-config"
+
 [Code]
 const
+  PawnIOUrl = 'https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe';
+  PawnIOHash = '1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032';
+  PawnIORegistryKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO';
+  ServiceTaskName = 'Chroma RGB Connect Service';
   WebView2BootstrapperUrl = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
   VCRedistRegistryKeyX64 = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64';
   VCRedistRegistryKeyX86 = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86';
@@ -156,6 +184,69 @@ var
   ResultCode: Integer;
 begin
   Exec(ExpandConstant('{sys}\sc.exe'), 'stop ' + ServiceName, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+procedure RemoveServiceTask;
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "' + ServiceTaskName + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function InstallPawnIO: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := True;
+
+  if RegKeyExists(HKLM64, PawnIORegistryKey) then
+    exit;
+
+  try
+    { The hash is checked, so only this exact driver installer is ever run. }
+    DownloadTemporaryFile(PawnIOUrl, 'PawnIO_setup.exe', PawnIOHash, nil);
+    Result := Exec(ExpandConstant('{tmp}\PawnIO_setup.exe'), '-install -silent', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+      and ((ResultCode = 0) or (ResultCode = 3010));
+  except
+    Result := False;
+  end;
+end;
+
+{ Memory lighting needs administrator rights, so the service starts from a scheduled task when someone signs in. }
+procedure SetUpMemoryLighting;
+var
+  Service, Folder, Command: String;
+  ResultCode: Integer;
+begin
+  if not InstallPawnIO then
+    SuppressibleMsgBox('The PawnIO driver could not be installed, so memory lights will not respond. Everything else works. Check your internet connection and run this installer again to retry.', mbError, MB_OK, IDOK);
+
+  Service := ExpandConstant('{app}\ChromaRGBConnect.Service.exe');
+  Folder := ExpandConstant('{app}');
+  StringChangeEx(Service, '''', '''''', True);
+  StringChangeEx(Folder, '''', '''''', True);
+
+  Command := '$ErrorActionPreference=''Stop'';'
+    + '$a=New-ScheduledTaskAction -Execute ''' + Service + ''' -WorkingDirectory ''' + Folder + ''';'
+    + '$t=New-ScheduledTaskTrigger -AtLogOn;'
+    + '$p=New-ScheduledTaskPrincipal -GroupId ''S-1-5-32-545'' -RunLevel Highest;'
+    + '$s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero);'
+    + 'Register-ScheduledTask -Force -TaskName ''' + ServiceTaskName + ''' -Action $a -Trigger $t -Principal $p -Settings $s';
+
+  if Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' + Command + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+    SaveStringToFile(ExpandConstant('{app}\memory-lighting.enabled'), '', False)
+  else
+    SuppressibleMsgBox('Memory lights will only respond until the next restart, because Windows did not accept the scheduled task.', mbError, MB_OK, IDOK);
+end;
+
+procedure SHChangeNotify(EventId: Integer; Flags: Cardinal; const Path: String; Unused: Cardinal);
+  external 'SHChangeNotify@shell32.dll stdcall';
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  // SHCNE_UPDATEITEM with SHCNF_PATHW: Windows otherwise keeps showing the icon it remembers for the path of the app.
+  if CurStep = ssPostInstall then
+    SHChangeNotify($2000, $5, ExpandConstant('{app}\ChromaConnect.App.exe'), 0);
 end;
 
 function InitializeSetup: Boolean;

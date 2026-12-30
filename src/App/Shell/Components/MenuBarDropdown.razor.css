@@ -9,22 +9,27 @@
 }
 
     .menu-bar-dropdown.open > .menu-bar-dropdown-button-container > button {
-        background: var(--background-color-inset);
+        background: var(--background-color-hover);
     }
 
 .menu-bar-dropdown-container {
     z-index: var(--foldout-z-index);
     position: relative;
-    top: 27px;
+    top: 36px;
 }
 
 .menu-bar-dropdown-foldout {
     position: absolute;
     min-width: 100%;
     pointer-events: all;
+    /* The title bar around the menus drags the window, which would swallow the clicks. */
+    -webkit-app-region: no-drag;
     color: var(--foreground-color-default);
+    padding: 4px;
+    border: var(--base-border);
+    border-radius: 8px;
     background: var(--background-color-muted);
-    padding: var(--spacing-half) 0px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
 }
 
 .menu-bar-dropdown-button-container {
@@ -34,7 +39,8 @@
     min-width: 0;
     position: relative;
     width: 100%;
-    height: 100%;
+    height: 32px;
+    margin-top: 4px;
 }
 
 .menu-bar-dropdown-button {
@@ -50,15 +56,16 @@
     overflow: hidden;
     padding: 0 var(--spacing);
     border: 0;
-    color: var(--foreground-color-tertiary);
+    border-radius: 5px;
+    color: var(--foreground-color-default);
     background: transparent;
 }
 
     .menu-bar-dropdown-button:hover {
-        background: var(--background-color-inset);
+        background: var(--background-color-hover);
     }
 
     .menu-bar-dropdown-button:active {
         color: var(--foreground-color-neutral);
-        background: var(--background-color-inset);
+        background: var(--background-color-hover);
     }

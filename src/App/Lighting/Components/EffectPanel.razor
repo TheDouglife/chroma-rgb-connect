@@ -1,0 +1,82 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+@using System.Globalization
+
+<aside class="panel" aria-label="Effect">
+    <div class="panel-scroll">
+        @if (Enabled && _effect != null)
+        {
+            <label class="power">
+                <span>Lights</span>
+                <input type="checkbox" role="switch" checked="@(_effect.Kind != EffectKind.Off)" @onchange="Toggle" />
+            </label>
+            <fieldset class="effects">
+                <legend class="visually-hidden">Effect</legend>
+                <div class="tiles">
+                    @foreach (var (kind, name) in s_options)
+                    {
+                        <label class="tile">
+                            <input type="radio" name="effect" checked="@(_effect.Kind == kind)" @onchange="() => Change(effect => effect.Kind = kind)" />
+                            <EffectIcon Kind="kind" Active="@(_effect.Kind == kind)" />
+                            <span class="tile-name">@name</span>
+                        </label>
+                    }
+                </div>
+                <label class="tile wide">
+                    <input type="radio" name="effect" checked="@(_effect.Kind == EffectKind.Synapse)" @onchange="() => Change(effect => effect.Kind = EffectKind.Synapse)" />
+                    <EffectIcon Kind="EffectKind.Synapse" Active="@(_effect.Kind == EffectKind.Synapse)" />
+                    <span class="tile-text">
+                        <span class="tile-name">Follow Razer Synapse</span>
+                        <span class="tile-state"><span class="dot @Synapse.Class"></span>@Synapse.Text</span>
+                    </span>
+                </label>
+            </fieldset>
+            @if (_effect.Kind == EffectKind.Synapse)
+            {
+                <p class="note">Your lights copy the quick effect you choose in Razer Synapse. Its Studio effects only reach Razer devices.</p>
+            }
+            else if (_effect.Kind != EffectKind.Off)
+            {
+                @if (EffectRenderer.UsesColor(_effect.Kind))
+                {
+                    <div class="color" style="--color:#@(_effect.Color.ToString("x6"));--value:@(((Hue - MinimumHue) * 100.0 / (360 - MinimumHue)).ToString("0.#", CultureInfo.InvariantCulture))%">
+                        <label class="hue">
+                            <span class="thumb"></span>
+                            <input type="range" aria-label="Color" min="@MinimumHue" max="360" value="@Hue" @oninput="OnHueChanged" />
+                        </label>
+                        <label class="exact" title="Pick an exact color">
+                            <input type="color" aria-label="Pick an exact color" value="#@(_effect.Color.ToString("x6"))" @oninput="OnColorPicked" />
+                        </label>
+                    </div>
+                }
+                @if (EffectRenderer.IsAnimated(_effect.Kind))
+                {
+                    <label class="slider" style="--value:@(_effect.Speed)%">
+                        <span>Speed</span>
+                        <output>@_effect.Speed%</output>
+                        <input type="range" min="1" max="100" value="@_effect.Speed" @oninput="e => ChangeNumber(e, (effect, value) => effect.Speed = value)" />
+                    </label>
+                }
+                <label class="slider" style="--value:@(_effect.Brightness)%">
+                    <span>Brightness</span>
+                    <output>@_effect.Brightness%</output>
+                    <input type="range" min="1" max="100" value="@_effect.Brightness" @oninput="e => ChangeNumber(e, (effect, value) => effect.Brightness = value)" />
+                </label>
+            }
+            @if (_failed)
+            {
+                <p class="note" role="alert">The effect could not be changed, because the lighting service did not answer. Try again in a few seconds.</p>
+            }
+        }
+    </div>
+    <button type="button" class="help" @onclick="() => DialogService.Open<SetupHelperDialog>()">Lights not working?</button>
+    <footer class="footer">
+        <span class="engine" aria-live="polite"><span class="dot @Engine.Class"></span>@Engine.Text</span>
+        <button type="button" class="settings" @onclick="() => DialogService.Open<Settings.Components.SettingsDialog>()">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7M15 6h2M3 14h2M10 14h7" /><circle cx="12.5" cy="6" r="2.25" /><circle cx="7.5" cy="14" r="2.25" /></svg>
+            Settings
+        </button>
+    </footer>
+</aside>

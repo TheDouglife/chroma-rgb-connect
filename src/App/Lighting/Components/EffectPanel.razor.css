@@ -1,0 +1,284 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 332px;
+    min-height: 0;
+    margin: 4px 12px 12px 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    background: var(--glass);
+}
+
+.panel-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 14px;
+    min-height: 0;
+    padding: 14px 18px 16px;
+    overflow: hidden auto;
+}
+
+.power {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    font-family: var(--font-family-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.effects {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 4px 13px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: var(--glass);
+    transition: background-color 120ms ease-out;
+}
+
+    .tile:hover {
+        background: var(--glass-raised);
+    }
+
+    .tile:active ::deep .glyph {
+        transform: scale(.94);
+    }
+
+    .tile ::deep .glyph {
+        transition: transform 120ms ease-out;
+    }
+
+    .tile input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .tile:has(input:checked) {
+        background:
+            linear-gradient(var(--glass-raised), var(--glass-raised)) padding-box,
+            linear-gradient(var(--background-color-muted), var(--background-color-muted)) padding-box,
+            linear-gradient(135deg, var(--ambient-1), var(--ambient-2), var(--ambient-3)) border-box,
+            linear-gradient(var(--foreground-color-neutral), var(--foreground-color-neutral)) border-box;
+    }
+
+        .tile:has(input:checked) .tile-name {
+            font-weight: var(--font-weight-semibold);
+        }
+
+    .tile:has(input:focus-visible),
+    .slider:has(input:focus-visible),
+    .hue:has(input:focus-visible) {
+        outline: 2px solid var(--foreground-color-default);
+        outline-offset: 2px;
+    }
+
+.wide {
+    flex-direction: row;
+    gap: 14px;
+    padding: 13px 18px;
+}
+
+    .wide ::deep .glyph {
+        flex-shrink: 0;
+    }
+
+.tile-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.tile-state,
+.engine {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--font-size-sm);
+}
+
+.tile-state {
+    opacity: .8;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--foreground-color-muted);
+}
+
+    .dot.good {
+        background: var(--color-good);
+    }
+
+    .dot.busy {
+        background: var(--color-busy);
+    }
+
+    .dot.bad {
+        background: var(--background-color-danger);
+    }
+
+.note {
+    margin: 0;
+    color: var(--foreground-color-muted);
+}
+
+.color {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+.hue {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #ffffff, #ff0000 7.7%, #ffff00 23.1%, #00ff00 38.5%, #00ffff 53.8%, #0000ff 69.2%, #ff00ff 84.6%, #ff0000);
+}
+
+.thumb {
+    position: absolute;
+    top: 7px;
+    left: clamp(7px, calc(var(--value) - 15px), calc(100% - 37px));
+    width: 30px;
+    height: 30px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: var(--color);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+
+.exact {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--color);
+}
+
+    .exact:has(input:focus-visible) {
+        outline: 2px solid var(--foreground-color-default);
+        outline-offset: 2px;
+    }
+
+    .hue input,
+    .exact input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+    }
+
+/* The whole bar is the slider, so there is no small thumb to aim for. */
+.slider {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 18px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--glass), var(--glass-raised)) 0 0 / var(--value) 100% no-repeat, var(--glass);
+}
+
+    .slider::before {
+        position: absolute;
+        top: 12px;
+        bottom: 12px;
+        left: clamp(4px, calc(var(--value) - 8px), calc(100% - 8px));
+        width: 3px;
+        border-radius: 2px;
+        background: var(--foreground-color-default);
+        content: "";
+    }
+
+    .slider output {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .slider input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+    }
+
+.help {
+    align-self: flex-start;
+    height: 36px;
+    margin: 0 8px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--foreground-color-muted);
+    font: inherit;
+    background: transparent;
+}
+
+    .help:hover {
+        color: inherit;
+        background: var(--background-color-hover);
+    }
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 10px 20px;
+}
+
+.engine {
+    color: var(--foreground-color-muted);
+}
+
+.settings {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+}
+
+    .settings:hover {
+        background: var(--background-color-hover);
+    }

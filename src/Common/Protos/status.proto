@@ -1,0 +1,79 @@
+// Licensed to the Douglife (Doug Montgomery) under one or more agreements.
+// The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for more information.
+
+syntax = "proto3";
+
+package chromaconnect.status;
+
+option csharp_namespace = "ChromaConnect.Common.Protos.Status";
+
+service StatusGrpc {
+    // Gets the state of the lighting engine and the Synapse connection.
+    rpc GetStatus (StatusRequest) returns (StatusResponse);
+
+    // Gets the brands that were recognized in this PC, whether or not they are turned on.
+    rpc GetBrandsFound (StatusRequest) returns (BrandsFoundResponse);
+
+    // Looks for reasons why lights do not respond. The most likely reasons come first.
+    rpc CheckSetup (StatusRequest) returns (SetupReport);
+}
+
+message StatusRequest {
+}
+
+enum EngineState {
+    ENGINE_STATE_STARTING = 0;
+    ENGINE_STATE_RUNNING = 1;
+    ENGINE_STATE_MISSING = 2;
+    ENGINE_STATE_FAILED = 3;
+}
+
+enum SynapseState {
+    SYNAPSE_STATE_NOT_INSTALLED = 0;
+    SYNAPSE_STATE_WAITING = 1;
+    SYNAPSE_STATE_CONNECTED = 2;
+}
+
+message StatusResponse {
+    EngineState engine = 1;
+    string engine_message = 2;
+    SynapseState synapse = 3;
+    int32 device_count = 4;
+}
+
+message BrandsFoundResponse {
+    repeated string names = 1;
+}
+
+message SetupReport {
+    repeated SetupFinding findings = 1;
+}
+
+message SetupFinding {
+    SetupLevel level = 1;
+    string title = 2;
+    // What is going on and what the user can do about it.
+    string explanation = 3;
+    SetupFix fix = 4;
+    // The brand or device that the fix is for.
+    string target = 5;
+}
+
+enum SetupLevel {
+    // Worth a look, but it can be fine the way it is.
+    SETUP_LEVEL_HINT = 0;
+    // Keeps lights from working.
+    SETUP_LEVEL_PROBLEM = 1;
+}
+
+// What the app can do about a finding when the user asks for it.
+enum SetupFix {
+    SETUP_FIX_NONE = 0;
+    SETUP_FIX_TURN_ON_BRAND = 1;
+    // For brands with a hardware risk, which the user must accept in Settings.
+    SETUP_FIX_OPEN_BRANDS = 2;
+    SETUP_FIX_SCAN_AGAIN = 3;
+    SETUP_FIX_OPEN_DEVICE = 4;
+    SETUP_FIX_USE_BUILT_IN_EFFECT = 5;
+}

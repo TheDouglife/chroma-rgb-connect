@@ -24,6 +24,9 @@ public static class ChromaConnectExtensions
     private const string DefaultPipeName = "ChromaConnect";
     private const int DefaultTcpPort = 50071;
 
+    // Without a limit a call to a service that is not running never completes, and neither does the UI waiting on it.
+    private static readonly TimeSpan s_pipeConnectTimeout = TimeSpan.FromSeconds(2);
+
     /// <summary>
     /// Adds Chroma Control services to an <see cref="IServiceCollection"/>.
     /// </summary>
@@ -414,7 +417,7 @@ public static class ChromaConnectExtensions
                 direction: PipeDirection.InOut,
                 options: PipeOptions.WriteThrough | PipeOptions.Asynchronous,
                 impersonationLevel: TokenImpersonationLevel.Anonymous),
-            static (clientStream, token) => clientStream.ConnectAsync(token),
+            static (clientStream, token) => clientStream.ConnectAsync(s_pipeConnectTimeout, token),
             cancellationToken);
     }
 

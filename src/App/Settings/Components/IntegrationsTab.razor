@@ -2,7 +2,30 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
-<h2>ENABLED DEVICE VENDORS</h2>
-<p class="note-text">Note: Changing a vendor requires restarting the lighting service.</p>
+<h2>Hardware brands</h2>
+<p class="note-text">Turn on the brands in this PC, then choose Apply and scan. The ones we recognized are listed first.</p>
+
+@if (!s_pawnIOInstalled)
+{
+    <p class="note-text">To control memory lighting, run the installer again and turn on "Control memory lighting". Most other hardware does not need it.</p>
+}
 
 <VendorList />
+
+@code {
+    // The lighting engine reaches memory and motherboard lighting through this driver.
+    private static readonly bool s_pawnIOInstalled = IsPawnIOInstalled();
+
+    private static bool IsPawnIOInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
+        using var localMachine = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64);
+        using var key = localMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO");
+
+        return key != null;
+    }
+}

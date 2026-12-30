@@ -6,17 +6,18 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 30px;
+    height: 34px;
+    border-radius: 5px;
 }
 
     .menu-bar-dropdown-item:hover {
-        background: var(--background-color-default);
+        background: var(--background-color-hover);
     }
 
 .menu-bar-dropdown-item-label {
     flex-grow: 1;
-    margin-left: var(--spacing-double);
-    margin-right: var(--spacing);
+    margin-left: 12px;
+    margin-right: 32px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -24,6 +25,6 @@
 
 .menu-bar-dropdown-item-shortcut {
     flex-shrink: 0;
-    margin-right: var(--spacing);
+    margin-right: 12px;
     color: var(--foreground-color-muted);
 }

@@ -2,11 +2,11 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
-<DialogScaffold Width="205" Title="WARNING" CancelText="CANCEL">
+<DialogScaffold Width="440" Title="Are you sure?" CancelText="Cancel">
     <Content>
         <p>@Message</p>
     </Content>
     <AdditionalButtons>
-        <Button Style="Button.StyleType.Danger" @onclick="() => DialogService.Close(true)">CONTINUE</Button>
+        <Button Style="Button.StyleType.Danger" @onclick="() => DialogService.Close(true)">Turn on</Button>
     </AdditionalButtons>
 </DialogScaffold>

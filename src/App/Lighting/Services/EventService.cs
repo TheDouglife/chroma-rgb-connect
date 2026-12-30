@@ -17,6 +17,20 @@ public class EventService
     public event Action? DevicesUpdated;
 
     /// <summary>
+    /// Occurs when another part of the app wants to show a device. The value is its name.
+    /// </summary>
+    public event Action<string>? DeviceRequested;
+
+    /// <summary>
+    /// Asks the main view to show a device.
+    /// </summary>
+    /// <param name="name">The name of the device.</param>
+    public void RequestDevice(string name)
+    {
+        DeviceRequested?.Invoke(name);
+    }
+
+    /// <summary>
     /// Raises an event.
     /// </summary>
     public void RaiseEvent(EventType type)

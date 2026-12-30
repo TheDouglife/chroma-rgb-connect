@@ -4,20 +4,20 @@
 
 <MenuBar>
     <MenuBarDropdown Title="File">
-        <MenuBarDropdownItem Label="Add new device..." Shortcut="Ctrl+N" @onmousedown="AddNewDevice" />
-        <MenuBarDropdownLine />
         <MenuBarDropdownItem Label="Settings" Shortcut="Ctrl+," @onmousedown="ShowSettings" />
         <MenuBarDropdownLine />
         <MenuBarDropdownItem Label="Exit" Shortcut="Alt+F4" @onmousedown="Exit" />
     </MenuBarDropdown>
     <MenuBarDropdown Title="View">
-        <MenuBarDropdownItem Label="Toggle full screen" Shortcut="F11" @onmousedown="ToggleFullScreen" />
+        <MenuBarDropdownItem Label="@(Window.IsFullscreen ? "Exit full screen" : "Full screen")" Shortcut="F11" @onmousedown="ToggleFullScreen" />
         <MenuBarDropdownLine />
         <MenuBarDropdownItem Label="Reset zoom" Shortcut="Ctrl+0" @onmousedown="ResetZoom" />
         <MenuBarDropdownItem Label="Zoom in" Shortcut="Ctrl+=" @onmousedown="ZoomIn" />
         <MenuBarDropdownItem Label="Zoom out" Shortcut="Ctrl+-" @onmousedown="ZoomOut" />
     </MenuBarDropdown>
     <MenuBarDropdown Title="Help">
+        <MenuBarDropdownItem Label="Lights not working?" @onmousedown="ShowSetupHelper" />
+        <MenuBarDropdownLine />
         <MenuBarDropdownItem Label="Report issue..." @onmousedown="ReportIssue" />
         <MenuBarDropdownItem Label="Contact support..." @onmousedown="ContactSupport" />
         <MenuBarDropdownItem Label="Create support bundle..." @onmousedown="CreateSupportBundle" />

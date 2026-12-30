@@ -30,6 +30,11 @@ internal sealed class OpenRGBPProtocol : IPacketReader<IOpenRGBPacket>, IPacketW
 
     public event EventHandler? DeviceListUpdated;
 
+    /// <summary>
+    /// Completes when the connection to the server ends for any reason.
+    /// </summary>
+    public Task Closed => _readingTask ?? Task.CompletedTask;
+
     public OpenRGBPProtocol()
     {
         _pendingRequests = Enum.GetValues<PacketId>()

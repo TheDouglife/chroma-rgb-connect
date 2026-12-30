@@ -9,11 +9,16 @@
     width: 100%;
     display: flex;
     flex-direction: row;
-    height: 28px;
+    height: 40px;
+}
+
+/* A window that fills the screen must not be dragged away. */
+.window-title-bar.fullscreen {
+    -webkit-app-region: no-drag;
 }
 
 .window-title-bar-icon {
-    margin: 0 var(--spacing);
+    margin: 0 10px 0 16px;
     align-self: center;
 }
 
@@ -22,5 +27,5 @@
 }
 
 .window-title-bar-full {
-    border-bottom: var(--base-border);
+    border-bottom: none;
 }

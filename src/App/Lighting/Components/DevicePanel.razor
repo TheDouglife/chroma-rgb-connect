@@ -1,0 +1,40 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+<div class="panel">
+    @if (_zones.Any(IsResizable))
+    {
+        <section class="section">
+            <h2>LED counts</h2>
+            <p class="section-hint">Match each header to the number of LEDs on the strip or fan plugged into it. Lights on a header stay off while its count is 0. Changes apply right away.</p>
+            @foreach (var zone in _zones.Where(IsResizable))
+            {
+                <div class="zone" @key="zone.Index">
+                    <label for="@($"zone_{zone.Index}")">@zone.Name</label>
+                    <span class="zone-state" aria-live="polite">@_zoneStates.GetValueOrDefault(zone.Index)</span>
+                    <InputNumber id="@($"zone_{zone.Index}")" @bind-Value="zone.LedCount" min="@zone.MinimumLeds" max="@zone.MaximumLeds" @bind-Value:after="() => OnZoneChanged(zone)" />
+                    <span class="zone-range">of @zone.MaximumLeds</span>
+                </div>
+            }
+        </section>
+    }
+
+    @if (_info != null)
+    {
+        <section class="section">
+            <h2>Details</h2>
+            <dl class="details">
+                @foreach (var (label, value) in Details(_info))
+                {
+                    <div><dt>@label</dt><dd class="selectable-text">@value</dd></div>
+                }
+            </dl>
+        </section>
+    }
+
+    @if (_error != null)
+    {
+        <p class="error" role="alert">@_error</p>
+    }
+</div>

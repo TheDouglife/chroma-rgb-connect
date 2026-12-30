@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using ChromaConnect.SDK.OpenRGB.Internal.Windows;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -19,8 +20,34 @@ internal sealed partial class OpenRGBManager : IDisposable
 
     public OpenRGBManager()
     {
+        // Closing the job ends every process in it, so it must only ever hold the engine and never this process.
         _job = new();
-        _job.AssignProcess(Process.GetCurrentProcess());
+
+        CreateConfigFolder();
+    }
+
+    private static void CreateConfigFolder()
+    {
+        if (Directory.Exists(OpenRGBConstants.ConfigPath))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(OpenRGBConstants.ConfigPath);
+
+        if (OpenRGBConstants.ConfigPath == OpenRGBConstants.UserConfigPath || !Directory.Exists(OpenRGBConstants.UserConfigPath))
+        {
+            return;
+        }
+
+        // Keep the LED counts that were set before. Only data files are copied, never plugins.
+        foreach (var file in Directory.EnumerateFiles(OpenRGBConstants.UserConfigPath))
+        {
+            if (Path.GetExtension(file).ToLowerInvariant() is ".json" or ".ors")
+            {
+                File.Copy(file, Path.Combine(OpenRGBConstants.ConfigPath, Path.GetFileName(file)));
+            }
+        }
     }
 
     public void UpdateConfigFile(JsonNode config)
@@ -37,8 +64,20 @@ internal sealed partial class OpenRGBManager : IDisposable
     {
         if (_process == null)
         {
-            _process = CreateProcess();
-            _process.Start();
+            var process = CreateProcess();
+
+            try
+            {
+                process.Start();
+                _job.AssignProcess(process);
+            }
+            catch
+            {
+                process.Dispose();
+                throw;
+            }
+
+            _process = process;
         }
     }
 
@@ -46,8 +85,7 @@ internal sealed partial class OpenRGBManager : IDisposable
     {
         if (_process != null)
         {
-            _process.Kill();
-            _process.Dispose();
+            TryKill(_process);
             _process = null;
         }
 
@@ -55,7 +93,22 @@ internal sealed partial class OpenRGBManager : IDisposable
 
         foreach (var process in processes)
         {
-            process.Kill();
+            TryKill(process);
+        }
+    }
+
+    private static void TryKill(Process process)
+    {
+        using (process)
+        {
+            try
+            {
+                process.Kill();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                // The process already exited, or it belongs to another user.
+            }
         }
     }
 
@@ -74,13 +127,6 @@ internal sealed partial class OpenRGBManager : IDisposable
 
         var configPath = OpenRGBConstants.ConfigPath;
 
-        if (!Directory.Exists(configPath))
-        {
-            Directory.CreateDirectory(configPath);
-        }
-
-        configPath = $"{configPath}";
-
         var arguments = new string[]
         {
             "--server",
@@ -90,10 +136,10 @@ internal sealed partial class OpenRGBManager : IDisposable
             $"--config \"{configPath}\""
         };
 
-        process.StartInfo.FileName = "cmd.exe";
-        process.StartInfo.UseShellExecute = true;
-        process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-        process.StartInfo.Arguments = $"/C \"\"{FindExecutablePath()}\" {string.Join(' ', arguments)}\"";
+        process.StartInfo.FileName = FindExecutablePath();
+        process.StartInfo.UseShellExecute = false;
+        process.StartInfo.CreateNoWindow = true;
+        process.StartInfo.Arguments = string.Join(' ', arguments);
 
         return process;
     }
@@ -117,6 +163,6 @@ internal sealed partial class OpenRGBManager : IDisposable
             }
         }
 
-        throw new FileNotFoundException("Unable to find the OpenRGB executable.");
+        throw new OpenRGBEngineMissingException("The OpenRGB engine is missing from the installation. Reinstall Chroma RGB Connect to restore it.");
     }
 }

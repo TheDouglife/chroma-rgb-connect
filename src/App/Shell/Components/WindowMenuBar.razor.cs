@@ -3,11 +3,13 @@
 // See the LICENSE file in the project root for more information.
 
 using BlazorDesktop.Wpf;
+using ChromaConnect.App.Lighting.Components;
 using ChromaConnect.App.Settings.Components;
 using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Extensions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Win32;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -21,6 +23,8 @@ namespace ChromaConnect.App.Shell.Components;
 /// </summary>
 public partial class WindowMenuBar
 {
+    private const string SupportEmail = "doug@douglife.com";
+
     /// <summary>
     /// The window.
     /// </summary>
@@ -47,20 +51,10 @@ public partial class WindowMenuBar
 
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if ((Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) && e.Key == Key.N)
-        {
-            AddNewDevice();
-        }
-
         if ((Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) && e.Key == Key.OemComma)
         {
             ShowSettings();
         }
-    }
-
-    private static void AddNewDevice()
-    {
-        MessageBox.Show("Adding additional devices is not supported yet.", "Not Supported");
     }
 
     private void ShowSettings()
@@ -93,14 +87,26 @@ public partial class WindowMenuBar
         Window.ZoomOut();
     }
 
-    private static void ReportIssue()
+    private void ShowSetupHelper()
     {
-        OpenUrlOrPath("https://github.com/ChromaConnect/ChromaConnect/issues/new/choose");
+        DialogService.Open<SetupHelperDialog>();
     }
 
-    private static void ContactSupport()
+    private static void ReportIssue()
     {
-        OpenUrlOrPath("https://discord.gg/6xGy7cycrt");
+        OpenUrlOrPath("https://github.com/TheDouglife/chroma-rgb-connect/issues/new/choose");
+    }
+
+    private void ContactSupport()
+    {
+        try
+        {
+            OpenUrlOrPath($"mailto:{SupportEmail}?subject=Chroma%20RGB%20Connect%20support");
+        }
+        catch (Win32Exception)
+        {
+            DialogService.ShowInfo($"No email app is set up on this PC. Write to {SupportEmail} instead.");
+        }
     }
 
     private async Task CreateSupportBundle()
@@ -141,9 +147,9 @@ public partial class WindowMenuBar
 
                 await fileStream.CopyToAsync(entryStream);
             }
-        }
 
-        DialogService.ShowInfo($"Support bundle saved to: {fileName}");
+            DialogService.ShowInfo($"Support bundle saved to: {fileName}");
+        }
     }
 
     private static void ShowUserGuides()

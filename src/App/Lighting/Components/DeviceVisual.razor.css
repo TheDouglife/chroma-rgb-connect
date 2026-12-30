@@ -1,0 +1,185 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.visual {
+    display: block;
+    container-type: size;
+    width: 100%;
+    height: 100%;
+}
+
+.parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: min(9cqh, 28px) min(8cqw, 72px);
+    width: 100%;
+    height: 100%;
+}
+
+/* A strip of light with a soft glow of the same colors around it. */
+.light {
+    position: relative;
+    display: block;
+    border-radius: 99px;
+}
+
+    .light::after {
+        position: absolute;
+        inset: -4px;
+        z-index: -1;
+        border-radius: inherit;
+        background: inherit;
+        filter: blur(16px);
+        opacity: .75;
+        content: "";
+    }
+
+.strip {
+    width: min(64cqw, 380px);
+    height: 6px;
+}
+
+.ring {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(76cqh, 36cqw, 250px);
+    aspect-ratio: 1;
+    text-align: center;
+}
+
+.tube,
+.halo {
+    position: absolute;
+    inset: 0;
+}
+
+.tube {
+    --width: 9px;
+    border-radius: 50%;
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--width) - 1px), #000 calc(100% - var(--width)), #000 calc(100% - 1px), transparent);
+}
+
+.halo {
+    filter: blur(20px);
+    opacity: .8;
+}
+
+    .halo .tube {
+        --width: 20px;
+    }
+
+.ring-name {
+    max-width: 76%;
+    overflow: hidden;
+    font-size: clamp(11px, 3.2cqh + 4px, 17px);
+    font-weight: var(--font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ring-count {
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* The hardware is dark in both themes, as it is in real life. */
+.dimms {
+    display: flex;
+    flex-direction: column;
+    gap: min(12cqh, 30px);
+}
+
+.dimm {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: min(76cqw, 118cqh, 380px);
+    aspect-ratio: 5;
+    border-radius: 7px 7px 3px 3px;
+    background: linear-gradient(170deg, #5b616e, #363a44 50%, #24272e);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+    .dimm .light {
+        height: 27%;
+        border-radius: 7px 7px 2px 2px;
+    }
+
+.card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    gap: 5cqmin 3cqmin;
+    width: min(80cqw, 150cqh, 420px);
+    aspect-ratio: 2.1;
+    padding: 5cqmin 6cqmin;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #505663, #2b2f37 45%, #1d2026);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+    .card .light {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 6px;
+    }
+
+.fan {
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #3a3f4a 0 15%, transparent 16%),
+        radial-gradient(circle, transparent 60%, #0c0d10 71%),
+        repeating-conic-gradient(#0f1114 0deg, #2c3038 28deg, #0f1114 32.7deg);
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    gap: 3px;
+    width: min(88cqw, 230cqh, 640px);
+    padding: 10px;
+    border-radius: 14px;
+    background: linear-gradient(170deg, #3a3f4a, #15171b);
+}
+
+    .keys i {
+        aspect-ratio: 1;
+        border-radius: 4px;
+    }
+
+.picture {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+    .picture img {
+        max-width: 92cqw;
+        max-height: 92cqh;
+        object-fit: contain;
+    }
+
+.aura {
+    position: absolute;
+    inset: 16% 14%;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(44px);
+    opacity: .85;
+}

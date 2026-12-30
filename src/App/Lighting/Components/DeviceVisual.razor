@@ -1,0 +1,70 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+<span class="visual" aria-hidden="true">
+    <span class="parts">
+        @if (Picture != null)
+        {
+            <span class="picture">
+                <span class="aura" style="@Gradient("linear-gradient(90deg", AllLeds)"></span>
+                <img src="@Picture" alt="" />
+            </span>
+        }
+        else
+        {
+            switch (Type.ToLowerInvariant())
+            {
+                case "memory" or "dram" or "ram":
+                    <span class="dimms">
+                        @foreach (var unit in Units)
+                        {
+                            <span class="dimm"><span class="light" style="@Gradient("linear-gradient(90deg", Leds(unit, unit.Zones))"></span></span>
+                        }
+                    </span>
+                    break;
+                case "graphics card" or "gpu":
+                    @foreach (var unit in Units)
+                    {
+                        <span class="card">
+                            <span class="light" style="@Gradient("linear-gradient(90deg", Leds(unit, unit.Zones))"></span>
+                            <span class="fan"></span>
+                            <span class="fan"></span>
+                        </span>
+                    }
+                    break;
+                case "keyboard" or "keypad":
+                    @foreach (var unit in Units)
+                    {
+                        <span class="keys">
+                            @foreach (var led in Leds(unit, unit.Zones).Take(126))
+                            {
+                                <i style="background:@led"></i>
+                            }
+                        </span>
+                    }
+                    break;
+                default:
+                    @foreach (var unit in Units)
+                    {
+                        @foreach (var zone in unit.Zones.Where(IsRing))
+                        {
+                            var gradient = Gradient("conic-gradient(from 0turn", Leds(unit, [zone]), true);
+
+                            <span class="ring">
+                                <span class="halo"><span class="tube" style="@gradient"></span></span>
+                                <span class="tube" style="@gradient"></span>
+                                <span class="ring-name">@zone.Name</span>
+                                <span class="ring-count">@(zone.Count == 0 ? "Not set" : $"{zone.Count} LEDs")</span>
+                            </span>
+                        }
+                        @if (unit.Zones.Any(zone => !IsRing(zone)))
+                        {
+                            <span class="light strip" style="@Gradient("linear-gradient(90deg", Leds(unit, unit.Zones.Where(zone => !IsRing(zone))))"></span>
+                        }
+                    }
+                    break;
+            }
+        }
+    </span>
+</span>

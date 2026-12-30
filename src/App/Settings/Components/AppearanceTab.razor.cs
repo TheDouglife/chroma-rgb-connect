@@ -12,6 +12,13 @@ namespace ChromaConnect.App.Settings.Components;
 /// </summary>
 public partial class AppearanceTab
 {
+    private static readonly (ThemeService.Theme Theme, string Label)[] s_themes =
+    [
+        (ThemeService.Theme.System, "Match Windows"),
+        (ThemeService.Theme.Light, "Light"),
+        (ThemeService.Theme.Dark, "Dark")
+    ];
+
     private ThemeService.Theme _theme;
     private bool _loading = true;
 
@@ -29,24 +36,10 @@ public partial class AppearanceTab
         _loading = false;
     }
 
-    private async Task ChooseLightTheme()
+    private async Task ChooseTheme(ThemeService.Theme theme)
     {
-        _theme = ThemeService.Theme.Light;
+        _theme = theme;
 
-        await ThemeService.ChangeTheme(_theme);
-    }
-
-    private async Task ChooseDarkTheme()
-    {
-        _theme = ThemeService.Theme.Dark;
-
-        await ThemeService.ChangeTheme(_theme);
-    }
-
-    private async Task ChooseSystemTheme()
-    {
-        _theme = ThemeService.Theme.System;
-
-        await ThemeService.ChangeTheme(_theme);
+        await ThemeService.ChangeTheme(theme);
     }
 }

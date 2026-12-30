@@ -11,6 +11,13 @@ on:
         description: 'Branch or tag to check out and run the workflow against'
         required: false
         default: 'main'
+      release_tag:
+        description: 'Existing release to add the installer to, such as v1.1.0. Leave empty to only build.'
+        required: false
+        default: ''
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
 
 jobs:
   build:
@@ -64,7 +71,10 @@ jobs:
 
       - name: Test (Windows)
         if: matrix.os == 'windows-latest'
-        run: dotnet test tests/ChromaConnect.App.Tests/ChromaConnect.App.Tests.csproj -c Release --no-build --verbosity normal
+        run: |
+          dotnet test tests/ChromaConnect.App.Tests/ChromaConnect.App.Tests.csproj -c Release --no-build --verbosity normal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test tests/ChromaConnect.Service.Tests/ChromaConnect.Service.Tests.csproj -c Release --no-build --verbosity normal
 
       - name: Test (Non-Windows)
         if: matrix.os != 'windows-latest'
@@ -88,10 +98,18 @@ jobs:
   package-installer:
     runs-on: windows-latest
     needs: build
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.event.inputs.target_ref == 'main')
+    # Azure only lets this environment sign, so nothing else in the repository can.
+    environment: signing
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.target_ref || github.ref }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -100,62 +118,144 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --no-progress --yes
-      - name: Build installer
+      - name: Build the app
         shell: pwsh
-        run: >-
-          dotnet publish src/Installer/ChromaConnect.Installer.csproj
-          -c Release -r win-x64 --self-contained true
-          /p:InnoSetupCompilerPath="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-      - name: Sign release executables
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        env:
-          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
-          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_BASE64) -or [string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_PASSWORD)) {
-            Write-Host 'Signing secrets are not configured; skipping signing for this tagged release.'
-            exit 0
-          }
+          $version = @()
+          # The app compares its own version with the release tag to find updates, so the two must match.
+          if ($env:RELEASE_TAG) { $version = @("/p:Version=$($env:RELEASE_TAG.TrimStart('v'))") }
+          dotnet publish src/Installer/ChromaConnect.Installer.csproj -c Release -r win-x64 --self-contained true /p:PrepareInstallerOnly=true "/p:InnoSetupCompilerPath=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" @version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          $certificatePath = Join-Path $env:RUNNER_TEMP 'chroma-rgb-connect-signing.pfx'
-          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE_BASE64))
-
-          $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
-            Sort-Object LastWriteTime -Descending |
-            Select-Object -First 1
-
-          if ($null -eq $signTool) {
-            throw 'Windows SDK signtool.exe was not found on the runner.'
-          }
-
-          $executables = @(Get-ChildItem 'src/Installer/bin' -Filter '*.exe' -Recurse)
-          if ($executables.Count -eq 0) {
-            throw 'No release executables were found to sign.'
-          }
-
-          foreach ($executable in $executables) {
-            & $signTool.FullName sign /fd SHA256 /f $certificatePath /p $env:WINDOWS_CERTIFICATE_PASSWORD /tr http://timestamp.digicert.com /td SHA256 $executable.FullName
-            if ($LASTEXITCODE -ne 0) {
-              throw "Signing failed for $($executable.FullName)."
-            }
-          }
-
-          Remove-Item $certificatePath -Force
+      # Smart App Control blocks every unsigned file, not only the main program. Files that are already signed stay as they are.
+      # Signing starts once the repository has the SIGNING_ variables and AZURE_ secrets. Until then these steps are skipped.
+      - name: Find the files to sign
+        id: unsigned
+        shell: pwsh
+        run: |
+          $folder = Get-Item src/Installer/obj/installer-input
+          $files = @(Get-ChildItem $folder -Recurse -File -Include *.exe, *.dll | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' })
+          Write-Host "$($files.Count) files are not signed yet."
+          "files<<END_OF_FILES`n$($files.FullName -join "`n")`nEND_OF_FILES" >> $env:GITHUB_OUTPUT
+      - name: Sign in to Azure
+        if: vars.SIGNING_ACCOUNT != ''
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign the app files
+        if: vars.SIGNING_ACCOUNT != ''
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          files: ${{ steps.unsigned.outputs.files }}
+      - name: Prepare the uninstaller for signing
+        if: vars.SIGNING_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          $folder = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/uninstaller").FullName
+          "UNINSTALLER_FOLDER=$folder" >> $env:GITHUB_ENV
+          $env:UNINSTALLER_FOLDER = $folder
+          # This stops with an error on purpose after it writes the unsigned uninstaller.
+          ./.github/scripts/compile-installer.ps1 -AllowFailure
+          if (-not (Get-ChildItem $folder -File)) { throw 'The uninstaller was not written.' }
+          Get-ChildItem $folder -File | ForEach-Object { "UNINSTALLER_FILE=$($_.FullName)" } >> $env:GITHUB_ENV
+      - name: Sign the uninstaller
+        if: vars.SIGNING_ACCOUNT != ''
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          files: ${{ env.UNINSTALLER_FILE }}
+      - name: Compile the installer
+        shell: pwsh
+        run: ./.github/scripts/compile-installer.ps1
+      - name: Sign the installer
+        if: vars.SIGNING_ACCOUNT != ''
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          files-folder: ${{ github.workspace }}/src/Installer/bin
+          files-folder-filter: exe
+          files-folder-recurse: true
+      - name: Check the signatures
+        if: vars.SIGNING_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem src/Installer/obj/installer-input, src/Installer/bin -Recurse -File -Include *.exe, *.dll)
+          $bad = @($files | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' })
+          if ($bad.Count -gt 0) { throw "These files have no valid signature: $($bad.Name -join ', ')" }
+          Write-Host "All $($files.Count) files are signed."
+      - name: Install and start the app
+        timeout-minutes: 10
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-test
+          path: smoke-test
+          if-no-files-found: ignore
+      # Uploaded from its own folder, so that it is at the top of the download and not inside the build folders.
+      - name: Collect the installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory installer | Out-Null
+          Copy-Item src/Installer/bin/*/*/*/*/publish/ChromaRGBConnectSetup-*.exe installer
+      - name: Scan the installer for viruses
+        timeout-minutes: 20
+        shell: pwsh
+        run: ./.github/scripts/virus-scan.ps1
+      # Lets anyone check that the installer was built here, from this code.
+      - name: Certify the installer
+        uses: actions/attest@v4
+        with:
+          subject-path: installer/ChromaRGBConnectSetup-*.exe
+      - name: Upload the scan result
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-checks
+          path: release-checks
+          if-no-files-found: error
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
           name: chroma-rgb-connect-installer
-          path: src/Installer/bin/**/publish/ChromaRGBConnectSetup-*.exe
+          path: installer/ChromaRGBConnectSetup-*.exe
           if-no-files-found: error
 
   release-installer:
     runs-on: ubuntu-latest
     needs: package-installer
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.release_tag != ''
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.target_ref || github.ref }}
+      - name: Download the scan result
+        uses: actions/download-artifact@v8
+        with:
+          name: release-checks
+          path: release
       - name: Download installer
         uses: actions/download-artifact@v8
         with:
@@ -170,10 +270,32 @@ jobs:
             exit 1
           fi
           cp "$installer" release/ChromaRGBConnectSetup-latest.exe
+      # The GPL requires the source code of the bundled OpenRGB to be offered next to the installer that contains it.
+      - name: Add the OpenRGB source code
+        shell: bash
+        run: |
+          file=release/OpenRGB-1.1-source.tar.gz
+          curl -fsSL --retry 5 -o "$file" https://gitlab.com/CalcProgrammer1/OpenRGB/-/archive/release_1.1/OpenRGB-release_1.1.tar.gz
+          [ "$(gunzip -c "$file" | git get-tar-commit-id)" = 8e16de27858cf2be6af54a33ce003df74cb9fd3e ]
+      - name: Write the checksums and the release text
+        shell: bash
+        run: |
+          version=${RELEASE_TAG#v}
+          (cd release && sha256sum ChromaRGBConnectSetup-*.exe OpenRGB-1.1-source.tar.gz > SHA256SUMS.txt)
+          hash=$(sha256sum "release/ChromaRGBConnectSetup-$version.exe" | cut -d' ' -f1)
+          # The scanned file and the published file must be the same.
+          grep -q "$hash" release/virus-scan.txt
+          bash .github/scripts/release-text.sh "$version" "$hash" "$GITHUB_REPOSITORY" > release-text.md
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release/**/ChromaRGBConnectSetup-*.exe
+          tag_name: ${{ env.RELEASE_TAG }}
+          body_path: release-text.md
+          files: |
+            release/**/ChromaRGBConnectSetup-*.exe
+            release/OpenRGB-1.1-source.tar.gz
+            release/SHA256SUMS.txt
+            release/virus-scan.txt
 
   package-check:
     runs-on: ubuntu-latest

@@ -5,15 +5,15 @@
 @page "/tutorials/vendors"
 
 <TutorialScaffold
-    Title="Configure Vendors"
-    Description="Vendors enabled here will be controlled by Chroma RGB Connect, and thus Razer Synapse.">
+    Title="Which brands are in this PC?"
+    Description="Turn on only the ones you have. You can change this later in Settings.">
     <Content>
         <div class="vendors-container">
             <VendorList />
         </div>
     </Content>
     <Buttons>
-        <Button Style="Button.StyleType.Primary" @onclick="NavigateForward">FINISH</Button>
-        <Button @onclick="NavigateBackward">BACK</Button>
+        <Button Style="Button.StyleType.Primary" @onclick="NavigateForward">Find my devices</Button>
+        <Button @onclick="NavigateBackward">Back</Button>
     </Buttons>
 </TutorialScaffold>

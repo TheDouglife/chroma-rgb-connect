@@ -7,7 +7,11 @@ namespace ChromaConnect.SDK.OpenRGB.Internal;
 internal sealed class OpenRGBConstants
 {
     public static readonly string DataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChromaConnect");
-    public static readonly string ConfigPath = Path.Combine(DataPath, "config");
+
+    // The engine loads plugins from its configuration folder. With administrator rights that must be a folder that only
+    // administrators can write to, or any program could have its own code run as administrator.
+    public static readonly string UserConfigPath = Path.Combine(DataPath, "config");
+    public static readonly string ConfigPath = Environment.IsPrivilegedProcess ? Path.Combine(AppContext.BaseDirectory, "engine-config") : UserConfigPath;
     public static readonly int PortNumber = 22742;
     public static readonly uint ProtocolVersion = 4;
 }

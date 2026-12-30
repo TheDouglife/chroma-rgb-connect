@@ -51,6 +51,11 @@ public partial class Icon
         /// <summary>
         /// The unfold icon.
         /// </summary>
-        Unfold
+        Unfold,
+
+        /// <summary>
+        /// The comment icon.
+        /// </summary>
+        Comment
     }
 }

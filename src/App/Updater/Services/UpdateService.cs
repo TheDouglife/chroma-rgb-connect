@@ -21,6 +21,7 @@ public class UpdateService
     private string? _currentHash;
     private bool _isPrerelease;
     private bool _updateCheckRunning;
+    private bool _lastCheckFailed;
     private AppCastItem? _latestUpdate;
     private readonly SparkleUpdater _updater;
     private readonly NotificationService _notificationService;
@@ -162,6 +163,15 @@ public class UpdateService
     }
 
     /// <summary>
+    /// Checks if the last check could not find out whether there is an update.
+    /// </summary>
+    /// <returns>If the last check failed.</returns>
+    public bool DidLastCheckFail()
+    {
+        return _lastCheckFailed;
+    }
+
+    /// <summary>
     /// Checks if an update is being downloaded.
     /// </summary>
     /// <returns>If an update is being downloaded.</returns>
@@ -225,6 +235,7 @@ public class UpdateService
     private void UpdateCheckFinished(object sender, NetSparkleUpdater.Enums.UpdateStatus status)
     {
         _updateCheckRunning = false;
+        _lastCheckFailed = status == NetSparkleUpdater.Enums.UpdateStatus.CouldNotDetermine;
 
         StateChanged?.Invoke();
     }

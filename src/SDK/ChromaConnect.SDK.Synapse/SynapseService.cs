@@ -16,6 +16,9 @@ public partial class SynapseService : ISynapseService
     public bool Started { get; internal set; }
 
     /// <inheritdoc/>
+    public bool Installed { get; private set; }
+
+    /// <inheritdoc/>
     public SynapseStatus CurrentStatus { get; internal set; }
 
     /// <inheritdoc/>
@@ -36,7 +39,21 @@ public partial class SynapseService : ISynapseService
 
     internal SynapseResult StartService(in Guid appId)
     {
-        var initResult = NativeSynapseService.Init(appId);
+        SynapseResult initResult;
+
+        try
+        {
+            initResult = NativeSynapseService.Init(appId);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
+        {
+            // Razer Synapse with the Chroma Connect module is not installed.
+            Installed = false;
+
+            return SynapseResult.Failed;
+        }
+
+        Installed = true;
 
         if (initResult != SynapseResult.Success)
         {
@@ -55,6 +72,11 @@ public partial class SynapseService : ISynapseService
 
     internal SynapseResult StopService()
     {
+        if (!Started)
+        {
+            return SynapseResult.Success;
+        }
+
         var unRegisterResult = NativeSynapseService.UnRegisterEventNotification();
 
         if (unRegisterResult != SynapseResult.Success)
@@ -87,6 +109,13 @@ public partial class SynapseService : ISynapseService
                 Color.FromArgb(span[15], span[12], span[13], span[14]),
                 Color.FromArgb(span[19], span[16], span[17], span[18]),
             };
+
+            // Synapse can send colors after reporting that it is not live. Black is skipped, because it also ends a session.
+            if (CurrentStatus != SynapseStatus.Live && colors.Any(color => color.R + color.G + color.B > 0))
+            {
+                CurrentStatus = SynapseStatus.Live;
+                StatusChanged?.Invoke(this, CurrentStatus);
+            }
 
             ColorsReceived?.Invoke(this, colors);
         }

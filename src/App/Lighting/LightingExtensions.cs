@@ -5,6 +5,7 @@
 using BlazorDesktop.Hosting;
 using ChromaConnect.App.Lighting.Services;
 using ChromaConnect.Common.Extensions;
+using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Lighting;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -23,7 +24,9 @@ public static class LightingExtensions
     public static BlazorDesktopHostBuilder ConfigureLighting(this BlazorDesktopHostBuilder builder)
     {
         builder.Services.AddChromaConnectGrpcClient<LightingGrpc.LightingGrpcClient>(builder.Configuration);
+        builder.Services.AddChromaConnectGrpcClient<EffectsGrpc.EffectsGrpcClient>(builder.Configuration);
         builder.Services.TryAddSingleton<EventService>();
+        builder.Services.TryAddSingleton<DevicePictures>();
         builder.Services.AddHostedService<EventMonitor>();
 
         return builder;

@@ -1,0 +1,58 @@
+// Licensed to the Douglife (Doug Montgomery) under one or more agreements.
+// The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for more information.
+
+syntax = "proto3";
+
+package chromaconnect.effects;
+
+option csharp_namespace = "ChromaConnect.Common.Protos.Effects";
+
+service EffectsGrpc {
+    // Gets the effect that is running.
+    rpc GetEffect (EffectRequest) returns (Effect);
+
+    // Changes the effect on all devices and remembers it. Returns the effect with its values brought into range.
+    rpc SetEffect (Effect) returns (Effect);
+
+    // Streams what every light is showing. Only sends changes.
+    rpc StreamLights (EffectRequest) returns (stream LightsFrame);
+}
+
+message EffectRequest {
+}
+
+enum EffectKind {
+    // Shows the colors that Razer Synapse sends.
+    EFFECT_KIND_SYNAPSE = 0;
+    EFFECT_KIND_OFF = 1;
+    EFFECT_KIND_STATIC = 2;
+    EFFECT_KIND_BREATHING = 3;
+    EFFECT_KIND_SPECTRUM = 4;
+    EFFECT_KIND_WAVE = 5;
+    EFFECT_KIND_FIRE = 6;
+    EFFECT_KIND_STARLIGHT = 7;
+}
+
+message Effect {
+    EffectKind kind = 1;
+    // Packed as 0xRRGGBB. Used by static, breathing and starlight.
+    uint32 color = 2;
+    // From 1 to 100.
+    int32 speed = 3;
+    // From 1 to 100.
+    int32 brightness = 4;
+}
+
+message LightsFrame {
+    repeated DeviceLights devices = 1;
+    // The effect that made these colors.
+    Effect effect = 2;
+}
+
+message DeviceLights {
+    int32 index = 1;
+    string name = 2;
+    // Packed as 0xRRGGBB, one for each LED.
+    repeated uint32 colors = 3;
+}

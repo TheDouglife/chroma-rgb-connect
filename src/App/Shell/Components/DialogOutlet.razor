@@ -4,7 +4,7 @@
 
 @if (DialogService.Dialogs.Any())
 {
-    <div class="dialog-container">
+    <div class="dialog-container" tabindex="-1" @ref="_container" @onkeydown="OnKeyDown">
         @foreach (var dialog in DialogService.Dialogs)
         {
             <div @key="dialog.Key" style="@(dialog.Value == DialogService.Dialogs.Last().Value ? "" : "display: none;")">

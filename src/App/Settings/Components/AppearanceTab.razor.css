@@ -2,67 +2,47 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
-.theme-selector {
+.themes {
     display: flex;
-    flex-wrap: wrap;
-    margin: 0 calc(var(--spacing-half) * -1);
+    gap: 12px;
+    margin-top: 12px;
 }
 
 .theme {
-    display: block;
-    flex-shrink: 0;
-    padding: var(--spacing-half);
-    position: relative;
-    width: 50%;
-    margin: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 8px 10px;
+    border: 2px solid var(--border-color-muted);
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: transparent;
 }
 
-    .theme > ::deep input[type=radio] {
-        position: absolute;
-        left: var(--spacing-half);
-        margin-top: calc(54.5%);
+    .theme:hover {
+        background: var(--background-color-hover);
     }
 
-        .theme > ::deep input[type=radio]:checked + label {
-            border-color: var(--border-color-accent);
-        }
-
-    .theme > label {
-        border: var(--base-border);
-        border-radius: 2px;
-        float: left;
-        overflow: hidden;
-        padding-bottom: var(--spacing-half);
-        width: 100%;
-        margin: 0;
+    .theme[aria-checked=true] {
+        border-color: var(--background-color-accent);
     }
 
-.theme-image {
-    width: 100%;
-    border-bottom: var(--base-border);
-    margin-bottom: var(--spacing-half);
-    display: block;
+.theme-sample {
+    height: 84px;
+    border-radius: 4px;
 }
 
-.theme-label {
-    margin-left: var(--spacing-triple);
+.theme-sample-light {
+    background: linear-gradient(90deg, #cfd5de 32%, #f8f9fb 32%);
 }
 
-.theme-system {
-    width: 100%;
-    position: relative;
-    display: block;
+.theme-sample-dark {
+    background: linear-gradient(90deg, #14171b 32%, #323843 32%);
 }
 
-    .theme-system img {
-        top: 0;
-    }
-
-        .theme-system img:first-child {
-            position: inherit;
-        }
-
-        .theme-system img:last-child {
-            position: absolute;
-            clip-path: polygon(50% 0%, 110% 0%, 110% 100%, 50% 100%);
-        }
+.theme-sample-system {
+    background: linear-gradient(90deg, #cfd5de 32%, #f8f9fb 32% 50%, #14171b 50% 66%, #323843 66%);
+}

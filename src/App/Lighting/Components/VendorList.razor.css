@@ -2,18 +2,56 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
-.vendor-checkbox-item {
+.vendors {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.vendor-search {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color-neutral);
+    border-radius: 12px;
+    color: inherit;
+    font: inherit;
+    background: var(--background-color-inset);
+}
+
+.vendor-list {
+    min-height: 0;
+    margin-top: 8px;
+    overflow: hidden auto;
+}
+
+.vendor {
+    display: flex;
     align-items: center;
-    margin-bottom: var(--spacing-half);
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border-color-muted);
 }
 
-.vendor-checkbox-item input {
-    margin-right: var(--spacing-half);
+    .vendor:hover {
+        background: var(--background-color-hover);
+    }
+
+.vendor-name {
+    flex: 1;
 }
 
-.dangerous {
-    fill: var(--background-color-danger);
-    margin-right: var(--spacing-third);
+.vendor-found {
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-sm);
+}
+
+.vendor-risk {
+    color: var(--foreground-color-danger);
+    font-size: var(--font-size-sm);
+}
+
+.vendor-none {
+    color: var(--foreground-color-muted);
 }

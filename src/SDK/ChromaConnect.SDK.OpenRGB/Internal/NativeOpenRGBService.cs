@@ -18,6 +18,8 @@ internal sealed class NativeOpenRGBService : IAsyncDisposable
 
     public event EventHandler? DeviceListUpdated;
 
+    public Task Closed => _protocol.Closed;
+
     public NativeOpenRGBService()
     {
         _deviceListUpdatedCancellationTokenSource = null;

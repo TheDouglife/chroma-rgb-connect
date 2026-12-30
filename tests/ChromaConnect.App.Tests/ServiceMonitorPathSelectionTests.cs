@@ -9,6 +9,12 @@ namespace ChromaConnect.App.Tests;
 public class ServiceMonitorPathSelectionTests
 {
     [Fact]
+    public void GetProcessPathFindsRunningProcess()
+    {
+        Assert.Equal(Environment.ProcessPath, ServiceMonitor.GetProcessPath(Environment.ProcessId), ignoreCase: true);
+    }
+
+    [Fact]
     public void SelectMatchingCandidateIndexReturnsNullWhenNoCandidates()
     {
         var result = ServiceMonitor.SelectMatchingCandidateIndex("C:/Apps/ChromaConnect.Service.exe", []);

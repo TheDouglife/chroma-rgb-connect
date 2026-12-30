@@ -1,0 +1,70 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.glyph {
+    display: block;
+    height: 32px;
+}
+
+g,
+path {
+    transform-box: view-box;
+    transform-origin: center;
+}
+
+/* Only the running effect moves. */
+@media (prefers-reduced-motion: no-preference) {
+    .active .turn {
+        animation: turn 8s linear infinite;
+    }
+
+    .active .sway {
+        animation: sway 2.4s ease-in-out infinite alternate;
+    }
+
+    .active .flicker {
+        transform-origin: bottom;
+        animation: flicker 1.6s ease-in-out infinite alternate;
+    }
+
+    .active .fade {
+        animation: fade 2.4s ease-in-out infinite alternate;
+    }
+
+    .active .late {
+        animation-delay: -1.3s;
+    }
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sway {
+    from {
+        transform: translateX(-1.5px);
+    }
+
+    to {
+        transform: translateX(1.5px);
+    }
+}
+
+@keyframes flicker {
+    33% {
+        transform: scale(1.04, .95);
+    }
+
+    66% {
+        transform: scale(.97, 1.03);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: .3;
+    }
+}

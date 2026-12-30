@@ -1,0 +1,39 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+@using ChromaConnect.App.Shell.Scaffolds
+
+<DialogScaffold Width="640" CancelText="Close" Title="Lights not working?">
+    <Content>
+        <div class="setup" aria-live="polite" aria-busy="@(_checking ? "true" : "false")">
+            @if (_findings == null)
+            {
+                <p class="setup-summary">@(_failed ? "The lighting service did not answer. Wait a few seconds, then check again." : "Checking your PC. This takes a few seconds.")</p>
+            }
+            else
+            {
+                <p class="setup-summary">@Summary</p>
+                <ul class="findings">
+                    @foreach (var finding in _findings)
+                    {
+                        <li class="finding">
+                            <span class="mark @(finding.Level == SetupLevel.Problem ? "problem" : "hint")" aria-hidden="true"></span>
+                            <div class="finding-text">
+                                <h2>@finding.Title</h2>
+                                <p>@finding.Explanation</p>
+                            </div>
+                            @if (FixLabel(finding) is { } label)
+                            {
+                                <Button Style="Button.StyleType.Secondary" disabled="@_fixing" @onclick="() => Fix(finding)">@label</Button>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </Content>
+    <AdditionalButtons>
+        <Button Style="Button.StyleType.Primary" disabled="@(_checking || _fixing)" @onclick="Check">Check again</Button>
+    </AdditionalButtons>
+</DialogScaffold>

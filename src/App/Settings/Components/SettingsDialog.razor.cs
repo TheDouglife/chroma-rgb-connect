@@ -14,6 +14,10 @@ namespace ChromaConnect.App.Settings.Components;
 /// </summary>
 public partial class SettingsDialog
 {
+    private const string BrandsLabel = "Brands";
+
+    private bool _brandsOpen = true;
+
     /// <summary>
     /// The <see cref="IMediator"/>.
     /// </summary>
@@ -28,13 +32,16 @@ public partial class SettingsDialog
 
     private async Task RestartService()
     {
-        DialogService.ShowInfo("Lighting service has been restarted, it may take a moment for effects to resume.");
-
         var result = await Mediator.Send(new RestartService.Command());
 
         if (result.IsFailure(out var error))
         {
             DialogService.ShowError(error);
+        }
+        else
+        {
+            // The main view shows the scan as it happens.
+            DialogService.Close();
         }
     }
 }

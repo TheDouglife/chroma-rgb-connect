@@ -2,6 +2,7 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Tutorials.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Components;
@@ -9,11 +10,11 @@ using Microsoft.AspNetCore.Components;
 namespace ChromaConnect.App.Shell.Components;
 
 /// <summary>
-/// The routes component.
+/// The root of the UI. It must render without waiting for the lighting service.
 /// </summary>
-public partial class Routes
+public partial class Routes : IDisposable
 {
-    private bool _ready;
+    private bool _setupChecked;
 
     /// <summary>
     /// The <see cref="IMediator"/>.
@@ -27,19 +28,50 @@ public partial class Routes
     [Inject]
     public required NavigationManager Navigation { get; set; }
 
-    /// <inheritdoc/>
-    protected override async Task OnInitializedAsync()
-    {
-        var result = await Mediator.Send(new GetTutorialsStatus.Query());
+    /// <summary>
+    /// The <see cref="Core.Services.StatusMonitor"/>.
+    /// </summary>
+    [Inject]
+    public required StatusMonitor StatusMonitor { get; set; }
 
-        if (result.IsSuccess(out var tutorialsCompleted))
+    /// <inheritdoc/>
+    protected override void OnInitialized()
+    {
+        StatusMonitor.StatusChanged += OnStatusChanged;
+        OnStatusChanged();
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        StatusMonitor.StatusChanged -= OnStatusChanged;
+
+        GC.SuppressFinalize(this);
+    }
+
+    private void OnStatusChanged()
+    {
+        _ = InvokeAsync(CheckSetup);
+    }
+
+    private async Task CheckSetup()
+    {
+        if (_setupChecked || StatusMonitor.Current == null)
         {
-            if (!tutorialsCompleted)
-            {
-                Navigation.NavigateTo("/tutorials/welcome");
-            }
+            return;
         }
 
-        _ready = true;
+        _setupChecked = true;
+
+        var result = await Mediator.Send(new GetTutorialsStatus.Query());
+
+        if (!result.IsSuccess(out var tutorialsCompleted))
+        {
+            _setupChecked = false;
+        }
+        else if (!tutorialsCompleted)
+        {
+            Navigation.NavigateTo("/tutorials/welcome");
+        }
     }
 }

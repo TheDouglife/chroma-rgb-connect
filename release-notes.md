@@ -1,5 +1,31 @@
 # Release Notes
 
+## 1.1.0
+**This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
+
+- New app icon, also on the taskbar after an update, and a redesigned About window that also says when an update check fails.
+- New home screen that draws your hardware with its live lights, and built-in effects for all your devices: Wave, Fire, Starlight, Spectrum, Breathing, Static and Off, with color, speed and brightness. They work without Razer Synapse, which stays the default.
+- You can use your own picture of each device. It stays on your PC, and the live colors glow behind it.
+- New setup helper: choose "Lights not working?" to see why a light doesn't respond, and fix most causes with one click.
+- AI assistants that support MCP can list your devices, change the effect and explain why a light doesn't respond. This is off until you turn it on in Settings, under AI assistants.
+- The app recognizes the brands in your PC. A new installation turns them on for you, except memory and brands with a hardware risk, which are listed first in Settings.
+- The app no longer says "No devices found" while it is still looking for them.
+- Fixed the blank white or grey window at startup. The installer now includes the lighting engine, and the app always opens and says what it is waiting for.
+- New interface with status for the engine and Synapse, and a searchable brand list.
+- Rounded corners, sharp text on mixed-scale monitors and no white flash at startup on Windows 11.
+- The lighting service keeps running and retries when the engine or Razer Synapse is missing or stops.
+- Less work for static effects, and one failing device no longer stops the others from updating.
+- Moved from OpenRGB 0.9 to 1.1. The WinRing0 driver that Windows Defender flags is gone. Memory lighting is a new option in the installer, off by default, that adds the PawnIO driver for you.
+- Nearly 1,000 more device names and 31 more brands are listed. Existing installs get them without losing their settings.
+- The File, View and Help menu items work with the mouse. Clicks on them were taken as dragging the window.
+- **Help > Contact support** opens an email to the maintainer.
+- Full screen keeps the menus and shows an "Exit full screen" button.
+- Esc closes dialogs, and closing the hardware risk warning always leaves the brand off.
+- Update checks and Report issue now use this repository.
+- Credits the Chroma Control Contributors, whose MIT-licensed code this app is based on, and includes the licenses of OpenRGB and the other bundled components.
+- Moved from .NET 8, which is out of support, to .NET 10.
+- Each release now has a SHA-256 checksum, a virus scan result and a certificate that shows which code it was built from.
+
 ## 1.0.4
 - Improved the device lighting screen with clearer device context and LED layout controls.
 - Added visible feedback when LED zone sizes are applied.

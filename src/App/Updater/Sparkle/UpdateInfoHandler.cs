@@ -138,7 +138,7 @@ public class UpdateInfoHandler : IAppCastHandler
         var items = JsonSerializer.Deserialize<ReleaseItem[]>(data)!
             .Select(r =>
             {
-                r.Assets = [.. r.Assets.Where(a => a.Name == $"ChromaConnectSetup-{r.TagName}.exe")];
+                r.Assets = [.. r.Assets.Where(a => a.Name == $"ChromaRGBConnectSetup-{r.TagName.TrimStart('v')}.exe")];
 
                 return r;
             })
@@ -156,10 +156,10 @@ public class UpdateInfoHandler : IAppCastHandler
                 PublicationDate = r.PublishedAt,
                 ReleaseNotesLink = string.Empty,
                 ReleaseNotesSignature = string.Empty,
-                ShortVersion = r.TagName,
+                ShortVersion = r.TagName.TrimStart('v'),
                 Title = r.Name,
                 UpdateSize = r.Assets.First().Size,
-                Version = r.TagName
+                Version = r.TagName.TrimStart('v')
             });
 
         _items.AddRange(items);

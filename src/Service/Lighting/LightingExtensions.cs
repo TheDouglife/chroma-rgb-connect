@@ -36,6 +36,8 @@ public static class LightingExtensions
     public static WebApplication UseLighting(this WebApplication app)
     {
         app.MapGrpcService<LightingService>();
+        app.MapGrpcService<StatusService>();
+        app.MapGrpcService<EffectsService>();
 
         return app;
     }
@@ -43,6 +45,11 @@ public static class LightingExtensions
     private static IHostApplicationBuilder ConfigureServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddSingleton<EventDispatcher>();
+        builder.Services.AddSingleton<LightFeed>();
+        builder.Services.AddSingleton<EffectStore>();
+        builder.Services.AddSingleton<IHardwareBrandFinder, HardwareBrandFinder>();
+        builder.Services.AddSingleton<ISetupProbe, SetupProbe>();
+        builder.Services.AddScoped<SetupChecker>();
         builder.Services.AddHostedService<LightingWorker>();
 
         return builder;

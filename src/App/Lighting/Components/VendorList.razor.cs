@@ -18,6 +18,10 @@ namespace ChromaConnect.App.Lighting.Components;
 public partial class VendorList
 {
     private RepeatedField<Vendor> _vendors = [];
+    private HashSet<string> _found = [];
+    private string _filter = string.Empty;
+
+    private IEnumerable<Vendor> FilteredVendors => _vendors.Where(vendor => vendor.Name.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The <see cref="IMediator"/>.
@@ -34,6 +38,14 @@ public partial class VendorList
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {
+        var foundResponse = await Mediator.Send(new GetBrandsFound.Query());
+
+        // Only the order and the labels depend on this, so a failure is not worth an error message.
+        if (foundResponse.IsSuccess(out var found))
+        {
+            _found = [.. found];
+        }
+
         var response = await Mediator.Send(new GetVendors.Query());
 
         if (response.IsSuccess(out var vendors))
@@ -46,22 +58,28 @@ public partial class VendorList
         }
     }
 
-    private async Task ToggleCheckbox(Vendor vendor)
+    private bool IsFound(Vendor vendor)
     {
-        vendor.Enabled = !vendor.Enabled;
-
-        await OnVendorChanged(vendor);
+        return _found.Contains(vendor.Name);
     }
 
-    private async Task OnVendorChanged(Vendor vendor)
+    private async Task OnVendorChanged(Vendor vendor, ChangeEventArgs e)
     {
+        vendor.Enabled = e.Value is true;
+
         if (vendor.Enabled && vendor.Dangerous)
         {
-            var warnResult = await DialogService.ShowWarning("This device vendor has an increased risk of bricking hardware, are you sure you want to enable it?");
+            // Let the switch draw as on first, otherwise turning it back off is not seen as a change.
+            StateHasChanged();
 
-            if (warnResult == null)
+            var confirmed = await DialogService.ShowWarning($"Controlling {vendor.Name} lighting carries an increased risk of permanently damaging the hardware. Only turn it on if you accept that risk.");
+
+            if (!confirmed)
             {
                 vendor.Enabled = false;
+                StateHasChanged();
+
+                return;
             }
         }
 
@@ -69,6 +87,7 @@ public partial class VendorList
 
         if (result.IsFailure(out var error))
         {
+            vendor.Enabled = !vendor.Enabled;
             DialogService.ShowError(error);
         }
     }

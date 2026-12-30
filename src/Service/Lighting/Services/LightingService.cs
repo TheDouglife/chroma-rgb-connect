@@ -9,6 +9,7 @@ using ChromaConnect.Service.Data.Extensions;
 using ChromaConnect.Service.Lighting.Extensions;
 using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Channels;
 
 namespace ChromaConnect.Service.Lighting.Services;
 
@@ -59,19 +60,30 @@ public class LightingService : LightingGrpc.LightingGrpcBase
     /// <returns>A <see cref="EmptyMessage"/>.</returns>
     public override async Task StreamEvents(EmptyMessage request, IServerStreamWriter<Event> responseStream, ServerCallContext context)
     {
-        async void EventAction(EventType type)
+        var events = Channel.CreateUnbounded<EventType>();
+
+        void EventAction(EventType type)
         {
-            await responseStream.WriteAsync(new() { Type = type });
+            events.Writer.TryWrite(type);
         }
 
         _eventDispatcher.EventTriggered += EventAction;
 
-        while (!context.CancellationToken.IsCancellationRequested)
+        try
         {
-            await Task.Delay(5000, context.CancellationToken);
+            await foreach (var type in events.Reader.ReadAllAsync(context.CancellationToken))
+            {
+                await responseStream.WriteAsync(new() { Type = type }, context.CancellationToken);
+            }
         }
-
-        _eventDispatcher.EventTriggered -= EventAction;
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            // The client disconnected.
+        }
+        finally
+        {
+            _eventDispatcher.EventTriggered -= EventAction;
+        }
     }
 
     /// <summary>
@@ -211,7 +223,7 @@ public class LightingService : LightingGrpc.LightingGrpcBase
             .Select(z => new DeviceZone()
             {
                 Index = z.Index,
-                Name = z.Name,
+                Name = FriendlyZoneName(z.Name),
                 MinimumLeds = z.MinimumLeds,
                 MaximumLeds = z.MaximumLeds,
                 LedCount = z.LedCount
@@ -237,5 +249,15 @@ public class LightingService : LightingGrpc.LightingGrpcBase
         await _openRGBService.ResizeZoneAsync(request.DeviceIndex, request.ZoneIndex, request.NewSize, context.CancellationToken);
 
         return new EmptyMessage();
+    }
+
+    /// <summary>
+    /// The engine calls the lights of some Gigabyte boards "Name for Led 1", which reads like a placeholder.
+    /// </summary>
+    internal static string FriendlyZoneName(string name)
+    {
+        const string Placeholder = "Name for Led ";
+
+        return name.StartsWith(Placeholder, StringComparison.OrdinalIgnoreCase) ? $"LED {name[Placeholder.Length..]}" : name;
     }
 }

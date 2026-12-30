@@ -111,6 +111,6 @@ public partial class GlobalExceptionHandler<TRequest, TResponse, TException> : I
 
     private static InvalidOperationException CreateUnsupportedResponseException(Type responseType, string message)
     {
-        return new InvalidOperationException($"{nameof(GlobalExceptionHandler<TRequest, TResponse, TException>)} requires a response type shaped like Result<TValue, string>. Received '{responseType}'. Original error message: '{message}'.");
+        return new InvalidOperationException($"{nameof(GlobalExceptionHandler<,,>)} requires a response type shaped like Result<TValue, string>. Received '{responseType}'. Original error message: '{message}'.");
     }
 }

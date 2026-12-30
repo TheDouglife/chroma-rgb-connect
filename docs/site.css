@@ -115,12 +115,10 @@ figcaption { margin-top: 14px; color: var(--muted); font-size: 1rem; }
 #ask { grid-column: 1 / -1; padding-top: clamp(20px, 4vw, 56px); }
 #ask h3 { font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-weight: 800; letter-spacing: -.02em; }
 #ask .asks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-#ask label { display: block; margin: 26px 0 10px; color: var(--muted); }
-#ask textarea { display: block; width: 100%; padding: 18px 22px; border: 1px solid rgb(255 255 255 / .42); border-radius: 18px; color: var(--ink); background: var(--panel); font: inherit; resize: vertical; field-sizing: content; min-height: 7.6em; }
-.assistants { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
-.assistants a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 116px; border: 1px solid var(--line); border-radius: 18px; background: rgb(255 255 255 / .06); font: 700 1.125rem/1.2 var(--display); text-decoration: none; }
-.assistants a:hover { background: rgb(255 255 255 / .14); }
-#copied { margin-top: 14px; }
+.assistants { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
+.assistants a { display: flex; align-items: center; gap: 9px; min-height: 44px; font: 600 1.0625rem/1.2 var(--display); text-decoration: none; }
+.assistants a:hover { text-decoration: underline; }
+#copied { margin-top: 8px; }
 
 .finder label { display: block; margin: 44px 0 12px; font: 700 1.125rem/1.3 var(--display); }
 .finder input { width: 100%; height: clamp(68px, 7vw, 96px); padding: 0 clamp(20px, 2.4vw, 34px); border: 1px solid rgb(255 255 255 / .42); border-radius: 22px; color: var(--ink); background: var(--panel); font: 700 clamp(1.25rem, 2.8vw, 2.25rem)/1.2 var(--display); letter-spacing: -.01em; }
@@ -204,8 +202,6 @@ footer .legal { flex-basis: 100%; order: 3; margin: 0; max-width: 78ch; }
   .chapter.first p { font-size: 1.125rem; }
   .get { margin-top: 22px; }
   .facts, .ai .wrap, .needs, .steps { grid-template-columns: minmax(0, 1fr); }
-  .assistants { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .assistants a { min-height: 96px; font-size: 1rem; }
   body:has(#find:focus) #dock { display: none; }
   .steps li { grid-template-columns: 52px minmax(0, 1fr); }
   .steps li::before { font-size: 2.5rem; }

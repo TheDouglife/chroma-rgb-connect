@@ -57,9 +57,9 @@ const usesColor = new Set(['starlight', 'breathing', 'static']);
 let sweep = null;
 
 const describe = () => {
-  said.textContent = !state.on ? 'Off: every brand does its own thing.'
-    : state.effect === 'synapse' ? 'On: every brand follows Razer Synapse.'
-    : 'On: the app runs this effect on every brand it controls.';
+  said.textContent = !state.on ? 'Off: every brand shows its own colors.'
+    : state.effect === 'synapse' ? 'On: all lights follow Razer Synapse.'
+    : 'On: all lights show this effect.';
 };
 const apply = () => {
   power.checked = state.on;
@@ -124,16 +124,17 @@ addEventListener('resize', mark);
 mark();
 
 // Questions for an assistant of the visitor's choice. The question goes in the link, and on the clipboard for those that ignore it.
-const prompt = byId('prompt'), copied = byId('copied'), questions = [...document.querySelectorAll('#ask button')];
+let question = byId('ask').querySelector('[aria-pressed=true]').value;
+const copied = byId('copied'), questions = [...document.querySelectorAll('#ask button')];
 for (const button of questions) button.addEventListener('click', () => {
-  prompt.value = button.value;
+  question = button.value;
   questions.forEach(other => other.setAttribute('aria-pressed', other === button));
 });
 for (const link of document.querySelectorAll('.assistants a')) {
   const base = link.getAttribute('href');
   const open = () => {
-    if (base.endsWith('=')) link.href = base + encodeURIComponent(prompt.value);
-    navigator.clipboard?.writeText(prompt.value).then(() => { copied.textContent = `Question copied. If ${link.textContent} opens empty, paste it there.`; }, () => {});
+    if (base.endsWith('=')) link.href = base + encodeURIComponent(question);
+    navigator.clipboard?.writeText(question).then(() => { copied.textContent = `Question copied. If ${link.textContent} opens empty, paste it there.`; }, () => {});
   };
   link.addEventListener('click', open);
   link.addEventListener('auxclick', open);

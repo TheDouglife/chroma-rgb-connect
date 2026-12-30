@@ -9,9 +9,8 @@
     padding: 36px 24px 24px;
     text-align: center;
     background:
-        radial-gradient(60% 90% at 22% 0%, color-mix(in oklab, #8b4cff 26%, transparent), transparent),
-        radial-gradient(60% 90% at 78% 0%, color-mix(in oklab, #2f6bff 22%, transparent), transparent),
-        radial-gradient(50% 60% at 50% 0%, color-mix(in oklab, #ff3e8c 14%, transparent), transparent);
+        radial-gradient(60% 90% at 22% 0%, color-mix(in oklab, #2f6bff 26%, transparent), transparent),
+        radial-gradient(60% 90% at 78% 0%, color-mix(in oklab, #ff5a50 20%, transparent), transparent);
 }
 
 .about-name {

@@ -43,12 +43,13 @@ const alone = {
   memory: () => [255, 30, 20],
   card: () => [215, 228, 255],
   cooler: t => scale([150, 30, 255], .3 + .7 * Math.abs(Math.sin(t * .9))),
-  strip: () => [255, 120, 0]
+  strip: () => [255, 120, 0],
+  keyboard: () => [0, 190, 120],
+  mouse: () => [255, 60, 170]
 };
 
 // A light has a kind, an index, a place, a seed, and "at": how far right it stands, from 0 to 1.
-export const colorOf = (light, t) => light.kind === 'razer' ? effects.synapse(t)
-  : light.at < state.front ? effects[state.effect](t, light.index, light.place, light.seed)
+export const colorOf = (light, t) => light.at < state.front ? effects[state.effect](t, light.index, light.place, light.seed)
   : alone[light.kind](t, light.index, light.place);
 
 const dock = byId('dock'), power = byId('power'), color = byId('color'), said = byId('said');
@@ -58,7 +59,7 @@ let sweep = null;
 const describe = () => {
   said.textContent = !state.on ? 'Off: every brand does its own thing.'
     : state.effect === 'synapse' ? 'On: every brand follows Razer Synapse.'
-    : 'On: the app runs this effect on the other brands. The Razer keyboard and mouse stay with Synapse.';
+    : 'On: the app runs this effect on every brand it controls.';
 };
 const apply = () => {
   power.checked = state.on;

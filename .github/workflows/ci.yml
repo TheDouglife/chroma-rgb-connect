@@ -15,6 +15,11 @@ on:
         description: 'Existing release to add the installer to, such as v1.1.0. Leave empty to only build.'
         required: false
         default: ''
+      rehearse:
+        description: 'Run every release step for release_tag, but publish nothing'
+        type: boolean
+        required: false
+        default: false
 
 env:
   RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
@@ -286,9 +291,18 @@ jobs:
           # The scanned file and the published file must be the same.
           grep -q "$hash" release/virus-scan.txt
           bash .github/scripts/release-text.sh "$version" "$hash" "$GITHUB_REPOSITORY" > release-text.md
+      - name: Show what would be published
+        if: inputs.rehearse
+        run: |
+          ls -l release
+          cat release/SHA256SUMS.txt release-text.md
+      # A release starts as a pre-release, so that the links to the latest version keep working until its files are here.
       - name: Publish GitHub Release
+        if: ${{ !inputs.rehearse }}
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: false
+          make_latest: true
           tag_name: ${{ env.RELEASE_TAG }}
           body_path: release-text.md
           files: |

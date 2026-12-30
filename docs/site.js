@@ -81,18 +81,34 @@ if (bench) {
     };
     return [f(0), f(8), f(4)];
   };
-  // Each effect gives the color at a position from 0 (left) to 1 (right) and a time in seconds.
+  // The app's own effects, calculated the way the app does (src/Common/Lighting/EffectRenderer.cs).
+  // Each gives the color of one LED from the time, its number, its place on the device from 0 to 1, and a seed per device.
+  const blue = [47, 107, 255];
+  const scale = (color, factor) => color.map(channel => channel * factor);
+  const random = (value, seed) => {
+    let hash = (Math.imul(value, 374761393) + Math.imul(seed, 668265263)) >>> 0;
+    hash = Math.imul(hash ^ (hash >>> 13), 1274126177) >>> 0;
+    return ((hash ^ (hash >>> 16)) >>> 0) / 4294967295;
+  };
+  const noise = (t, i, seed) => {
+    const step = Math.floor(t), part = t - step, blend = part * part * (3 - 2 * part);
+    return random(i + step * 131, seed) * (1 - blend) + random(i + (step + 1) * 131, seed) * blend;
+  };
+  const spectrum = t => hsl((t / 12) % 1, 1, .5);
   const effects = {
-    wave: (x, t) => hsl((((x * .9 - t * .16) % 1) + 1) % 1, 1, .55),
-    spectrum: (x, t) => hsl((t * .07 + .28) % 1, 1, .55),
-    breathing: (x, t) => {
-      const level = .08 + .92 * (.5 - .5 * Math.cos(t * 1.7 + 2.6));
-      return [40, 235, 150].map(channel => channel * level);
+    synapse: spectrum,
+    wave: (t, i, place) => hsl((((place - t / 4) % 1) + 1) % 1, 1, .5),
+    fire: (t, i, place, seed) => {
+      const heat = .65 * noise(t * 3, Math.floor(i / 3), seed) + .35 * noise(t * 9, i, seed + 7);
+      return [255 * Math.min(1, .35 + heat), 150 * heat * heat, 18 * heat ** 3];
     },
-    fire: (x, t) => {
-      const heat = .5 + .28 * Math.sin(t * 5.1 + x * 19) + .22 * Math.sin(t * 8.3 - x * 31);
-      return hsl(.01 + heat * .1, 1, .32 + heat * .26);
-    }
+    starlight: (t, i, place, seed) => {
+      const local = t / 3 + random(i, seed), cycle = Math.floor(local);
+      return scale(blue, random(i + 1013, seed + cycle) > .45 ? 0 : Math.sin((local - cycle) * Math.PI) ** 2);
+    },
+    spectrum,
+    breathing: t => scale(blue, .5 - .5 * Math.cos(t / 4 * Math.PI * 2)),
+    static: () => blue
   };
   // What other brands show on their own: each one does its own thing.
   const alone = {
@@ -105,21 +121,23 @@ if (bench) {
 
   const sharp = document.getElementById('leds'), glow = document.getElementById('glow');
   const sharpPen = sharp.getContext('2d'), glowPen = glow.getContext('2d');
+  const perStrip = { fans: 20, memory: 6 };
   const margin = 60, glowScale = .25;
-  const chips = [...document.querySelectorAll('#chips i')];
   const connect = document.getElementById('connect'), state = document.getElementById('state');
-  let lights = [], ratio = 1, effect = 'wave', front = 2, frame = 0, last = 0;
+  let lights = [], ratio = 1, effect = 'synapse', front = 2, frame = 0, last = 0;
 
   const measure = () => {
     const box = bench.getBoundingClientRect();
     lights = [];
     for (const svg of bench.querySelectorAll('[data-draw]')) {
       const kind = svg.dataset.draw;
-      svg.querySelectorAll('.led').forEach((node, index) => {
+      const leds = svg.querySelectorAll('.led'), strip = perStrip[kind] ?? leds.length;
+      const seed = Object.keys(draw).indexOf(kind);
+      leds.forEach((node, index) => {
         const b = node.getBoundingClientRect();
-        const x = b.left - box.left, scale = b.width / node.getBBox().width;
-        const corner = node.tagName === 'circle' ? b.width / 2 : node.rx.baseVal.value * scale;
-        lights.push({ kind, index, x: x + margin, y: b.top - box.top + margin, w: b.width, h: b.height, corner, at: (x + b.width / 2) / box.width });
+        const x = b.left - box.left, zoom = b.width / node.getBBox().width;
+        const corner = node.tagName === 'circle' ? b.width / 2 : node.rx.baseVal.value * zoom;
+        lights.push({ kind, index, seed, place: index % strip / strip, x: x + margin, y: b.top - box.top + margin, w: b.width, h: b.height, corner, at: (x + b.width / 2) / box.width });
       });
     }
     const width = box.width + margin * 2, height = box.height + margin * 2;
@@ -133,15 +151,14 @@ if (bench) {
 
   const paint = time => {
     const t = time / 1000;
-    const five = [0, 1, 2, 3, 4].map(i => effects[effect](i / 5, t));
     sharpPen.setTransform(ratio, 0, 0, ratio, 0, 0);
     glowPen.setTransform(glowScale, 0, 0, glowScale, 0, 0);
     sharpPen.clearRect(0, 0, sharp.width, sharp.height);
     glowPen.clearRect(0, 0, glow.width / glowScale, glow.height / glowScale);
     for (const light of lights) {
-      const color = razer.has(light.kind) ? effects[effect](light.at, t)
-        // The app repeats the five colors from Synapse along each device.
-        : light.at < front ? five[light.index % 5]
+      // Razer devices always show the Synapse effect. The app only drives the other brands.
+      const color = razer.has(light.kind) ? effects.synapse(t)
+        : light.at < front ? effects[effect](t, light.index, light.place, light.seed)
         : alone[light.kind](light.index, t);
       sharpPen.fillStyle = glowPen.fillStyle = `rgb(${color.map(Math.round).join()})`;
       sharpPen.beginPath();
@@ -149,7 +166,6 @@ if (bench) {
       sharpPen.fill();
       glowPen.fillRect(light.x - 3, light.y - 3, light.w + 6, light.h + 6);
     }
-    chips.forEach((chip, i) => { chip.style.background = `rgb(${five[i].map(Math.round).join()})`; });
   };
 
   // Turning the app on sweeps the effect across the bench from left to right.
@@ -168,15 +184,20 @@ if (bench) {
     cancelAnimationFrame(frame);
     if (still.matches) {
       front = connect.checked ? 2 : -1;
-      paint(1200);
+      paint(2500);
     } else if (visible && !document.hidden) {
       frame = requestAnimationFrame(loop);
     }
   };
 
+  const describe = () => {
+    state.textContent = !connect.checked ? 'Only the Razer keyboard and mouse follow Synapse. Every other brand does its own thing.'
+      : effect === 'synapse' ? 'Every brand follows your quick effect in Synapse.'
+      : 'The app runs this effect on the other brands. Razer devices stay on their Synapse effect.';
+  };
   const setConnected = on => {
     connect.checked = on;
-    state.textContent = on ? 'Everything follows the effect from Synapse.' : 'Only the Razer keyboard and mouse follow Synapse. Every other brand does its own thing.';
+    describe();
     sweepStart = on && !still.matches ? performance.now() : null;
     front = -1;
     run();
@@ -184,12 +205,10 @@ if (bench) {
 
   let visible = true, touched = false;
   const seen = new IntersectionObserver(entries => {
-    for (const entry of entries) entry.target.shown = entry.isIntersecting;
-    visible = bench.shown || chips[0].parentElement.shown;
+    visible = entries.at(-1).isIntersecting;
     run();
   });
   seen.observe(bench);
-  seen.observe(chips[0].parentElement);
   document.addEventListener('visibilitychange', run);
   still.addEventListener('change', run);
   new ResizeObserver(() => { measure(); if (still.matches) run(); }).observe(bench);
@@ -198,7 +217,7 @@ if (bench) {
   connect.addEventListener('change', () => { touched = true; setConnected(connect.checked); });
   for (const input of document.querySelectorAll('[name=effect]')) {
     if (input.checked) effect = input.value;
-    input.addEventListener('change', () => { effect = input.value; run(); });
+    input.addEventListener('change', () => { effect = input.value; touched = true; if (connect.checked) { describe(); run(); } else setConnected(true); });
   }
 
   // Open with the lights out of step, then connect them once.

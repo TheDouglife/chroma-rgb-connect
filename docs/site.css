@@ -90,8 +90,6 @@ section > .wrap > h2 + p { margin-top: 18px; }
 .path li { padding: 18px 0; border-top: 1px solid var(--line); }
 .path li:last-child { border-bottom: 1px solid var(--line); }
 .path p { color: var(--muted); }
-.chips { display: flex; gap: 6px; margin-top: 14px; padding: 14px; border-radius: 8px; background: var(--board); }
-.chips i { flex: 1; height: 22px; border-radius: 3px; background: #2a2f39; }
 
 .app { padding-top: 0; }
 .shot { margin: 40px 0 0; }

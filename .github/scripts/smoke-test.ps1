@@ -48,6 +48,8 @@ public static class NativeWindow {
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
 
@@ -118,6 +120,28 @@ finally {
     Copy-Item "$env:LOCALAPPDATA\ChromaConnect\logs\*" $output -ErrorAction SilentlyContinue
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
+
+# Real mouse clicks on File, then Exit, must close the app. The title bar around the menus also drags the window.
+$window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+[NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+foreach ($name in 'File', 'Exit') {
+    $condition = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name
+    $item = $null
+    foreach ($attempt in 1..20) {
+        $item = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
+        if ($null -ne $item) { break }
+        Start-Sleep -Milliseconds 250
+    }
+    if ($null -eq $item) { throw "The menu item $name was not found." }
+    $bounds = $item.Current.BoundingRectangle
+    [NativeWindow]::SetCursorPos([int]($bounds.X + $bounds.Width / 2), [int]($bounds.Y + $bounds.Height / 2)) | Out-Null
+    Start-Sleep -Milliseconds 200
+    [NativeWindow]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 100
+    [NativeWindow]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }
+Write-Host 'File > Exit closed the app.'
 
 # The assistant program must start, offer its three tools and refuse to act, because AI control is off by default.
 $start = New-Object Diagnostics.ProcessStartInfo "$appFolder\ChromaRGBConnect.Mcp.exe"

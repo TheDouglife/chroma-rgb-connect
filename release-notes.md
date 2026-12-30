@@ -13,6 +13,7 @@
 - Less work for static effects, and one failing device no longer stops the others from updating.
 - Moved from OpenRGB 0.9 to 1.1. The WinRing0 driver that Windows Defender flags is gone. Memory lighting is a new option in the installer, off by default, that adds the PawnIO driver for you.
 - Nearly 1,000 more device names and 31 more brands are listed. Existing installs get them without losing their settings.
+- The File, View and Help menu items work with the mouse. Clicks on them were taken as dragging the window.
 - Esc closes dialogs, and closing the hardware risk warning always leaves the brand off.
 - Update checks and Report issue now use this repository.
 - Moved from .NET 8, which is out of support, to .NET 10.

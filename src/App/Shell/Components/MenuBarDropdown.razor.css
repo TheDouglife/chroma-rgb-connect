@@ -22,6 +22,8 @@
     position: absolute;
     min-width: 100%;
     pointer-events: all;
+    /* The title bar around the menus drags the window, which would swallow the clicks. */
+    -webkit-app-region: no-drag;
     color: var(--foreground-color-default);
     padding: 4px;
     border: var(--base-border);

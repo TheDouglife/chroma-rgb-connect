@@ -59,6 +59,7 @@ public partial class DeviceGroupView : IDisposable
     protected override async Task OnInitializedAsync()
     {
         EventService.DevicesUpdated += OnChanged;
+        EventService.DeviceRequested += OnDeviceRequested;
         StatusMonitor.StatusChanged += OnChanged;
 
         await UpdateGroups();
@@ -68,6 +69,7 @@ public partial class DeviceGroupView : IDisposable
     public void Dispose()
     {
         EventService.DevicesUpdated -= OnChanged;
+        EventService.DeviceRequested -= OnDeviceRequested;
         StatusMonitor.StatusChanged -= OnChanged;
 
         GC.SuppressFinalize(this);
@@ -83,6 +85,18 @@ public partial class DeviceGroupView : IDisposable
         _active = group;
         _activeUnit = group?.Units[0];
         _pictureMessage = null;
+    }
+
+    private void OnDeviceRequested(string name)
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (_groups.FirstOrDefault(group => group.Name == name) is { } group)
+            {
+                Open(group);
+                StateHasChanged();
+            }
+        });
     }
 
     private async Task ChoosePicture(InputFileChangeEventArgs e)

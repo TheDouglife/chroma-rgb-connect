@@ -4,6 +4,7 @@
 
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Settings;
+using ChromaConnect.Common.Protos.Status;
 using Grpc.Core;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
@@ -22,16 +23,19 @@ public sealed class LightingTools
 
     private readonly EffectsGrpc.EffectsGrpcClient _effectsClient;
     private readonly SettingsGrpc.SettingsGrpcClient _settingsClient;
+    private readonly StatusGrpc.StatusGrpcClient _statusClient;
 
     /// <summary>
     /// Creates a <see cref="LightingTools"/> instance.
     /// </summary>
     /// <param name="effectsClient">The <see cref="EffectsGrpc.EffectsGrpcClient"/>.</param>
     /// <param name="settingsClient">The <see cref="SettingsGrpc.SettingsGrpcClient"/>.</param>
-    public LightingTools(EffectsGrpc.EffectsGrpcClient effectsClient, SettingsGrpc.SettingsGrpcClient settingsClient)
+    /// <param name="statusClient">The <see cref="StatusGrpc.StatusGrpcClient"/>.</param>
+    public LightingTools(EffectsGrpc.EffectsGrpcClient effectsClient, SettingsGrpc.SettingsGrpcClient settingsClient, StatusGrpc.StatusGrpcClient statusClient)
     {
         _effectsClient = effectsClient;
         _settingsClient = settingsClient;
+        _statusClient = statusClient;
     }
 
     /// <summary>
@@ -66,6 +70,14 @@ public sealed class LightingTools
     /// <param name="Name">The name.</param>
     /// <param name="LedCount">The number of LEDs.</param>
     public sealed record DeviceDescription(string Name, int LedCount);
+
+    /// <summary>
+    /// A possible reason why lights do not respond.
+    /// </summary>
+    /// <param name="IsProblem">If it surely keeps lights from working. Otherwise it can be fine the way it is.</param>
+    /// <param name="Title">What was found.</param>
+    /// <param name="Explanation">What it means and what the user can do.</param>
+    public sealed record SetupFindingDescription(bool IsProblem, string Title, string Explanation);
 
     /// <summary>
     /// Lists the devices.
@@ -126,6 +138,23 @@ public sealed class LightingTools
             next.Brightness = brightness ?? next.Brightness;
 
             return Describe(await _effectsClient.SetEffectAsync(next, options));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Looks for reasons why lights do not respond.
+    /// </summary>
+    /// <param name="cancellationToken">The <see cref="CancellationToken"/>.</param>
+    /// <returns>The findings.</returns>
+    [McpServerTool(Name = "check_setup", Title = "Find out why lights don't respond", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Finds out why lights in this PC don't respond, for example memory, fans or a whole brand. Call it when the user says that a light is off, missing or wrong. The most likely reasons come first. An empty list means that no known problem was found, and the part may not be supported. This only looks: the user makes the changes in Chroma RGB Connect, under Help, Lights not working?")]
+    public Task<SetupFindingDescription[]> CheckSetup(CancellationToken cancellationToken)
+    {
+        return CallAsync(async options =>
+        {
+            var report = await _statusClient.CheckSetupAsync(new(), options);
+
+            return report.Findings.Select(finding => new SetupFindingDescription(finding.Level == SetupLevel.Problem, finding.Title, finding.Explanation)).ToArray();
         }, cancellationToken);
     }
 

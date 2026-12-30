@@ -5,6 +5,7 @@
 using ChromaConnect.Common.Extensions;
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Settings;
+using ChromaConnect.Common.Protos.Status;
 using ChromaConnect.Mcp;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -15,11 +16,12 @@ var builder = Host.CreateEmptyApplicationBuilder(new() { Args = args });
 
 builder.Services.AddChromaConnectGrpcClient<EffectsGrpc.EffectsGrpcClient>();
 builder.Services.AddChromaConnectGrpcClient<SettingsGrpc.SettingsGrpcClient>();
+builder.Services.AddChromaConnectGrpcClient<StatusGrpc.StatusGrpcClient>();
 
 builder.Services.AddMcpServer(options =>
 {
     options.ServerInfo = new() { Name = "chroma-rgb-connect", Version = typeof(LightingTools).Assembly.GetName().Version?.ToString(3) ?? "0.0.0" };
-    options.ServerInstructions = "Controls the RGB lighting in this PC. One effect runs on all devices at the same time.";
+    options.ServerInstructions = "Controls the RGB lighting in this PC. One effect runs on all devices at the same time. Use check_setup when a light does not work.";
 })
     .WithStdioServerTransport()
     .WithTools<LightingTools>();

@@ -10,6 +10,10 @@
         {
             <Button Style="Button.StyleType.Primary" @onclick="() => DialogService.Open<Settings.Components.SettingsDialog>()">Choose brands</Button>
         }
+        @if (Status != null)
+        {
+            <Button Style="Button.StyleType.Secondary" @onclick="() => DialogService.Open<SetupHelperDialog>()">Find the problem</Button>
+        }
         @if (CanRestart)
         {
             <Button Style="Button.StyleType.Secondary" @onclick="Restart">Scan again</Button>

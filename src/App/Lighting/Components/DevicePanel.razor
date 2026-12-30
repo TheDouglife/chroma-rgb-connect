@@ -7,7 +7,7 @@
     {
         <section class="section">
             <h2>LED counts</h2>
-            <p class="section-hint">Match each header to the number of LEDs on the strip or fan plugged into it. Lights on a header stay off while its count is 0. Changes apply right away.</p>
+            <p class="section-hint">A header can't tell how many LEDs are plugged into it, so the app starts with 60. If some stay dark or an effect looks cut off, enter the real number. Enter 0 if nothing is plugged in.</p>
             @foreach (var zone in _zones.Where(IsResizable))
             {
                 <div class="zone" @key="zone.Index">

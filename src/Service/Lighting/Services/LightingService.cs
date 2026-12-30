@@ -21,6 +21,7 @@ public class LightingService : LightingGrpc.LightingGrpcBase
     private readonly AppDbContext _context;
     private readonly IOpenRGBService _openRGBService;
     private readonly EventDispatcher _eventDispatcher;
+    private readonly HeaderSizes _headerSizes;
 
     /// <summary>
     /// Creates a <see cref="LightingService"/> instance.
@@ -28,11 +29,13 @@ public class LightingService : LightingGrpc.LightingGrpcBase
     /// <param name="context">The <see cref="AppDbContext"/>.</param>
     /// <param name="openRGBService">The <see cref="IOpenRGBService"/>.</param>
     /// <param name="eventDispatcher">The <see cref="EventDispatcher"/>.</param>
-    public LightingService(AppDbContext context, IOpenRGBService openRGBService, EventDispatcher eventDispatcher)
+    /// <param name="headerSizes">The <see cref="HeaderSizes"/>.</param>
+    public LightingService(AppDbContext context, IOpenRGBService openRGBService, EventDispatcher eventDispatcher, HeaderSizes headerSizes)
     {
         _context = context;
         _openRGBService = openRGBService;
         _eventDispatcher = eventDispatcher;
+        _headerSizes = headerSizes;
     }
 
     /// <summary>
@@ -245,6 +248,8 @@ public class LightingService : LightingGrpc.LightingGrpcBase
     /// <returns>A <see cref="EmptyMessage"/>.</returns>
     public override async Task<EmptyMessage> ResizeDeviceZone(ResizeDeviceZoneRequest request, ServerCallContext context)
     {
+        await _headerSizes.RememberAsync(request.DeviceIndex, request.ZoneIndex, request.NewSize, context.CancellationToken);
+
         _eventDispatcher.ZoneResized = true;
         await _openRGBService.ResizeZoneAsync(request.DeviceIndex, request.ZoneIndex, request.NewSize, context.CancellationToken);
 

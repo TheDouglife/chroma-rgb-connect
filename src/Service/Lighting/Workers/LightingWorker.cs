@@ -31,6 +31,7 @@ public partial class LightingWorker : IHostedService, IDisposable
     private readonly ISynapseService _synapseService;
     private readonly EffectStore _effectStore;
     private readonly LightFeed _lightFeed;
+    private readonly HeaderSizes _headerSizes;
     private readonly Lock _devicesLock = new();
     private readonly SemaphoreSlim _changed = new(0);
     private volatile Color[] _synapseColors = [];
@@ -59,7 +60,8 @@ public partial class LightingWorker : IHostedService, IDisposable
     /// <param name="synapseService">The <see cref="ISynapseService"/>.</param>
     /// <param name="effectStore">The <see cref="EffectStore"/>.</param>
     /// <param name="lightFeed">The <see cref="LightFeed"/>.</param>
-    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService, EffectStore effectStore, LightFeed lightFeed)
+    /// <param name="headerSizes">The <see cref="HeaderSizes"/>.</param>
+    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService, EffectStore effectStore, LightFeed lightFeed, HeaderSizes headerSizes)
     {
         _logger = logger;
         _serviceProvider = serviceProvider;
@@ -68,6 +70,7 @@ public partial class LightingWorker : IHostedService, IDisposable
         _synapseService = synapseService;
         _effectStore = effectStore;
         _lightFeed = lightFeed;
+        _headerSizes = headerSizes;
 
         _openRGBService.DeviceListUpdated += DeviceListUpdated;
         _synapseService.StatusChanged += OnStatusChanged;
@@ -133,6 +136,9 @@ public partial class LightingWorker : IHostedService, IDisposable
         SignalChange();
 
         _eventDispatcher.RaiseDevicesUpdated();
+
+        // It handles its own errors, and it raises this event again when it changes something.
+        _ = _headerSizes.FillAsync(e);
     }
 
     private async Task WriteConfiguration()

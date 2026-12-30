@@ -1,5 +1,8 @@
 # Release Notes
 
+## 1.1.1
+- Fans and strips on motherboard headers light up without entering a number first. Every header starts with 60 LEDs, and you can still set the exact count. A header that you set to 0 stays off.
+
 ## 1.1.0
 **This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
 

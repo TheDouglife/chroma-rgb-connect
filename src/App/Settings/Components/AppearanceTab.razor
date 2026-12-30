@@ -30,3 +30,10 @@
     </span>
     <input type="checkbox" role="switch" checked="@_closeToTray" disabled="@(!TraySettings.Loaded)" @onchange="ChangeCloseToTray" />
 </label>
+<label class="option">
+    <span>
+        Keep widgets in front of other windows
+        <span class="option-note">Applies to the small and mini widget sizes in the View menu.</span>
+    </span>
+    <input type="checkbox" role="switch" checked="@WindowSizes.KeepInFront" @onchange="e => WindowSizes.SetKeepInFront(e.Value is true)" />
+</label>

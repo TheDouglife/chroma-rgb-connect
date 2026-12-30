@@ -186,7 +186,7 @@ function Find-Item([string]$name) {
     foreach ($attempt in 1..60) {
         $all = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
         foreach ($element in $all) {
-            try { if ($element.Current.Name -eq $name -or $element.Current.Name -like "$name Alt+*" -or $element.Current.Name -eq "$name F11") { return $element } } catch { }
+            try { if ($element.Current.Name -eq $name -or $element.Current.Name -like "$name Alt+*" -or $element.Current.Name -like "$name Ctrl+*" -or $element.Current.Name -eq "$name F11") { return $element } } catch { }
         }
         Start-Sleep -Milliseconds 250
     }
@@ -228,6 +228,68 @@ Click-Item 'Exit full screen'
 Find-Item 'Minimize' | Out-Null
 Start-Sleep -Seconds 1
 Write-Host 'Exit full screen returned to the normal window.'
+
+# The View menu must turn the window into a widget and back. The pictures are in the log, because this is the only place that draws them.
+function Get-WindowBounds {
+    $rect = New-Object NativeWindow+Rect
+    [NativeWindow]::GetWindowRect($app.MainWindowHandle, [ref]$rect) | Out-Null
+    return New-Object Drawing.Rectangle $rect.Left, $rect.Top, ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
+}
+function Save-Picture([string]$name) {
+    $bounds = Get-WindowBounds
+    $bitmap = New-Object Drawing.Bitmap $bounds.Width, $bounds.Height
+    $graphics = [Drawing.Graphics]::FromImage($bitmap)
+    $graphics.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+    $graphics.Dispose()
+    $bitmap.Save("$output\$name.png")
+    $stream = New-Object IO.MemoryStream
+    $bitmap.Save($stream, [Drawing.Imaging.ImageFormat]::Jpeg)
+    $bitmap.Dispose()
+    Write-Host "PICTURE $name $([Convert]::ToBase64String($stream.ToArray()))"
+}
+function Test-WidgetSize([string]$name, [int]$width, [int]$height) {
+    foreach ($attempt in 1..20) {
+        $bounds = Get-WindowBounds
+        # Windows adds invisible edges for the shadow.
+        if ($bounds.Width -ge $width -and $bounds.Width -le $width + 40 -and $bounds.Height -ge $height -and $bounds.Height -le $height + 40) {
+            Write-Host "$name is at $bounds"
+            return
+        }
+        Start-Sleep -Milliseconds 250
+    }
+    throw "$name has the wrong size: $bounds"
+}
+$fullBounds = Get-WindowBounds
+foreach ($name in 'View', 'Small widget') { Click-Item $name }
+Test-WidgetSize 'The small widget' 340 420
+Click-Item 'Fire'
+Find-Item 'Brightness' | Out-Null
+Start-Sleep -Seconds 1
+Save-Picture 'small'
+Click-Item 'Mini widget'
+Test-WidgetSize 'The mini widget' 330 64
+Click-Item 'Next effect'
+Find-Item 'Lava' | Out-Null
+Start-Sleep -Seconds 1
+Save-Picture 'mini'
+Click-Item 'Small widget'
+Test-WidgetSize 'The small widget' 340 420
+Click-Item 'Full window'
+Find-Item 'Help' | Out-Null
+Start-Sleep -Seconds 1
+if ((Get-WindowBounds) -ne $fullBounds) { throw "The full window came back at $(Get-WindowBounds) instead of $fullBounds." }
+Write-Host 'The window turns into both widgets and back.'
+
+# The menu no longer has zoom, but people who need larger text can still use the keys.
+$normal = (Find-Item 'Help').Current.BoundingRectangle.Width
+[NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+[Windows.Forms.SendKeys]::SendWait('^{ADD}^{ADD}')
+Start-Sleep -Seconds 1
+$zoomed = (Find-Item 'Help').Current.BoundingRectangle.Width
+[Windows.Forms.SendKeys]::SendWait('^0')
+Start-Sleep -Seconds 1
+Write-Host "Help is $normal wide, and $zoomed after zooming in."
+if ($zoomed -le $normal) { throw 'The keys for zooming do nothing.' }
 
 # Minimizing must hide the window in the system tray, and starting the app again must bring it back.
 function Wait-Window([bool]$visible, [string]$message) {
@@ -291,7 +353,7 @@ $menu = Open-TrayMenu
 $items = [NativeWindow]::DescribeMenu($menu)
 $items | ForEach-Object { Write-Host "Tray menu: $_" }
 if ($items[2] -ne 'Lights on (checked)') { throw 'The menu does not show that the lights are on.' }
-if ($items.Count -ne 8 -or -not ($items | Where-Object { $_ -eq 'Effect > 20 items' })) { throw 'The menu of the system tray icon is not complete.' }
+if ($items.Count -ne 9 -or -not ($items | Where-Object { $_ -eq 'Effect > 20 items' }) -or -not ($items | Where-Object { $_ -eq 'Window > 3 items' })) { throw 'The menu of the system tray icon is not complete.' }
 Choose-TrayItem 'l'
 Start-Sleep -Seconds 1
 $items = [NativeWindow]::DescribeMenu((Open-TrayMenu))
@@ -328,6 +390,27 @@ Write-Host 'Closing hides the window in the system tray when the user chose that
 foreach ($name in 'File', 'Exit') { Click-Item $name }
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }
 Write-Host 'File > Exit closed the app.'
+
+# The app must open as the widget it was closed as, and grow with the text size that is set in Windows.
+$accessibility = 'HKCU:\Software\Microsoft\Accessibility'
+New-Item -Force $accessibility | Out-Null
+Set-ItemProperty $accessibility TextScaleFactor 150 -Type DWord
+Set-Content "$env:LOCALAPPDATA\ChromaConnect\data\window.json" '{"Size":2}'
+$app = Start-Process "$appFolder\ChromaConnect.App.exe" -PassThru
+foreach ($attempt in 1..60) {
+    Start-Sleep -Milliseconds 500
+    $app.Refresh()
+    if ($app.MainWindowHandle -ne 0) { break }
+}
+$window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+$button = (Find-Item 'Next effect').Current.BoundingRectangle
+Start-Sleep -Seconds 2
+Write-Host "With larger text, the window is at $(Get-WindowBounds) and its button at $button"
+Save-Picture 'mini-large-text'
+Test-WidgetSize 'The mini widget with larger text' 495 96
+if ($button.Width -lt 44) { throw 'The page does not follow the text size of Windows.' }
+$app | Stop-Process -Force
+Remove-ItemProperty $accessibility TextScaleFactor
 
 # The assistant program must start, offer its four tools and refuse to act, because AI control is off by default.
 $start = New-Object Diagnostics.ProcessStartInfo "$appFolder\ChromaRGBConnect.Mcp.exe"

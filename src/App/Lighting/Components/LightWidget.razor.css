@@ -1,0 +1,272 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+/* The only color comes from the live lights, so a small window glows more than the full one. */
+.widget {
+    --ambient-strength: 46%;
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+    /* The window can be dragged by everything that is not a control. Parts do not take this over from what they are in. */
+    .widget,
+    .bar,
+    .now,
+    .name,
+    .playing,
+    .light,
+    .note {
+        -webkit-app-region: drag;
+    }
+
+.bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 36px;
+    padding: 0 4px 0 14px;
+}
+
+    .bar img {
+        margin-right: auto;
+    }
+
+.control {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: var(--foreground-color-default);
+    background: transparent;
+}
+
+    .control:hover {
+        background: var(--glass-raised);
+    }
+
+    .control svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.now {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 16px 0;
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-family-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.now ::deep .glyph,
+.mini ::deep .glyph {
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* One line of light that shows what the lights do right now. */
+.light {
+    position: relative;
+    flex-shrink: 0;
+    height: 5px;
+    margin: 14px 16px 16px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--ambient-1), var(--ambient-2), var(--ambient-3)), var(--unlit);
+    transition: --ambient-1 600ms linear, --ambient-2 600ms linear, --ambient-3 600ms linear;
+}
+
+    .light::after {
+        position: absolute;
+        inset: 0;
+        background: inherit;
+        opacity: .7;
+        content: "";
+        filter: blur(9px);
+    }
+
+.tiles {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    gap: 6px;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 2px 14px 14px;
+    overflow: hidden auto;
+    border: 0;
+    scrollbar-gutter: stable;
+    mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: var(--font-size-sm);
+    background: var(--glass);
+    transition: background-color 120ms ease-out;
+}
+
+    .tile:hover {
+        background: var(--glass-raised);
+    }
+
+    .tile input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .tile:has(input:checked) {
+        font-weight: var(--font-weight-semibold);
+        background:
+            linear-gradient(var(--glass-raised), var(--glass-raised)) padding-box,
+            linear-gradient(var(--background-color-muted), var(--background-color-muted)) padding-box,
+            linear-gradient(135deg, var(--ambient-1), var(--ambient-2), var(--ambient-3)) border-box,
+            linear-gradient(var(--foreground-color-neutral), var(--foreground-color-neutral)) border-box;
+    }
+
+    .tile:has(input:focus-visible),
+    .slider:has(input:focus-visible) {
+        outline: 2px solid var(--foreground-color-default);
+        outline-offset: 1px;
+    }
+
+.slider {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    margin: 4px 14px 14px;
+    padding: 0 18px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--glass), var(--glass-raised)) 0 0 / var(--value) 100% no-repeat, var(--glass);
+}
+
+    .slider::before {
+        position: absolute;
+        top: 11px;
+        bottom: 11px;
+        left: clamp(4px, calc(var(--value) - 8px), calc(100% - 8px));
+        width: 3px;
+        border-radius: 2px;
+        background: var(--foreground-color-default);
+        content: "";
+    }
+
+    .slider output {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .slider input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+    }
+
+.note {
+    margin: 0;
+    padding: 8px 16px 16px;
+    color: var(--foreground-color-muted);
+}
+
+.mini {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px 0 14px;
+}
+
+    .mini .playing {
+        flex: 1;
+        min-width: 0;
+        margin: 0 8px 0 10px;
+    }
+
+    .mini .name {
+        display: block;
+        font-size: 15px;
+    }
+
+    .mini .light {
+        height: 4px;
+        margin: 6px 0 2px;
+    }
+
+    .mini .control {
+        width: 30px;
+    }
+
+    .mini input[role=switch] {
+        flex-shrink: 0;
+        margin: 0 6px;
+    }
+
+    .mini .note {
+        flex: 1;
+        padding: 0;
+    }
+
+/* Without lights there is a message instead of the controls. */
+.message {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    -webkit-app-region: drag;
+}
+
+    .message .note {
+        padding: 0 24px;
+        text-align: center;
+    }
+
+.open {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: inherit;
+    font: inherit;
+    background: var(--glass);
+}
+
+    .open:hover {
+        background: var(--glass-raised);
+    }

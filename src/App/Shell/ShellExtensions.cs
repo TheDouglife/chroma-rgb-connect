@@ -33,6 +33,7 @@ public static class ShellExtensions
         builder.Services.AddSingleton<DialogService>();
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<ThemeService>();
+        builder.Services.AddSingleton<WindowSizeService>();
         builder.Services.AddSingleton<TraySettings>();
         builder.Services.AddSingleton<TrayService>();
 

@@ -37,6 +37,12 @@ public partial class AppearanceTab
     [Inject]
     public required TraySettings TraySettings { get; set; }
 
+    /// <summary>
+    /// The <see cref="WindowSizeService"/>.
+    /// </summary>
+    [Inject]
+    public required WindowSizeService WindowSizes { get; set; }
+
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {

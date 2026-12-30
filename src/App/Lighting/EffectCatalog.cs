@@ -39,4 +39,27 @@ internal static class EffectCatalog
             (EffectKind.Static, "Static")
         ])
     ];
+
+    /// <summary>
+    /// Every effect, beginning with Music and Synapse. Off is not in it.
+    /// </summary>
+    public static IReadOnlyList<(EffectKind Kind, string Name)> All { get; } =
+    [
+        (EffectKind.Music, "Music"),
+        (EffectKind.Synapse, "Synapse"),
+        .. Groups.SelectMany(group => group.Options)
+    ];
+
+    /// <summary>
+    /// Gets the effect that comes before or after another one. The last effect is followed by the first.
+    /// </summary>
+    /// <param name="kind">The effect.</param>
+    /// <param name="step">1 for the next effect, or -1 for the previous one.</param>
+    /// <returns>The other effect.</returns>
+    public static EffectKind Step(EffectKind kind, int step)
+    {
+        var index = All.Select(effect => effect.Kind).ToList().IndexOf(kind);
+
+        return All[(index + step + All.Count) % All.Count].Kind;
+    }
 }

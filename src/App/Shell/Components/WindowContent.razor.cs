@@ -10,7 +10,7 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The window content component.
 /// </summary>
-public partial class WindowContent
+public partial class WindowContent : IDisposable
 {
     private readonly Dictionary<string, object> _rootAttributes = [];
 
@@ -30,6 +30,14 @@ public partial class WindowContent
     protected override void OnInitialized()
     {
         DialogService.DialogsChanged += DialogsChanged;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        DialogService.DialogsChanged -= DialogsChanged;
+
+        GC.SuppressFinalize(this);
     }
 
     private void DialogsChanged()

@@ -11,7 +11,7 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The window title bar component.
 /// </summary>
-public partial class WindowTitleBar
+public partial class WindowTitleBar : IDisposable
 {
     private readonly Dictionary<string, object> _rootAttributes = [];
 
@@ -56,6 +56,15 @@ public partial class WindowTitleBar
     {
         Window.OnFullscreenChanged += OnFullscreenChanged;
         DialogService.DialogsChanged += DialogsChanged;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        Window.OnFullscreenChanged -= OnFullscreenChanged;
+        DialogService.DialogsChanged -= DialogsChanged;
+
+        GC.SuppressFinalize(this);
     }
 
     private void OnFullscreenChanged(object? sender, bool e)

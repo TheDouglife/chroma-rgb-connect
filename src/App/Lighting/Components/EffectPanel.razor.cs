@@ -2,17 +2,9 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using ChromaConnect.App.Core.Services;
-using ChromaConnect.App.Lighting.Commands;
-using ChromaConnect.App.Lighting.Queries;
-using ChromaConnect.App.Lighting.Services;
 using ChromaConnect.App.Shell.Services;
-using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Status;
-using Grpc.Core;
-using MediatR;
 using Microsoft.AspNetCore.Components;
-using System.Globalization;
 
 namespace ChromaConnect.App.Lighting.Components;
 
@@ -21,15 +13,6 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class EffectPanel
 {
-    private (string Text, string Class) Engine => StatusMonitor.Current?.Engine switch
-    {
-        EngineState.Running => ("Lighting engine running", "good"),
-        EngineState.Missing => ("Lighting engine missing", "bad"),
-        EngineState.Failed => ("Lighting engine stopped", "bad"),
-        EngineState.Starting => ("Lighting engine starting", "busy"),
-        _ => StatusMonitor.ServiceUnavailable ? ("Lighting service stopped", "bad") : ("Lighting engine starting", "busy")
-    };
-
     private (string Text, string Class) Synapse => StatusMonitor.Current?.Synapse switch
     {
         SynapseState.Connected => ("Connected", "good"),
@@ -38,11 +21,6 @@ public partial class EffectPanel
         _ => ("Unknown", "busy")
     };
 
-    private Effect? _effect;
-    private bool _pending;
-    private bool _sending;
-    private bool _failed;
-
     /// <summary>
     /// If there are devices to change.
     /// </summary>
@@ -50,111 +28,8 @@ public partial class EffectPanel
     public bool Enabled { get; set; }
 
     /// <summary>
-    /// The <see cref="Core.Services.StatusMonitor"/>.
-    /// </summary>
-    [Inject]
-    public required StatusMonitor StatusMonitor { get; set; }
-
-    /// <summary>
     /// The <see cref="Shell.Services.DialogService"/>.
     /// </summary>
     [Inject]
     public required DialogService DialogService { get; set; }
-
-    /// <summary>
-    /// The <see cref="IMediator"/>.
-    /// </summary>
-    [Inject]
-    public required IMediator Mediator { get; set; }
-
-    /// <summary>
-    /// The <see cref="Services.LastEffect"/>.
-    /// </summary>
-    [Inject]
-    public required LastEffect LastEffect { get; set; }
-
-    /// <inheritdoc/>
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            if ((await Mediator.Send(new GetEffect.Query())).IsSuccess(out var effect))
-            {
-                _effect ??= effect.Clone();
-                LastEffect.Remember(_effect);
-            }
-        }
-        catch (RpcException)
-        {
-            // The live preview brings the effect once the service answers.
-        }
-    }
-
-    /// <summary>
-    /// Shows an effect that was started somewhere else.
-    /// </summary>
-    /// <param name="effect">The <see cref="Effect"/>.</param>
-    /// <returns>A <see cref="Task"/>.</returns>
-    public Task ShowEffect(Effect effect)
-    {
-        // Something else changed the effect. While the user is changing it here, their choice is newer.
-        if (!_sending)
-        {
-            _effect = effect.Clone();
-            LastEffect.Remember(_effect);
-
-            StateHasChanged();
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private Task Toggle()
-    {
-        if (_effect!.Kind != EffectKind.Off)
-        {
-            return Change(effect => effect.Kind = EffectKind.Off);
-        }
-
-        return Change(effect => effect.Kind = LastEffect.Kind);
-    }
-
-    private Task ChangeNumber(ChangeEventArgs e, Action<Effect, int> change)
-    {
-        return int.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
-            ? Change(effect => change(effect, value))
-            : Task.CompletedTask;
-    }
-
-    private async Task Change(Action<Effect> change)
-    {
-        change(_effect!);
-        LastEffect.Remember(_effect!);
-        _pending = true;
-
-        // Dragging a slider changes the effect many times a second, so only the latest value is sent after each answer.
-        if (_sending)
-        {
-            return;
-        }
-
-        _sending = true;
-
-        try
-        {
-            while (_pending)
-            {
-                _pending = false;
-                _failed = !(await Mediator.Send(new SetEffect.Command(_effect!.Clone()))).IsSuccess(out _);
-            }
-        }
-        catch (RpcException)
-        {
-            _failed = true;
-        }
-        finally
-        {
-            _sending = false;
-        }
-    }
 }

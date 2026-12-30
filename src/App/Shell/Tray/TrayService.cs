@@ -27,6 +27,7 @@ public sealed partial class TrayService : IDisposable
     private readonly DialogService _dialogService;
     private readonly LastEffect _lastEffect;
     private readonly TraySettings _settings;
+    private readonly WindowSizeService _windowSizes;
     private readonly ILogger _logger;
 
     private Window? _window;
@@ -45,14 +46,16 @@ public sealed partial class TrayService : IDisposable
     /// <param name="dialogService">The <see cref="DialogService"/>.</param>
     /// <param name="lastEffect">The <see cref="LastEffect"/>.</param>
     /// <param name="settings">The <see cref="TraySettings"/>.</param>
+    /// <param name="windowSizes">The <see cref="WindowSizeService"/>.</param>
     /// <param name="logger">The <see cref="ILogger{TCategoryName}"/>.</param>
-    public TrayService(EffectsGrpc.EffectsGrpcClient effectsClient, StatusMonitor statusMonitor, DialogService dialogService, LastEffect lastEffect, TraySettings settings, ILogger<TrayService> logger)
+    public TrayService(EffectsGrpc.EffectsGrpcClient effectsClient, StatusMonitor statusMonitor, DialogService dialogService, LastEffect lastEffect, TraySettings settings, WindowSizeService windowSizes, ILogger<TrayService> logger)
     {
         _effectsClient = effectsClient;
         _statusMonitor = statusMonitor;
         _dialogService = dialogService;
         _lastEffect = lastEffect;
         _settings = settings;
+        _windowSizes = windowSizes;
         _logger = logger;
     }
 
@@ -179,7 +182,7 @@ public sealed partial class TrayService : IDisposable
         try
         {
             var effect = await GetEffect();
-            var chosen = TrayMenu.Show(_icon!.Handle, x, y, TrayMenu.Create(effect, _lastEffect.Kind));
+            var chosen = TrayMenu.Show(_icon!.Handle, x, y, TrayMenu.Create(effect, _lastEffect.Kind, _windowSizes.Available ? _windowSizes.Current : null));
 
             switch (chosen?.Command)
             {
@@ -188,6 +191,10 @@ public sealed partial class TrayService : IDisposable
                     break;
                 case TrayCommand.SetEffect:
                     await SetEffect(chosen.Effect!);
+                    break;
+                case TrayCommand.Resize:
+                    ShowWindow();
+                    _windowSizes.Change(chosen.Size);
                     break;
                 case TrayCommand.Settings:
                     ShowWindow();

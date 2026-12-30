@@ -2,25 +2,27 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
+@inherits EffectEditor
+
 <aside class="panel" aria-label="Effect">
     <div class="panel-scroll">
-        @if (Enabled && _effect != null)
+        @if (Enabled && Current != null)
         {
             <label class="power">
                 <span>Lights</span>
-                <input type="checkbox" role="switch" checked="@(_effect.Kind != EffectKind.Off)" @onchange="Toggle" />
+                <input type="checkbox" role="switch" checked="@(Current.Kind != EffectKind.Off)" @onchange="Toggle" />
             </label>
             <fieldset class="effects">
                 <legend class="visually-hidden">Follow</legend>
                 <div class="tiles follow">
                     <label class="tile wide">
-                        <input type="radio" name="effect" checked="@(_effect.Kind == EffectKind.Music)" @onchange="() => Change(effect => effect.Kind = EffectKind.Music)" />
-                        <EffectIcon Kind="EffectKind.Music" Active="@(_effect.Kind == EffectKind.Music)" />
+                        <input type="radio" name="effect" checked="@(Current.Kind == EffectKind.Music)" @onchange="() => Change(effect => effect.Kind = EffectKind.Music)" />
+                        <EffectIcon Kind="EffectKind.Music" Active="@(Current.Kind == EffectKind.Music)" />
                         <span class="tile-name">Music</span>
                     </label>
                     <label class="tile wide">
-                        <input type="radio" name="effect" checked="@(_effect.Kind == EffectKind.Synapse)" @onchange="() => Change(effect => effect.Kind = EffectKind.Synapse)" />
-                        <EffectIcon Kind="EffectKind.Synapse" Active="@(_effect.Kind == EffectKind.Synapse)" />
+                        <input type="radio" name="effect" checked="@(Current.Kind == EffectKind.Synapse)" @onchange="() => Change(effect => effect.Kind = EffectKind.Synapse)" />
+                        <EffectIcon Kind="EffectKind.Synapse" Active="@(Current.Kind == EffectKind.Synapse)" />
                         <span class="tile-text">
                             <span class="tile-name">Synapse</span>
                             <span class="tile-state"><span class="dot @Synapse.Class"></span>@Synapse.Text</span>
@@ -36,8 +38,8 @@
                         @foreach (var (kind, name) in options)
                         {
                             <label class="tile">
-                                <input type="radio" name="effect" checked="@(_effect.Kind == kind)" @onchange="() => Change(effect => effect.Kind = kind)" />
-                                <EffectIcon Kind="kind" Active="@(_effect.Kind == kind)" />
+                                <input type="radio" name="effect" checked="@(Current.Kind == kind)" @onchange="() => Change(effect => effect.Kind = kind)" />
+                                <EffectIcon Kind="kind" Active="@(Current.Kind == kind)" />
                                 <span class="tile-name">@name</span>
                             </label>
                         }
@@ -46,42 +48,42 @@
             }
         }
     </div>
-    @if (Enabled && _effect != null)
+    @if (Enabled && Current != null)
     {
         <div class="tuning">
-            @if (_effect.Kind == EffectKind.Synapse)
+            @if (Current.Kind == EffectKind.Synapse)
             {
                 <p class="note">Your lights copy the quick effect you choose in Razer Synapse. Its Studio effects only reach Razer devices.</p>
             }
-            else if (_effect.Kind != EffectKind.Off)
+            else if (Current.Kind != EffectKind.Off)
             {
-                @if (_effect.Kind == EffectKind.Music)
+                @if (Current.Kind == EffectKind.Music)
                 {
                     <p class="note">Bass shows in the first color, treble in the second. No sound is saved or sent.</p>
                 }
-                @if (EffectRenderer.UsesColor(_effect.Kind))
+                @if (EffectRenderer.UsesColor(Current.Kind))
                 {
-                    <ColorSlider Label="@(EffectRenderer.UsesSecondColor(_effect.Kind) ? "First color" : "Color")" Color="_effect.Color" ColorChanged="color => Change(effect => effect.Color = color)" />
+                    <ColorSlider Label="@(EffectRenderer.UsesSecondColor(Current.Kind) ? "First color" : "Color")" Color="Current.Color" ColorChanged="color => Change(effect => effect.Color = color)" />
                 }
-                @if (EffectRenderer.UsesSecondColor(_effect.Kind))
+                @if (EffectRenderer.UsesSecondColor(Current.Kind))
                 {
-                    <ColorSlider Label="Second color" Color="_effect.SecondColor" ColorChanged="color => Change(effect => effect.SecondColor = color)" />
+                    <ColorSlider Label="Second color" Color="Current.SecondColor" ColorChanged="color => Change(effect => effect.SecondColor = color)" />
                 }
-                @if (EffectRenderer.UsesSpeed(_effect.Kind))
+                @if (EffectRenderer.UsesSpeed(Current.Kind))
                 {
-                    <label class="slider" style="--value:@(_effect.Speed)%">
+                    <label class="slider" style="--value:@(Current.Speed)%">
                         <span>Speed</span>
-                        <output>@_effect.Speed%</output>
-                        <input type="range" min="1" max="100" value="@_effect.Speed" @oninput="e => ChangeNumber(e, (effect, value) => effect.Speed = value)" />
+                        <output>@Current.Speed%</output>
+                        <input type="range" min="1" max="100" value="@Current.Speed" @oninput="e => ChangeNumber(e, (effect, value) => effect.Speed = value)" />
                     </label>
                 }
-                <label class="slider" style="--value:@(_effect.Brightness)%">
+                <label class="slider" style="--value:@(Current.Brightness)%">
                     <span>Brightness</span>
-                    <output>@_effect.Brightness%</output>
-                    <input type="range" min="1" max="100" value="@_effect.Brightness" @oninput="e => ChangeNumber(e, (effect, value) => effect.Brightness = value)" />
+                    <output>@Current.Brightness%</output>
+                    <input type="range" min="1" max="100" value="@Current.Brightness" @oninput="e => ChangeNumber(e, (effect, value) => effect.Brightness = value)" />
                 </label>
             }
-            @if (_failed)
+            @if (Failed)
             {
                 <p class="note" role="alert">The effect could not be changed, because the lighting service did not answer. Try again in a few seconds.</p>
             }

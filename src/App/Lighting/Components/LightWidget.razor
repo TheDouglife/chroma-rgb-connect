@@ -1,0 +1,97 @@
+@* Licensed to the Douglife (Doug Montgomery) under one or more agreements. *@
+@* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
+@* See the LICENSE file in the project root for more information. *@
+
+@using ChromaConnect.App.Shell.Services
+@using System.Windows
+@inherits EffectEditor
+
+<section class="widget @(Mini ? "mini" : "")" aria-label="Lights">
+    <LightField EffectChanged="ShowEffect">
+        @if (!Mini)
+        {
+            <div class="bar">
+                <img src="img/app-logo-small.png" alt="" width="16" height="16" />
+                <button type="button" class="control" aria-label="Mini widget" title="Mini widget (Ctrl+3)" @onclick="() => WindowSizes.Change(WindowSize.Mini)">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 3 9 7M9 3.8V7h3.2M3 13l4-4M7 12.2V9H3.8" /></svg>
+                </button>
+                <button type="button" class="control" aria-label="Full window" title="Full window (Ctrl+1)" @onclick="() => WindowSizes.Change(WindowSize.Full)">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 7l4-4M9.8 3H13v3.2M7 9l-4 4M6.2 13H3V9.8" /></svg>
+                </button>
+                <button type="button" class="control" aria-label="Minimize" @onclick="() => Window.WindowState = WindowState.Minimized">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" /></svg>
+                </button>
+                <button type="button" class="control" aria-label="Close" @onclick="() => Window.Close()">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+                </button>
+            </div>
+        }
+        @if (Current == null || StatusMonitor.Current?.Engine != EngineState.Running)
+        {
+            if (Mini)
+            {
+                <p class="note" role="status">@Engine.Text</p>
+            }
+            else
+            {
+                <div class="message">
+                    <p class="note" role="status">@Engine.Text</p>
+                    <button type="button" class="open" @onclick="() => WindowSizes.Change(WindowSize.Full)">Open the full window</button>
+                </div>
+            }
+        }
+        else if (Mini)
+        {
+            <EffectIcon Kind="Shown" Active="IsOn" />
+            <div class="playing">
+                <span class="name" title="@Title" aria-live="polite">@Title</span>
+                <div class="light"></div>
+            </div>
+            <button type="button" class="control" aria-label="Previous effect" title="Previous effect" @onclick="() => Step(-1)">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+            </button>
+            <button type="button" class="control" aria-label="Next effect" title="Next effect" @onclick="() => Step(1)">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+            <input type="checkbox" role="switch" aria-label="Lights" checked="@IsOn" @onchange="Toggle" />
+        }
+        else
+        {
+            <div class="now">
+                <EffectIcon Kind="Shown" Active="IsOn" />
+                <span class="name">@Title</span>
+                <input type="checkbox" role="switch" aria-label="Lights" checked="@IsOn" @onchange="Toggle" />
+            </div>
+            <div class="light"></div>
+            <fieldset class="tiles">
+                <legend class="visually-hidden">Effect</legend>
+                @foreach (var (kind, name) in EffectCatalog.All)
+                {
+                    <label @key="kind" class="tile">
+                        <input type="radio" name="effect" checked="@(Current.Kind == kind)" @onchange="() => Change(effect => effect.Kind = kind)" />
+                        <EffectIcon Kind="kind" Active="@(Current.Kind == kind)" />
+                        <span>@name</span>
+                    </label>
+                }
+            </fieldset>
+            @if (Failed)
+            {
+                <p class="note" role="alert">The lighting service did not answer. Try again in a few seconds.</p>
+            }
+            else if (IsOn && Current.Kind != EffectKind.Synapse)
+            {
+                <label class="slider" style="--value:@(Current.Brightness)%">
+                    <span>Brightness</span>
+                    <output>@Current.Brightness%</output>
+                    <input type="range" min="1" max="100" value="@Current.Brightness" @oninput="e => ChangeNumber(e, (effect, value) => effect.Brightness = value)" />
+                </label>
+            }
+        }
+        @if (Mini)
+        {
+            <button type="button" class="control" aria-label="Small widget" title="Small widget (Ctrl+2)" @onclick="() => WindowSizes.Change(WindowSize.Small)">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M9 7l4-4M9.8 3H13v3.2M7 9l-4 4M6.2 13H3V9.8" /></svg>
+            </button>
+        }
+    </LightField>
+</section>

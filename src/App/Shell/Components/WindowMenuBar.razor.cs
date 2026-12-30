@@ -22,7 +22,7 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The window menu bar component.
 /// </summary>
-public partial class WindowMenuBar
+public partial class WindowMenuBar : IDisposable
 {
     private const string SupportEmail = "doug@douglife.com";
 
@@ -50,10 +50,24 @@ public partial class WindowMenuBar
     [Inject]
     public required TraySettings TraySettings { get; set; }
 
+    /// <summary>
+    /// The <see cref="WindowSizeService"/>.
+    /// </summary>
+    [Inject]
+    public required WindowSizeService WindowSizes { get; set; }
+
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         Window.KeyDown += OnKeyDown;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        Window.KeyDown -= OnKeyDown;
+
+        GC.SuppressFinalize(this);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)
@@ -79,19 +93,14 @@ public partial class WindowMenuBar
         Window.ToggleFullScreen();
     }
 
-    private void ResetZoom()
+    private void ShowSmall()
     {
-        Window.ResetZoom();
+        WindowSizes.Change(WindowSize.Small);
     }
 
-    private void ZoomIn()
+    private void ShowMini()
     {
-        Window.ZoomIn();
-    }
-
-    private void ZoomOut()
-    {
-        Window.ZoomOut();
+        WindowSizes.Change(WindowSize.Mini);
     }
 
     private void ShowSetupHelper()

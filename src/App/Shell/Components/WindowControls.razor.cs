@@ -4,7 +4,6 @@
 
 using BlazorDesktop.Wpf;
 using ChromaConnect.App.Shell.Services;
-using ChromaConnect.App.Shell.Tray;
 using Microsoft.AspNetCore.Components;
 using System.Windows;
 
@@ -13,7 +12,7 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The window controls component.
 /// </summary>
-public partial class WindowControls
+public partial class WindowControls : IDisposable
 {
     /// <summary>
     /// The window.
@@ -22,18 +21,31 @@ public partial class WindowControls
     public required BlazorDesktopWindow Window { get; set; }
 
     /// <summary>
-    /// The <see cref="Tray.TrayService"/>.
+    /// The <see cref="WindowSizeService"/>.
     /// </summary>
     [Inject]
-    public required TrayService TrayService { get; set; }
+    public required WindowSizeService WindowSizes { get; set; }
+
+    /// <summary>
+    /// If there is a button that turns the window into a widget.
+    /// </summary>
+    [Parameter]
+    public bool CanShrink { get; set; }
 
     /// <inheritdoc/>
     protected override void OnInitialized()
     {
         Window.StateChanged += OnWindowStateChanged;
         Window.OnFullscreenChanged += OnFullscreenChanged;
-        WindowAppearance.RoundWindowCorners(Window);
-        TrayService.Attach(Window);
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        Window.StateChanged -= OnWindowStateChanged;
+        Window.OnFullscreenChanged -= OnFullscreenChanged;
+
+        GC.SuppressFinalize(this);
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
@@ -49,6 +61,11 @@ public partial class WindowControls
     private void OnExitFullscreen()
     {
         Window.ToggleFullScreen();
+    }
+
+    private void OnShrink()
+    {
+        WindowSizes.Change(WindowSize.Small);
     }
 
     private void OnMinimize()

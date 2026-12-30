@@ -2,12 +2,21 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
+@using ChromaConnect.App.Lighting.Components
+@using ChromaConnect.App.Shell.Services
 @inherits LayoutComponentBase
 @layout BaseWindowLayout
 
-<WindowTitleBar Style="WindowTitleBar.StyleType.Full" />
-<NotificationOutlet />
+@if (WindowSizes.Current == WindowSize.Full)
+{
+    <WindowTitleBar Style="WindowTitleBar.StyleType.Full" />
+    <NotificationOutlet />
 
-<WindowContent>
-    @Body
-</WindowContent>
+    <WindowContent>
+        @Body
+    </WindowContent>
+}
+else
+{
+    <LightWidget Mini="WindowSizes.Current == WindowSize.Mini" />
+}

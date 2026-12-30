@@ -69,6 +69,13 @@
         fill: currentColor;
     }
 
+    .window-control .window-control-line {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.1;
+        vertical-align: middle;
+    }
+
     .window-control.close:hover {
         color: #ffffff;
         background-color: #c42b1c;

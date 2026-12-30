@@ -2,8 +2,10 @@
 // The Douglife (Doug Montgomery) licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using BlazorDesktop.Wpf;
 using ChromaConnect.App.Shell.Extensions;
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.App.Shell.Tray;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -30,9 +32,31 @@ public partial class BaseWindowLayout
     [Inject]
     public required IJSRuntime JSRuntime { get; set; }
 
+    /// <summary>
+    /// The window.
+    /// </summary>
+    [Inject]
+    public required BlazorDesktopWindow Window { get; set; }
+
+    /// <summary>
+    /// The <see cref="Tray.TrayService"/>.
+    /// </summary>
+    [Inject]
+    public required TrayService TrayService { get; set; }
+
+    /// <summary>
+    /// The <see cref="WindowSizeService"/>.
+    /// </summary>
+    [Inject]
+    public required WindowSizeService WindowSizes { get; set; }
+
     /// <inheritdoc/>
     protected override async Task OnInitializedAsync()
     {
+        WindowAppearance.RoundWindowCorners(Window);
+        TrayService.Attach(Window);
+        WindowSizes.Attach(Window);
+
         ThemeService.ThemeChanged += OnThemeChanged;
 
         var cachedTheme = await JSRuntime.LocalStorageGetItem("shell.theme");

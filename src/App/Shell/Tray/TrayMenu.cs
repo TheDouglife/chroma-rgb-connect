@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information.
 
 using ChromaConnect.App.Lighting;
+using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Protos.Effects;
 using System.Runtime.InteropServices;
 
@@ -16,6 +17,7 @@ internal enum TrayCommand
     None,
     Open,
     SetEffect,
+    Resize,
     Settings,
     Exit
 }
@@ -29,6 +31,11 @@ internal sealed record TrayMenuItem(string Text = "", TrayCommand Command = Tray
     /// The effect that the item starts.
     /// </summary>
     public Effect? Effect { get; init; }
+
+    /// <summary>
+    /// The size that the item gives the window.
+    /// </summary>
+    public WindowSize Size { get; init; }
 
     /// <summary>
     /// If the item has a check mark.
@@ -60,14 +67,21 @@ internal static partial class TrayMenu
     private const uint ReturnCommand = 0x0100;
 
     private static readonly int[] s_brightnessLevels = [100, 75, 50, 25];
+    private static readonly (WindowSize Size, string Name)[] s_sizes =
+    [
+        (WindowSize.Full, "Full window"),
+        (WindowSize.Small, "Small widget"),
+        (WindowSize.Mini, "Mini widget")
+    ];
 
     /// <summary>
     /// Creates the items of the menu.
     /// </summary>
     /// <param name="effect">The effect that is running, or <see langword="null"/> while the lighting service does not answer.</param>
     /// <param name="lastKind">The effect that comes back when the lights are turned on.</param>
+    /// <param name="size">The size of the window, or <see langword="null"/> while it can't change.</param>
     /// <returns>The items.</returns>
-    public static IReadOnlyList<TrayMenuItem> Create(Effect? effect, EffectKind lastKind)
+    public static IReadOnlyList<TrayMenuItem> Create(Effect? effect, EffectKind lastKind, WindowSize? size)
     {
         var isOn = effect != null && effect.Kind != EffectKind.Off;
         var effects = new List<TrayMenuItem>
@@ -97,6 +111,11 @@ internal static partial class TrayMenu
                     Effect = Change(effect, changed => changed.Brightness = level),
                     Checked = effect?.Brightness == level
                 })]
+            },
+            new("Window")
+            {
+                Enabled = size != null,
+                Children = [.. s_sizes.Select(option => new TrayMenuItem(option.Name, TrayCommand.Resize) { Size = option.Size, Checked = option.Size == size })]
             },
             new(),
             new("Settings", TrayCommand.Settings),

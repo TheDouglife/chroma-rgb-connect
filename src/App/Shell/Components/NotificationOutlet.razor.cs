@@ -10,7 +10,7 @@ namespace ChromaConnect.App.Shell.Components;
 /// <summary>
 /// The notification outlet component.
 /// </summary>
-public partial class NotificationOutlet
+public partial class NotificationOutlet : IDisposable
 {
     private readonly Dictionary<string, object> _rootAttributes = [];
 
@@ -31,6 +31,15 @@ public partial class NotificationOutlet
     {
         NotificationService.CurrentNotificationChanged += CurrentNotificationChanged;
         DialogService.DialogsChanged += DialogsChanged;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        NotificationService.CurrentNotificationChanged -= CurrentNotificationChanged;
+        DialogService.DialogsChanged -= DialogsChanged;
+
+        GC.SuppressFinalize(this);
     }
 
     private async void CurrentNotificationChanged()

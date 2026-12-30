@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.3.0
+- The window has two new sizes. **View > Small widget** shows every effect, the on/off switch and the brightness. **View > Mini widget** is a slim bar with the current effect and arrows to change it. The system tray menu has them too, and the app opens in the size you used last.
+- Widgets stay in front of other windows. You can turn that off in **Settings > Appearance**.
+- Zoom is no longer in the View menu. The app follows the text size and display scale of Windows, and Ctrl with +, - or 0 still zooms the full window.
+
 ## 1.2.0
 - Minimizing the app now hides it in the system tray, next to the clock. Click its icon to open the app again, or right-click it to turn the lights on or off, choose an effect, change the brightness or exit.
 - **Settings > Appearance** has two new switches: one to minimize to the taskbar as before, and one to keep the app in the system tray when you close its window.

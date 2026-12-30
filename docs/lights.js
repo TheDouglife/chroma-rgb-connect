@@ -3,7 +3,7 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const byId = id => document.getElementById(id);
 
-export const state = { on: false, effect: 'synapse', color: [47, 107, 255], front: -1 };
+export const state = { on: false, effect: 'synapse', color: [47, 107, 255], second: [255, 47, 158], front: -1 };
 
 const scale = (color, factor) => color.map(channel => channel * factor);
 const wrap = value => value - Math.floor(value);
@@ -21,6 +21,34 @@ const noise = (t, i, seed) => {
   return random(i + step * 131, seed) * (1 - blend) + random(i + (step + 1) * 131, seed) * blend;
 };
 
+const limit = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const swell = turns => .5 - .5 * Math.cos(turns * Math.PI * 2);
+// Mixing the squares keeps the middle of two colors as bright as its ends.
+const mix = (from, to, amount) => from.map((channel, i) => Math.sqrt(channel ** 2 * (1 - amount) + to[i] ** 2 * amount));
+const along = (colors, at) => {
+  const scaled = limit(at) * (colors.length - 1), index = Math.min(Math.floor(scaled), colors.length - 2);
+  return mix(colors[index], colors[index + 1], scaled - index);
+};
+const white = [255, 255, 255];
+const glowing = light => scale(mix(state.color, white, limit((light - .7) * 2, 0, .6)), light);
+const pulse = (beat, center) => Math.exp(-(((beat - center) / (beat < center ? .1 : .14)) ** 2));
+const aurora = [[16, 255, 112], [0, 224, 160], [32, 128, 255], [144, 48, 255]];
+const ocean = [[0, 12, 96], [0, 48, 192], [0, 144, 216], [48, 224, 208]];
+const lava = [[56, 0, 0], [176, 8, 0], [255, 48, 0], [255, 144, 16]];
+// The app listens to what the PC plays. This page has no sound, so it follows a made-up beat, from bass to treble.
+let heardAt = -1;
+const bands = Array(12).fill(0);
+const hear = t => {
+  if (t === heardAt) return bands;
+  heardAt = t;
+  const beat = t * 1.9, kick = Math.exp(-wrap(beat) * 4), clap = Math.exp(-wrap(beat / 2 + .5) * 7);
+  for (let i = 0; i < 12; i++) {
+    const melody = noise(t * 3.4, i, 5) ** 2;
+    bands[i] = limit(kick * Math.max(0, 1 - i / 4) + clap * Math.exp(-(((i - 7) / 2) ** 2)) * .8 + melody * (i > 2 ? .85 : .3));
+  }
+  return bands;
+};
+
 // Each gives the color of one LED from the time, its number, its place on the device from 0 to 1, and a seed per device.
 const effects = {
   synapse: t => hue(t / 12 + .36),
@@ -35,7 +63,58 @@ const effects = {
   },
   spectrum: t => hue(t / 12 + .36),
   breathing: t => scale(state.color, .5 - .5 * Math.cos(t / 4 * Math.PI * 2)),
-  static: () => state.color
+  static: () => state.color,
+  aurora: (t, i, place, seed) => {
+    const shift = seed * .17, light = .6 * swell(2 * place + t / 7 + shift) + .4 * swell(3 * place - t / 5);
+    return scale(along(aurora, .6 * swell(place + t / 14 + shift) + .4 * swell(2 * place - t / 9)), .08 + .92 * light * light);
+  },
+  ocean: (t, i, place, seed) => {
+    const height = .65 * swell(place - t / 6 + seed * .17) + .35 * swell(3 * place + t / 4);
+    return mix(along(ocean, height), [208, 255, 255], limit((height - .82) * 4, 0, .7));
+  },
+  lava: (t, i, place, seed) => {
+    const shift = seed * .17;
+    return along(lava, (.45 * swell(place + t / 16 + shift) + .35 * swell(2 * place - t / 11) + .2 * swell(3 * place + t / 7 - shift) - .15) * 1.35);
+  },
+  rain: (t, i, place, seed) => {
+    let light = .04;
+    for (let drop = 0; drop < 4; drop++) {
+      const local = t / 2.9 + drop / 4 + random(1, seed), cycle = Math.floor(local), strength = random(drop + cycle * 17, seed + 29);
+      if (strength <= .2) continue;
+      const behind = (local - cycle) * 1.21 - .05 - place;
+      light = Math.max(light, (.4 + .6 * strength) * (behind < 0 ? Math.max(0, 1 + behind / .05) : Math.max(0, 1 - behind / .16) ** 2));
+    }
+    return scale(state.color, light);
+  },
+  comet: (t, i, place) => {
+    const behind = wrap(t / 3 - place);
+    return glowing(behind > .94 ? (behind - .94) / .06 : (1 - behind) ** 4);
+  },
+  lightning: (t, i, place, seed) => {
+    const strike = Math.floor(t / 2.4), since = t - strike * 2.4 - .6 * random(strike, seed + 3);
+    if (since < 0 || random(strike, seed + 5) > .8) return glowing(.03);
+    const distance = Math.abs(place - random(strike, seed + 13)) / (.12 + .14 * random(strike, seed + 11));
+    const light = (since < .12 ? since / .12 : Math.exp(-(since - .12) / .3)) * limit((1.75 - since) / .3);
+    return glowing(.03 + .97 * light * Math.exp(-distance * distance));
+  },
+  candle: (t, i, place, seed) => {
+    const light = .4 + .6 * (.5 * noise(t * 1.3, 0, seed) + .3 * noise(t * 4, 0, seed + 3) + .2 * noise(t * 3, i, seed + 7));
+    return [255 * light, 118 * light ** 2, 22 * light ** 3];
+  },
+  heartbeat: t => {
+    const beat = wrap(t / 1.4);
+    return scale(state.color, .05 + .95 * Math.max(pulse(beat, .22), .65 * pulse(beat, .5)));
+  },
+  cycle: (t, i, place) => {
+    const turn = Math.floor(t / 2.5), front = Math.min(1, (t / 2.5 - turn) / .7) * 1.25;
+    return mix(hue(turn / 6), hue((turn + 1) / 6), limit((front - place) / .25));
+  },
+  gradient: (t, i, place) => mix(state.color, state.second, swell(place - t / 8)),
+  music: (t, i, place) => {
+    const heard = hear(t), at = place * 11, band = Math.min(Math.floor(at), 11), next = Math.min(band + 1, 11);
+    const level = heard[band] + (heard[next] - heard[band]) * (at - band);
+    return scale(mix(state.color, state.second, place), .06 + .94 * limit(Math.max(level, .4 * heard[0])));
+  }
 };
 // Before the app connects them, each brand does its own thing.
 const alone = {
@@ -45,28 +124,35 @@ const alone = {
   cooler: t => scale([150, 30, 255], .3 + .7 * Math.abs(Math.sin(t * .9))),
   strip: () => [255, 120, 0],
   keyboard: () => [0, 190, 120],
-  mouse: () => [255, 60, 170]
+  mouse: () => [255, 60, 170],
+  mat: (t, i, place) => hue(place - t * .12),
+  headset: () => [60, 130, 255]
 };
+
+// The moment to show when nothing may move. Some effects are dark most of the time.
+export const stillAt = () => ({ heartbeat: .31, lightning: 108.5, music: 2.65 })[state.effect] ?? 2.5;
 
 // A light has a kind, an index, a place, a seed, and "at": how far right it stands, from 0 to 1.
 export const colorOf = (light, t) => light.at < state.front ? effects[state.effect](t, light.index, light.place, light.seed)
   : alone[light.kind](t, light.index, light.place);
 
-const dock = byId('dock'), power = byId('power'), color = byId('color'), said = byId('said');
-const usesColor = new Set(['starlight', 'breathing', 'static']);
+const dock = byId('dock'), power = byId('power'), color = byId('color'), second = byId('second'), said = byId('said');
+const usesColor = new Set(['starlight', 'breathing', 'static', 'rain', 'comet', 'lightning', 'heartbeat', 'gradient', 'music']);
 let sweep = null;
 
 const describe = () => {
   said.textContent = !state.on ? 'Off: every brand shows its own colors.'
     : state.effect === 'synapse' ? 'On: all lights follow Razer Synapse.'
+    : state.effect === 'music' ? 'On: all lights move to music. This page plays a silent sample beat.'
     : 'On: all lights show this effect.';
 };
 const apply = () => {
   power.checked = state.on;
   dock.elements.effect.value = state.effect;
+  color.parentElement.hidden = !usesColor.has(state.effect);
+  second.parentElement.hidden = state.effect !== 'gradient' && state.effect !== 'music';
   const chosen = dock.querySelector('.effect input:checked').parentElement, row = chosen.parentElement;
   row.scrollTo({ left: chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' });
-  color.parentElement.hidden = !usesColor.has(state.effect);
   document.documentElement.dataset.effect = state.on ? state.effect : 'none';
   describe();
   dispatchEvent(new Event('lights'));
@@ -91,18 +177,36 @@ const toHex = rgb => '#' + rgb.map(channel => channel.toString(16).padStart(2, '
 dock.addEventListener('submit', event => event.preventDefault());
 power.addEventListener('change', () => { touched = true; setLights({ on: power.checked }); });
 for (const input of dock.elements.effect) input.addEventListener('change', () => { touched = true; setLights({ on: true, effect: input.value }); });
-color.value = toHex(state.color);
-color.addEventListener('input', () => {
-  touched = true;
-  setLights({ on: true, color: [1, 3, 5].map(at => parseInt(color.value.slice(at, at + 2), 16)) });
+for (const [input, name] of [[color, 'color'], [second, 'second']]) {
+  input.value = toHex(state[name]);
+  input.addEventListener('input', () => {
+    touched = true;
+    setLights({ on: true, [name]: [1, 3, 5].map(at => parseInt(input.value.slice(at, at + 2), 16)) });
+  });
+}
+const row = dock.querySelector('fieldset');
+for (const button of dock.querySelectorAll('.more')) button.addEventListener('click', () => {
+  row.scrollBy({ left: button.value * row.clientWidth * .8, behavior: still.matches ? 'auto' : 'smooth' });
 });
+const edges = () => {
+  dock.dataset.start = row.scrollLeft < 4;
+  dock.dataset.end = row.scrollLeft + row.clientWidth > row.scrollWidth - 4;
+};
+row.addEventListener('scroll', edges, { passive: true });
+addEventListener('resize', edges);
+edges();
+for (const button of document.querySelectorAll('[data-try]')) button.addEventListener('click', () => { touched = true; setLights({ on: true, effect: button.dataset.try }); });
 
 // The page itself is lit by the same effect.
-const glow = byId('glow');
+const glow = byId('glow'), maker = document.querySelector('.maker img');
 const ambient = () => {
-  const t = still.matches ? 2.5 : performance.now() / 1000;
+  const t = still.matches ? stillAt() : performance.now() / 1000;
   const parts = [0, 1].map(i => state.on ? effects[state.effect](t, i * 9, i * .45, 3) : i ? [255, 60, 20] : [70, 60, 255]);
-  parts.forEach((part, i) => glow.children[i].style.backgroundColor = `rgb(${part.map(Math.round).join()})`);
+  parts.forEach((part, i) => {
+    const css = `rgb(${part.map(Math.round).join()})`;
+    glow.children[i].style.backgroundColor = css;
+    maker?.style.setProperty(i ? '--lit-b' : '--lit-a', css);
+  });
 };
 setInterval(() => { if (!document.hidden && !still.matches) ambient(); }, 120);
 addEventListener('lights', ambient);

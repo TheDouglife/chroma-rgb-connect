@@ -70,6 +70,13 @@ if (find) {
       results.replaceChildren(...matches.slice(0, limit));
     };
     find.addEventListener('input', show);
+    // An example model fills in the search and takes you there.
+    for (const example of document.querySelectorAll('.kinds button')) example.addEventListener('click', () => {
+      find.value = example.value;
+      show();
+      find.focus({ preventScroll: true });
+      document.getElementById('hardware').scrollIntoView();
+    });
     show();
   }).catch(() => {
     count.textContent = 'The list could not be loaded. Reload the page to try again.';

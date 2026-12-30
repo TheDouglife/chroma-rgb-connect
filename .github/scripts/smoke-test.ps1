@@ -262,7 +262,10 @@ function Test-WidgetSize([string]$name, [int]$width, [int]$height) {
 $fullBounds = Get-WindowBounds
 foreach ($name in 'View', 'Small widget') { Click-Item $name }
 Test-WidgetSize 'The small widget' 340 420
+Start-Sleep -Seconds 1
 Click-Item 'Fire'
+Start-Sleep -Seconds 1
+Save-Picture 'small-clicked'
 Find-Item 'Brightness' | Out-Null
 Start-Sleep -Seconds 1
 Save-Picture 'small'

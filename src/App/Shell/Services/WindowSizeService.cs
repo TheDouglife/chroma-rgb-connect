@@ -41,6 +41,8 @@ public enum WindowSize
 public sealed partial class WindowSizeService
 {
     private const double Margin = 16;
+    private const int LeftButton = 1;
+    private const int RightButton = 2;
 
     private readonly DialogService _dialogService;
     private readonly string _path;
@@ -148,6 +150,25 @@ public sealed partial class WindowSizeService
         {
             Change(size, true);
         }
+    }
+
+    /// <summary>
+    /// Changes the size of the window once the mouse button is up. Menus act when it goes down, and a window that moves
+    /// away from the mouse in between can miss that it was released, and then ignore the next click.
+    /// </summary>
+    /// <param name="size">The new size.</param>
+    /// <returns>A <see cref="Task"/>.</returns>
+    public async Task ChangeAfterClick(WindowSize size)
+    {
+        for (var i = 0; i < 100 && (GetAsyncKeyState(LeftButton) < 0 || GetAsyncKeyState(RightButton) < 0); i++)
+        {
+            await Task.Delay(20);
+        }
+
+        // The page needs a moment to receive it too.
+        await Task.Delay(50);
+
+        Change(size);
     }
 
     /// <summary>
@@ -448,6 +469,9 @@ public sealed partial class WindowSizeService
     {
         return size == WindowSize.Mini ? new(330 * textScale, 64 * textScale) : new(340 * textScale, 420 * textScale);
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int key);
 
     [LibraryImport("user32.dll")]
     private static partial nint MonitorFromWindow(nint window, uint flags);

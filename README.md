@@ -1,5 +1,5 @@
 <p align="center">
-	<img src="social.png" alt="Chroma RGB Connect, one app for your PC's lights, with or without Razer Synapse. Beside it, the app's Home screen shows a motherboard, memory and a graphics card lit in red and orange." width="960">
+	<img src="social.png" alt="Chroma RGB Connect, one app for your PC's lights, with or without Razer Synapse. Beside it, the app shows PC parts lit in green and blue, and a panel with Music, Synapse and the built-in effects." width="960">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ Chroma RGB Connect controls the RGB lights in your Windows PC from one app, even
 - **Works with AI assistants.** Apps that support MCP, such as Claude Desktop, can list your devices and change the effect. This is off until you turn it on in **Settings**.
 
 <p align="center">
-	<img src=".github/images/home.webp" alt="The Home screen with the Aurora effect in green and blue. Cards show a motherboard with two light rings, two memory sticks and a graphics card. A panel on the right holds Music, Synapse, sixteen effects, speed and brightness." width="960">
+	<img src=".github/images/home.webp" alt="The Home screen with the Starlight effect in blue. Cards show a motherboard with two light rings, two memory sticks and a graphics card. A panel on the right holds Music, Synapse, the effects, color, speed and brightness." width="960">
 </p>
 
 <p align="center"><sub>The Home screen, with sample lighting.</sub></p>
@@ -33,6 +33,8 @@ Chroma RGB Connect controls the RGB lights in your Windows PC from one app, even
 ## Will it work with my hardware?
 
 The app reaches your lights through [OpenRGB](https://openrgb.org/) 1.1, which lists devices from more than 130 brands. A listed device can still behave differently on your PC. If yours doesn't respond, check the [issues](https://github.com/TheDouglife/chroma-rgb-connect/issues) or open a new one.
+
+Fans and strips on motherboard headers light up without entering a number of LEDs first. You can still set the exact count.
 
 Memory (RAM) lighting needs an extra driver called PawnIO. Tick **Control memory lighting** in the installer to add it.
 

@@ -48,10 +48,12 @@ public static class LightingExtensions
         builder.Services.AddSingleton<LightFeed>();
         builder.Services.AddSingleton<EffectStore>();
         builder.Services.AddSingleton<HeaderSizes>();
+        builder.Services.AddSingleton<MusicAnalyzer>();
         builder.Services.AddSingleton<IHardwareBrandFinder, HardwareBrandFinder>();
         builder.Services.AddSingleton<ISetupProbe, SetupProbe>();
         builder.Services.AddScoped<SetupChecker>();
         builder.Services.AddHostedService<LightingWorker>();
+        builder.Services.AddHostedService<MusicListener>();
 
         return builder;
     }

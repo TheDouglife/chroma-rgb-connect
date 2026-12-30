@@ -1,6 +1,9 @@
 # Release Notes
 
 ## 1.1.1
+- Lights can follow your music. Choose **Music** and they move with whatever your PC plays, in two colors you pick. The app listens only while this effect is on, never uses the microphone, and saves or sends no sound.
+- Ten new effects: Aurora, Ocean, Rain, Comet, Lightning, Candle, Heartbeat, Lava, Cycle and Gradient. AI assistants can choose them too.
+- The effects are in groups, and their color, speed and brightness stay in view while you browse.
 - Fans and strips on motherboard headers light up without entering a number first. Every header starts with 60 LEDs, and you can still set the exact count. A header that you set to 0 stays off.
 
 ## 1.1.0

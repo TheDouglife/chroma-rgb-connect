@@ -224,7 +224,12 @@ public sealed class SetupChecker
                 "Razer Synapse is connected, but sends no light",
                 "Its Studio effects only reach Razer devices and leave all other lights off. Choose a quick effect in Razer Synapse, or use an effect of this app instead.",
                 SetupFix.UseBuiltInEffect),
-            EffectKind.Synapse or EffectKind.Static or EffectKind.Breathing or EffectKind.Spectrum or EffectKind.Wave or EffectKind.Fire or EffectKind.Starlight => null,
+            EffectKind.Music => Hint(
+                "Your lights follow your music",
+                "They stay dim while nothing plays. If they don't move with the music, check in the Windows sound settings that it plays on the default output."),
+            EffectKind.Synapse or EffectKind.Static or EffectKind.Breathing or EffectKind.Spectrum or EffectKind.Wave or EffectKind.Fire or EffectKind.Starlight
+                or EffectKind.Aurora or EffectKind.Ocean or EffectKind.Rain or EffectKind.Comet or EffectKind.Lightning or EffectKind.Candle or EffectKind.Heartbeat
+                or EffectKind.Lava or EffectKind.ColorCycle or EffectKind.Gradient => null,
             _ => null
         };
     }

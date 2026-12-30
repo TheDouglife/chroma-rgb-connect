@@ -32,6 +32,7 @@ public partial class LightingWorker : IHostedService, IDisposable
     private readonly EffectStore _effectStore;
     private readonly LightFeed _lightFeed;
     private readonly HeaderSizes _headerSizes;
+    private readonly MusicAnalyzer _music;
     private readonly Lock _devicesLock = new();
     private readonly SemaphoreSlim _changed = new(0);
     private volatile Color[] _synapseColors = [];
@@ -61,7 +62,8 @@ public partial class LightingWorker : IHostedService, IDisposable
     /// <param name="effectStore">The <see cref="EffectStore"/>.</param>
     /// <param name="lightFeed">The <see cref="LightFeed"/>.</param>
     /// <param name="headerSizes">The <see cref="HeaderSizes"/>.</param>
-    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService, EffectStore effectStore, LightFeed lightFeed, HeaderSizes headerSizes)
+    /// <param name="music">The <see cref="MusicAnalyzer"/>.</param>
+    public LightingWorker(ILogger<LightingWorker> logger, IServiceProvider serviceProvider, EventDispatcher eventDispatcher, IOpenRGBService openRGBService, ISynapseService synapseService, EffectStore effectStore, LightFeed lightFeed, HeaderSizes headerSizes, MusicAnalyzer music)
     {
         _logger = logger;
         _serviceProvider = serviceProvider;
@@ -71,6 +73,7 @@ public partial class LightingWorker : IHostedService, IDisposable
         _effectStore = effectStore;
         _lightFeed = lightFeed;
         _headerSizes = headerSizes;
+        _music = music;
 
         _openRGBService.DeviceListUpdated += DeviceListUpdated;
         _synapseService.StatusChanged += OnStatusChanged;
@@ -220,12 +223,14 @@ public partial class LightingWorker : IHostedService, IDisposable
                 }
 
                 // Adding up small steps keeps an effect from jumping when its speed changes.
-                time += Stopwatch.GetElapsedTime(previousTick).TotalSeconds * EffectRenderer.GetRate(effect.Speed);
+                var elapsed = Stopwatch.GetElapsedTime(previousTick).TotalSeconds;
                 previousTick = Stopwatch.GetTimestamp();
+                time += elapsed * EffectRenderer.GetRate(effect);
 
                 var synapseColors = _synapseColors;
                 var waitingForSynapse = effect.Kind == EffectKind.Synapse && synapseColors.Length == 0;
-                var frame = Render(effect, time, devices, positions, synapseColors);
+                var music = effect.Kind == EffectKind.Music ? _music.GetLevels(elapsed) : [];
+                var frame = Render(effect, time, devices, positions, synapseColors, music);
 
                 // Synapse repeats static effects many times a second. Writing those again only costs CPU and USB or SMBus
                 // time, so skip them, but still refresh now and then for devices that reset themselves.
@@ -275,7 +280,7 @@ public partial class LightingWorker : IHostedService, IDisposable
         return positions;
     }
 
-    private static LightsFrame Render(Effect effect, double time, IReadOnlyList<OpenRGBDevice> devices, double[][] positions, Color[] synapseColors)
+    private static LightsFrame Render(Effect effect, double time, IReadOnlyList<OpenRGBDevice> devices, double[][] positions, Color[] synapseColors, double[] music)
     {
         var frame = new LightsFrame { Effect = effect };
 
@@ -285,7 +290,7 @@ public partial class LightingWorker : IHostedService, IDisposable
 
             if (effect.Kind != EffectKind.Synapse)
             {
-                lights.Colors.AddRange(EffectRenderer.Render(effect, time, positions[i], devices[i].Index));
+                lights.Colors.AddRange(EffectRenderer.Render(effect, time, positions[i], devices[i].Index, music));
             }
             else
             {

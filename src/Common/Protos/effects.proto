@@ -32,16 +32,30 @@ enum EffectKind {
     EFFECT_KIND_WAVE = 5;
     EFFECT_KIND_FIRE = 6;
     EFFECT_KIND_STARLIGHT = 7;
+    EFFECT_KIND_AURORA = 8;
+    EFFECT_KIND_OCEAN = 9;
+    EFFECT_KIND_RAIN = 10;
+    EFFECT_KIND_COMET = 11;
+    EFFECT_KIND_LIGHTNING = 12;
+    EFFECT_KIND_CANDLE = 13;
+    EFFECT_KIND_HEARTBEAT = 14;
+    EFFECT_KIND_LAVA = 15;
+    EFFECT_KIND_COLOR_CYCLE = 16;
+    EFFECT_KIND_GRADIENT = 17;
+    // Follows the sound that this PC plays.
+    EFFECT_KIND_MUSIC = 18;
 }
 
 message Effect {
     EffectKind kind = 1;
-    // Packed as 0xRRGGBB. Used by static, breathing and starlight.
+    // Packed as 0xRRGGBB. Only some effects use it.
     uint32 color = 2;
     // From 1 to 100.
     int32 speed = 3;
     // From 1 to 100.
     int32 brightness = 4;
+    // Packed as 0xRRGGBB. Used by gradient and music. Effects saved by version 1.1.0 and older do not have it.
+    optional uint32 second_color = 5;
 }
 
 message LightsFrame {

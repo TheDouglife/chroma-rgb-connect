@@ -6,7 +6,6 @@ using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Lighting.Commands;
 using ChromaConnect.App.Lighting.Queries;
 using ChromaConnect.App.Shell.Services;
-using ChromaConnect.Common.Lighting;
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Status;
 using Grpc.Core;
@@ -21,28 +20,31 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class EffectPanel
 {
-    private static readonly (EffectKind Kind, string Name)[] s_options =
+    private static readonly (string Title, (EffectKind Kind, string Name)[] Options)[] s_groups =
     [
-        (EffectKind.Wave, "Wave"),
-        (EffectKind.Fire, "Fire"),
-        (EffectKind.Starlight, "Starlight"),
-        (EffectKind.Spectrum, "Spectrum"),
-        (EffectKind.Breathing, "Breathing"),
-        (EffectKind.Static, "Static")
+        ("Nature",
+        [
+            (EffectKind.Fire, "Fire"),
+            (EffectKind.Lava, "Lava"),
+            (EffectKind.Candle, "Candle"),
+            (EffectKind.Lightning, "Lightning"),
+            (EffectKind.Aurora, "Aurora"),
+            (EffectKind.Ocean, "Ocean"),
+            (EffectKind.Rain, "Rain"),
+            (EffectKind.Starlight, "Starlight")
+        ]),
+        ("Color and motion",
+        [
+            (EffectKind.Wave, "Wave"),
+            (EffectKind.Spectrum, "Spectrum"),
+            (EffectKind.ColorCycle, "Cycle"),
+            (EffectKind.Comet, "Comet"),
+            (EffectKind.Heartbeat, "Heartbeat"),
+            (EffectKind.Breathing, "Breathing"),
+            (EffectKind.Gradient, "Gradient"),
+            (EffectKind.Static, "Static")
+        ])
     ];
-
-    // The start of the color slider is white, and the rest goes around the color wheel.
-    private const int MinimumHue = -30;
-
-    private int Hue
-    {
-        get
-        {
-            var color = System.Drawing.Color.FromArgb((int)_effect!.Color);
-
-            return Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) < 24 ? MinimumHue : (int)color.GetHue();
-        }
-    }
 
     private (string Text, string Class) Engine => StatusMonitor.Current?.Engine switch
     {
@@ -135,18 +137,6 @@ public partial class EffectPanel
         }
 
         return Change(effect => effect.Kind = _lastKind);
-    }
-
-    private Task OnHueChanged(ChangeEventArgs e)
-    {
-        return ChangeNumber(e, (effect, hue) => effect.Color = hue < 0 ? 0xFFFFFF : EffectRenderer.FromHue(hue / 360.0));
-    }
-
-    private Task OnColorPicked(ChangeEventArgs e)
-    {
-        return uint.TryParse((e.Value as string)?.TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var color)
-            ? Change(effect => effect.Color = color)
-            : Task.CompletedTask;
     }
 
     private Task ChangeNumber(ChangeEventArgs e, Action<Effect, int> change)

@@ -51,7 +51,18 @@ public sealed class LightingTools
         Spectrum,
         Wave,
         Fire,
-        Starlight
+        Starlight,
+        Aurora,
+        Ocean,
+        Rain,
+        Comet,
+        Lightning,
+        Candle,
+        Heartbeat,
+        Lava,
+        ColorCycle,
+        Gradient,
+        Music
 #pragma warning restore CS1591
     }
 
@@ -60,9 +71,10 @@ public sealed class LightingTools
     /// </summary>
     /// <param name="Effect">The effect.</param>
     /// <param name="Color">The color as #RRGGBB.</param>
+    /// <param name="SecondColor">The second color as #RRGGBB.</param>
     /// <param name="Speed">The speed, from 1 to 100.</param>
     /// <param name="Brightness">The brightness, from 1 to 100.</param>
-    public sealed record EffectDescription(EffectName Effect, string Color, int Speed, int Brightness);
+    public sealed record EffectDescription(EffectName Effect, string Color, string SecondColor, int Speed, int Brightness);
 
     /// <summary>
     /// A lighting device.
@@ -117,15 +129,17 @@ public sealed class LightingTools
     /// <param name="color">The color as #RRGGBB.</param>
     /// <param name="speed">The speed, from 1 to 100.</param>
     /// <param name="brightness">The brightness, from 1 to 100.</param>
+    /// <param name="secondColor">The second color as #RRGGBB.</param>
     /// <param name="cancellationToken">The <see cref="CancellationToken"/>.</param>
     /// <returns>The effect that is running now.</returns>
     [McpServerTool(Name = "set_effect", Title = "Change the lighting effect", Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes the lighting effect on all devices. Anything left out keeps its current value. RazerSynapse makes the lights follow the Razer Synapse app.")]
+    [Description("Changes the lighting effect on all devices. Anything left out keeps its current value. RazerSynapse makes the lights follow the Razer Synapse app. Music makes them follow the sound that this PC plays. ColorCycle sweeps one color after another over the lights, and Gradient blends two colors.")]
     public Task<EffectDescription> SetEffect(
         [Description("The effect to show.")] EffectName effect,
-        [Description("The color as #RRGGBB. Only Static, Breathing and Starlight use it.")] string? color = null,
-        [Description("The speed from 1 to 100. Static, Off and RazerSynapse ignore it.")] int? speed = null,
+        [Description("The color as #RRGGBB. Only Static, Breathing, Starlight, Rain, Comet, Lightning, Heartbeat, Gradient and Music use it.")] string? color = null,
+        [Description("The speed from 1 to 100. Static, Off, Music and RazerSynapse ignore it.")] int? speed = null,
         [Description("The brightness from 1 to 100. RazerSynapse ignores it.")] int? brightness = null,
+        [Description("The second color as #RRGGBB. Only Gradient and Music use it.")] string? secondColor = null,
         CancellationToken cancellationToken = default)
     {
         return CallAsync(async options =>
@@ -134,6 +148,7 @@ public sealed class LightingTools
 
             next.Kind = Enum.Parse<EffectKind>(effect == EffectName.RazerSynapse ? nameof(EffectKind.Synapse) : effect.ToString());
             next.Color = color == null ? next.Color : ParseColor(color);
+            next.SecondColor = secondColor == null ? next.SecondColor : ParseColor(secondColor);
             next.Speed = speed ?? next.Speed;
             next.Brightness = brightness ?? next.Brightness;
 
@@ -171,7 +186,7 @@ public sealed class LightingTools
     {
         var name = effect.Kind == EffectKind.Synapse ? EffectName.RazerSynapse : Enum.Parse<EffectName>(effect.Kind.ToString());
 
-        return new(name, $"#{effect.Color:X6}", effect.Speed, effect.Brightness);
+        return new(name, $"#{effect.Color:X6}", $"#{effect.SecondColor:X6}", effect.Speed, effect.Brightness);
     }
 
     private async Task<T> CallAsync<T>(Func<CallOptions, Task<T>> call, CancellationToken cancellationToken)

@@ -53,6 +53,7 @@ LIBRARIES UNDER THE MIT LICENSE
 - BlazorDesktop and CommonTypeUnions. Copyright (c) .NET Extension Contributors.
 - NetSparkle and NetSparkleUpdater.Chaos.NaCl. Copyright (c) 2024 Deadpikle and earlier contributors.
 - NReco.Logging.File. Copyright (c) 2017-2024 Vitalii Fedorchenko and contributors.
+- NAudio. Copyright (c) Mark Heath.
 - AsmResolver. Copyright (c) Washi 2016-2024.
 - Newtonsoft.Json. Copyright (c) 2007 James Newton-King.
 - Humanizer. Copyright (c) .NET Foundation and Contributors.

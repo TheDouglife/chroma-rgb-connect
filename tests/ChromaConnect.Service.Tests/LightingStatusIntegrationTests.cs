@@ -8,9 +8,11 @@ using ChromaConnect.Common.Protos.Settings;
 using ChromaConnect.Common.Protos.Status;
 using ChromaConnect.Mcp;
 using ChromaConnect.Service.Lighting.Services;
+using ChromaConnect.Service.Lighting.Workers;
 using Grpc.Core;
 using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol;
 
 namespace ChromaConnect.Service.Tests;
@@ -73,9 +75,9 @@ public sealed class LightingStatusIntegrationTests : IClassFixture<ServiceWebApp
         using var channel = CreateChannel();
 
         var client = new EffectsGrpc.EffectsGrpcClient(channel);
-        var expected = new Effect { Kind = EffectKind.Starlight, Color = 0xFF8800, Speed = 100, Brightness = 1 };
+        var expected = new Effect { Kind = EffectKind.Gradient, Color = 0xFF8800, SecondColor = 0x0088FF, Speed = 100, Brightness = 1 };
 
-        Assert.Equal(expected, await client.SetEffectAsync(new() { Kind = EffectKind.Starlight, Color = 0xFF8800, Speed = 900, Brightness = 0 }));
+        Assert.Equal(expected, await client.SetEffectAsync(new() { Kind = EffectKind.Gradient, Color = 0xFF8800, SecondColor = 0x0088FF, Speed = 900, Brightness = 0 }));
         Assert.Equal(expected, await client.GetEffectAsync(new()));
 
         using var restarted = new EffectStore(_factory.Services.GetRequiredService<IServiceScopeFactory>());
@@ -102,13 +104,41 @@ public sealed class LightingStatusIntegrationTests : IClassFixture<ServiceWebApp
         // The engine does not run in this test, and that is what the check must report.
         Assert.Contains(await tools.CheckSetup(CancellationToken.None), finding => finding.Title == "Still looking for your devices");
 
-        var expected = new LightingTools.EffectDescription(LightingTools.EffectName.Breathing, "#00AAFF", 20, 60);
+        var expected = new LightingTools.EffectDescription(LightingTools.EffectName.Gradient, "#00AAFF", "#FF5500", 20, 60);
 
-        Assert.Equal(expected, await tools.SetEffect(LightingTools.EffectName.Breathing, "#00aaff", 20, 60));
-        Assert.Equal(expected with { Brightness = 30 }, await tools.SetEffect(LightingTools.EffectName.Breathing, brightness: 30));
+        Assert.Equal(expected, await tools.SetEffect(LightingTools.EffectName.Gradient, "#00aaff", 20, 60, "#ff5500"));
+        Assert.Equal(expected with { Brightness = 30 }, await tools.SetEffect(LightingTools.EffectName.Gradient, brightness: 30));
         Assert.Equal(expected with { Brightness = 30 }, await tools.GetEffect(CancellationToken.None));
 
         await Assert.ThrowsAsync<McpException>(() => tools.SetEffect(LightingTools.EffectName.Static, "blue"));
+    }
+
+    [Fact]
+    public void AssistantsCanChooseEveryEffect()
+    {
+        Assert.Equal(
+            Enum.GetNames<EffectKind>().Select(name => name == nameof(EffectKind.Synapse) ? nameof(LightingTools.EffectName.RazerSynapse) : name).Order(),
+            Enum.GetNames<LightingTools.EffectName>().Order());
+    }
+
+    [Fact]
+    public async Task MusicListenerSurvivesAPcWithoutSound()
+    {
+        // Build machines have no speakers, which must not stop the service.
+        using var store = new EffectStore(_factory.Services.GetRequiredService<IServiceScopeFactory>());
+        using var listener = new MusicListener(NullLogger<MusicListener>.Instance, store, new MusicAnalyzer());
+
+        await store.SetAsync(new() { Kind = EffectKind.Music }, CancellationToken.None);
+        await listener.StartAsync(CancellationToken.None);
+        await Task.Delay(500);
+        await store.SetAsync(new() { Kind = EffectKind.Fire }, CancellationToken.None);
+        await Task.Delay(200);
+
+        Assert.False(listener.ExecuteTask!.IsCompleted);
+
+        await listener.StopAsync(CancellationToken.None);
+
+        Assert.True(listener.ExecuteTask.IsCompletedSuccessfully);
     }
 
     [Fact]

@@ -93,14 +93,14 @@ public partial class WindowMenuBar : IDisposable
         Window.ToggleFullScreen();
     }
 
-    private Task ShowSmall()
+    private void ShowSmall()
     {
-        return WindowSizes.ChangeAfterClick(WindowSize.Small);
+        WindowSizes.Change(WindowSize.Small);
     }
 
-    private Task ShowMini()
+    private void ShowMini()
     {
-        return WindowSizes.ChangeAfterClick(WindowSize.Mini);
+        WindowSizes.Change(WindowSize.Mini);
     }
 
     private void ShowSetupHelper()

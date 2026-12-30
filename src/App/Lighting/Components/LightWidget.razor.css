@@ -13,16 +13,14 @@
     overflow: hidden;
 }
 
-    /* The window can be dragged by everything that is not a control. Parts do not take this over from what they are in. */
-    .widget,
-    .bar,
-    .now,
-    .name,
-    .playing,
-    .light,
-    .note {
+    /* The window can be dragged by everything that is not a control. What is inside of an element does the same as the element. */
+    .widget {
         -webkit-app-region: drag;
     }
+
+        .widget :is(label, input, button, .tiles) {
+            -webkit-app-region: no-drag;
+        }
 
 .bar {
     display: flex;
@@ -84,7 +82,6 @@
 .now ::deep .glyph,
 .mini ::deep .glyph {
     flex-shrink: 0;
-    pointer-events: none;
 }
 
 /* One line of light that shows what the lights do right now. */
@@ -249,7 +246,6 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    -webkit-app-region: drag;
 }
 
     .message .note {

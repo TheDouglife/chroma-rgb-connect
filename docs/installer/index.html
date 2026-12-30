@@ -28,7 +28,7 @@
   <main id="main">
     <div class="wrap hero">
       <h1>Install it in four steps</h1>
-      <p>One installer for 64-bit Windows 10 and 11. It adds the app, its lighting service and the Microsoft components they need.</p>
+      <p>One installer sets up everything you need on 64-bit Windows 10 or 11.</p>
       <div class="get">
         <a class="button" href="https://github.com/TheDouglife/chroma-rgb-connect/releases/latest/download/ChromaRGBConnectSetup-latest.exe">Download for Windows</a>
         <a href="https://github.com/TheDouglife/chroma-rgb-connect/releases">All releases</a>
@@ -37,23 +37,23 @@
     </div>
     <section>
       <div class="wrap">
-        <h2>From download to synced lights</h2>
+        <h2>From download to lights in sync</h2>
         <ol class="steps">
-          <li><h3>Close other RGB apps</h3><p>Only one app can control a device at a time. Leave Razer Synapse running.</p></li>
-          <li><h3>Run the installer</h3><p>This version is not signed yet, so Windows may say “Windows protected your PC”. If you downloaded it from this page, choose “More info”, then “Run anyway”. Then approve the administrator request. Stay online, because the installer downloads Microsoft Edge WebView2 during setup. Tick “Control memory lighting” if you want the app to light your memory. It is off by default, because it adds a driver and gives the lighting service administrator rights.</p></li>
-          <li><h3>Check the brands in your PC</h3><p>On first start, the brands the app recognizes are already on, except memory and brands with a hardware risk. Turn on any others you have. Brands marked “Hardware risk” can permanently damage some devices, so read the warning before you accept it.</p></li>
-          <li><h3>Pick an effect</h3><p>Choose a quick effect in Synapse and your other hardware follows it, or choose a built-in effect on the app’s home screen.</p></li>
+          <li><h3>Close other RGB apps</h3><p>Two apps can’t share the same lights. Razer Synapse can stay open.</p></li>
+          <li><h3>Run the installer</h3><p>The app isn’t signed yet, so Windows may say “Windows protected your PC”. If you downloaded it from this page, choose “More info”, then “Run anyway”. Then approve the administrator request, and stay online until setup finishes. Want to light your memory too? Tick “Control memory lighting”, which adds a driver and gives the lighting service administrator rights.</p></li>
+          <li><h3>Check the brands in your PC</h3><p>The app turns on the brands it recognizes. Turn on any others you have, including your memory brand. Brands marked “Hardware risk” can permanently damage some devices, so read the warning before you accept it.</p></li>
+          <li><h3>Pick an effect</h3><p>Choose one on the app’s home screen, or choose a quick effect in Synapse and let your other lights follow it.</p></li>
         </ol>
       </div>
     </section>
     <section class="fixes">
       <div class="wrap">
-        <h2>If something is off</h2>
+        <h2>If something isn’t right</h2>
         <details id="unsigned"><summary>Smart App Control blocks the app</summary><p>Some Windows 11 PCs have Smart App Control on. It blocks apps that are not signed, and Windows has <a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">no way to allow just one app</a>. A signed version is planned, and waiting for it is the safest choice. To check your PC, open Windows Security, then “App &amp; browser control”, then “Smart App Control settings”.</p></details>
-        <details><summary>A light does not respond</summary><p>Choose “Lights not working?” on the app’s home screen. It lists the likely reasons and can fix most of them for you.</p></details>
+        <details><summary>A light doesn’t respond</summary><p>Choose “Lights not working?” on the app’s home screen. It shows the likely cause and can often fix it with one click.</p></details>
         <details><summary>The window opens blank, white or grey</summary><p>This affects versions before 1.1.0, which were missing the lighting engine. Install the latest version over the old one. Your settings are kept.</p></details>
-        <details><summary>Memory lighting is not found</summary><p>Run the installer again and tick “Control memory lighting”. Then turn on your memory brand in Settings and choose “Apply and scan”.</p></details>
-        <details><summary>A Synapse effect does not reach my other hardware</summary><p>Only quick effects do. Razer Studio effects such as Wave and Fire stay on Razer devices, so choose the matching built-in effect in the app instead.</p></details>
+        <details><summary>My memory doesn’t light up</summary><p>Run the installer again and tick “Control memory lighting”. Then turn on your memory brand in Settings and choose “Apply and scan”.</p></details>
+        <details><summary>A Synapse effect doesn’t reach my other lights</summary><p>Only quick effects do. Razer Studio effects such as Wave and Fire stay on Razer devices, so choose the matching built-in effect in the app instead.</p></details>
         <details><summary>A light strip or fan is only partly lit</summary><p>Select the device in the app and set the LED count of its header to match the strip or fan plugged into it.</p></details>
         <details><summary>A device flickers or ignores the effect</summary><p>Check that no other RGB app is running in the background. If it continues, <a href="https://github.com/TheDouglife/chroma-rgb-connect/issues">report it on GitHub</a> with your Windows version, app version and the device model.</p></details>
       </div>

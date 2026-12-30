@@ -146,14 +146,15 @@ figcaption { margin-top: 14px; color: var(--muted); font-size: 1rem; }
 .needs dt { font: 700 1.375rem/1.25 var(--display); letter-spacing: -.01em; }
 .needs dd { margin: 10px 0 0; max-width: 58ch; color: var(--muted); }
 
-.maker .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 88px; align-items: start; }
-.maker h2 { max-width: 9ch; }
-.maker img { display: block; width: min(300px, 62vw); height: auto; margin-top: 34px; border-radius: 26px; }
-.maker p { font-size: 1.25rem; }
-.maker p + p { margin-top: 18px; }
-.maker .get { margin-top: 32px; }
-.button.plain { color: #121418; background: #eceef2; }
-.button.plain:hover { background: #fff; }
+/* A signature: the ring around the photo takes the colors of the lights */
+.maker { padding-block: 0 clamp(64px, 7vw, 96px); }
+.maker .wrap { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.maker .wrap > div { max-width: 480px; }
+.maker img { flex: none; width: 124px; height: 124px; padding: 7px; border-radius: 50%; background: radial-gradient(closest-side, var(--room) calc(100% - 3px), transparent calc(100% - 2.5px)), linear-gradient(120deg, var(--lit-a, #fff), var(--lit-b, #fff)); }
+.maker h2 { font-size: 1.625rem; letter-spacing: -.02em; line-height: 1.2; }
+.maker p { margin-top: 6px; }
+.maker ul { display: flex; gap: 24px; margin: 4px 0 0; padding: 0; list-style: none; }
+.maker li a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .final { text-align: center; }
 .final h2 { max-width: 16ch; margin-inline: auto; font-size: clamp(2.6rem, 7vw, 6.25rem); font-weight: 900; line-height: .95; }
@@ -227,7 +228,9 @@ footer .legal { flex-basis: 100%; order: 3; margin: 0; max-width: 78ch; }
   .chapter.first { min-height: 118vh; padding-top: 14px; }
   .chapter.first p { font-size: 1.125rem; }
   .get { margin-top: 22px; }
-  .facts, .kinds, .ai .wrap, .maker .wrap, .needs, .steps { grid-template-columns: minmax(0, 1fr); }
+  .maker .wrap { align-items: flex-start; gap: 18px; }
+  .maker img { width: 84px; height: 84px; padding: 6px; }
+  .facts, .kinds, .ai .wrap, .needs, .steps { grid-template-columns: minmax(0, 1fr); }
   body:has(#find:focus) #dock { display: none; }
   .steps li { grid-template-columns: 52px minmax(0, 1fr); }
   .steps li::before { font-size: 2.5rem; }

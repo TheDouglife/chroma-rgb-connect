@@ -198,11 +198,15 @@ edges();
 for (const button of document.querySelectorAll('[data-try]')) button.addEventListener('click', () => { touched = true; setLights({ on: true, effect: button.dataset.try }); });
 
 // The page itself is lit by the same effect.
-const glow = byId('glow');
+const glow = byId('glow'), maker = document.querySelector('.maker img');
 const ambient = () => {
   const t = still.matches ? stillAt() : performance.now() / 1000;
   const parts = [0, 1].map(i => state.on ? effects[state.effect](t, i * 9, i * .45, 3) : i ? [255, 60, 20] : [70, 60, 255]);
-  parts.forEach((part, i) => glow.children[i].style.backgroundColor = `rgb(${part.map(Math.round).join()})`);
+  parts.forEach((part, i) => {
+    const css = `rgb(${part.map(Math.round).join()})`;
+    glow.children[i].style.backgroundColor = css;
+    maker?.style.setProperty(i ? '--lit-b' : '--lit-a', css);
+  });
 };
 setInterval(() => { if (!document.hidden && !still.matches) ambient(); }, 120);
 addEventListener('lights', ambient);

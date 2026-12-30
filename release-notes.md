@@ -1,6 +1,8 @@
 # Release Notes
 
 ## 1.1.0
+**This version is not signed yet.** Windows may warn you when you open the installer, and Smart App Control blocks the app on PCs where it is on. A signed version is planned.
+
 - New app icon, also on the taskbar after an update, and a redesigned About window that also says when an update check fails.
 - New home screen that draws your hardware with its live lights, and built-in effects for all your devices: Wave, Fire, Starlight, Spectrum, Breathing, Static and Off, with color, speed and brightness. They work without Razer Synapse, which stays the default.
 - You can use your own picture of each device. It stays on your PC, and the live colors glow behind it.
@@ -22,6 +24,7 @@
 - Update checks and Report issue now use this repository.
 - Credits the Chroma Control Contributors, whose MIT-licensed code this app is based on, and includes the licenses of OpenRGB and the other bundled components.
 - Moved from .NET 8, which is out of support, to .NET 10.
+- Each release now has a SHA-256 checksum, a virus scan result and a certificate that shows which code it was built from.
 
 ## 1.0.4
 - Improved the device lighting screen with clearer device context and LED layout controls.

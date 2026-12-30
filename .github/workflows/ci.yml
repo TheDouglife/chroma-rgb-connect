@@ -96,6 +96,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: write
     if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
@@ -210,6 +211,21 @@ jobs:
         run: |
           New-Item -ItemType Directory installer | Out-Null
           Copy-Item src/Installer/bin/*/*/*/*/publish/ChromaRGBConnectSetup-*.exe installer
+      - name: Scan the installer for viruses
+        timeout-minutes: 20
+        shell: pwsh
+        run: ./.github/scripts/virus-scan.ps1
+      # Lets anyone check that the installer was built here, from this code.
+      - name: Certify the installer
+        uses: actions/attest@v4
+        with:
+          subject-path: installer/ChromaRGBConnectSetup-*.exe
+      - name: Upload the scan result
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-checks
+          path: release-checks
+          if-no-files-found: error
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
@@ -224,6 +240,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Download the scan result
+        uses: actions/download-artifact@v8
+        with:
+          name: release-checks
+          path: release
       - name: Download installer
         uses: actions/download-artifact@v8
         with:
@@ -245,12 +268,24 @@ jobs:
           file=release/OpenRGB-1.1-source.tar.gz
           curl -fsSL --retry 5 -o "$file" https://gitlab.com/CalcProgrammer1/OpenRGB/-/archive/release_1.1/OpenRGB-release_1.1.tar.gz
           [ "$(gunzip -c "$file" | git get-tar-commit-id)" = 8e16de27858cf2be6af54a33ce003df74cb9fd3e ]
+      - name: Write the checksums and the release text
+        shell: bash
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          (cd release && sha256sum ChromaRGBConnectSetup-*.exe OpenRGB-1.1-source.tar.gz > SHA256SUMS.txt)
+          hash=$(sha256sum "release/ChromaRGBConnectSetup-$version.exe" | cut -d' ' -f1)
+          # The scanned file and the published file must be the same.
+          grep -q "$hash" release/virus-scan.txt
+          bash .github/scripts/release-text.sh "$version" "$hash" "$GITHUB_REPOSITORY" > release-text.md
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-text.md
           files: |
             release/**/ChromaRGBConnectSetup-*.exe
             release/OpenRGB-1.1-source.tar.gz
+            release/SHA256SUMS.txt
+            release/virus-scan.txt
 
   package-check:
     runs-on: ubuntu-latest

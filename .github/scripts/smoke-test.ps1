@@ -125,8 +125,8 @@ foreach ($notice in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'licenses\GPL-2.0.
     if (-not (Test-Path "$appFolder\$notice")) { throw "$notice is not installed." }
 }
 
-# The menus are not on the first-run pages, so go through those first. Then real mouse clicks on File and Exit must close
-# the app. The title bar around the menus also drags the window, which once swallowed the clicks.
+# The menus are not on the first-run pages, so go through those first. Then real mouse clicks must open the About window,
+# and File and Exit must close the app. The title bar around the menus also drags the window, which once swallowed the clicks.
 $window = [Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
 function Find-Item([string]$name) {
     foreach ($attempt in 1..60) {
@@ -142,10 +142,10 @@ function Find-Item([string]$name) {
 foreach ($name in 'Choose brands', 'Find my devices') {
     (Find-Item $name).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
-foreach ($name in 'File', 'Exit') {
+function Click-Item([string]$name) {
     $item = Find-Item $name
     # The page can still be moving right after it opens.
-    if ($name -eq 'File') { Start-Sleep -Seconds 2 }
+    if ($name -eq 'Help') { Start-Sleep -Seconds 2 }
     $bounds = $item.Current.BoundingRectangle
     Write-Host "Clicking $name at $bounds"
     [NativeWindow]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
@@ -155,6 +155,16 @@ foreach ($name in 'File', 'Exit') {
     Start-Sleep -Milliseconds 100
     [NativeWindow]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
 }
+foreach ($name in 'Help', 'About Chroma RGB Connect') { Click-Item $name }
+Find-Item 'Source code on GitHub' | Out-Null
+Start-Sleep -Seconds 1
+Write-Host '--- Text with the About window open'
+$window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) |
+    ForEach-Object { try { $_.Current.Name } catch { } } | Where-Object { $_ } | Select-Object -Unique -Last 25 | Write-Host
+[Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep -Seconds 1
+
+foreach ($name in 'File', 'Exit') { Click-Item $name }
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }
 Write-Host 'File > Exit closed the app.'
 

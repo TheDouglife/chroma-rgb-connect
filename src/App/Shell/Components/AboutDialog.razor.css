@@ -2,35 +2,143 @@
 /* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
 /* See the LICENSE file in the project root for more information. */
 
-.about-app-logo {
-    margin-top: 24px;
+.about-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 24px 24px;
+    text-align: center;
+    background:
+        radial-gradient(60% 90% at 22% 0%, color-mix(in oklab, #2f6bff 26%, transparent), transparent),
+        radial-gradient(60% 90% at 78% 0%, color-mix(in oklab, #ff5a50 20%, transparent), transparent);
+}
+
+.about-name {
+    margin: 18px 0 2px;
+    font-family: var(--font-family-display);
+    font-size: 24px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.25;
+}
+
+.about-version {
+    margin: 0;
+    color: var(--foreground-color-muted);
+}
+
+.about-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 24px 20px;
+}
+
+.about-update,
+.about-links {
+    border: 1px solid light-dark(var(--border-color-muted), var(--glass-border));
+    border-radius: 16px;
+    background: var(--glass);
+}
+
+.about-update {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 14px 12px 18px;
+}
+
+.about-update-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--foreground-color-muted);
+}
+
+.about-update-dot-good {
+    background: var(--color-good);
+}
+
+.about-update-dot-busy {
+    background: var(--color-busy);
+}
+
+.about-update-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.about-update-title {
+    font-weight: var(--font-weight-semibold);
+}
+
+.about-update-detail {
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-sm);
+}
+
+.about-links {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .about-link {
-    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 16px 0 18px;
     border: 0;
     color: var(--foreground-color-default);
     font: inherit;
-    text-decoration: underline;
+    text-align: left;
+    text-decoration: none;
     background: none;
     cursor: pointer;
 }
 
+    .about-link:not(:last-child) {
+        border-bottom: 1px solid light-dark(var(--border-color-muted), var(--glass-border));
+    }
+
     .about-link:hover {
-        color: var(--foreground-color-accent);
+        background: var(--background-color-hover);
     }
 
-.update-spin-icon {
-    animation: spin 1s linear infinite;
-    fill: currentColor;
-    flex-shrink: 0;
-    align-self: center;
-    margin-right: 3px;
+    .about-link:focus-visible {
+        outline-offset: -3px;
+        border-radius: 14px;
+    }
+
+    .about-link span {
+        cursor: inherit;
+    }
+
+    .about-link svg {
+        flex-shrink: 0;
+        fill: none;
+        stroke: var(--foreground-color-muted);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        cursor: inherit;
+    }
+
+.about-credit {
+    margin: 4px 0 0;
+    color: var(--foreground-color-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
 }
 
-@keyframes spin {
-    100% {
-        -webkit-transform: rotate(360deg);
-        transform: rotate(360deg)
+    .about-credit a {
+        color: inherit;
     }
-}
+
+        .about-credit a:hover {
+            color: var(--foreground-color-default);
+        }

@@ -12,7 +12,7 @@ namespace ChromaConnect.Service.Lighting.Services;
 /// </summary>
 public class EffectsService : EffectsGrpc.EffectsGrpcBase
 {
-    private static readonly TimeSpan s_frameInterval = TimeSpan.FromMilliseconds(80);
+    private static readonly TimeSpan s_frameInterval = TimeSpan.FromMilliseconds(50);
 
     private readonly EffectStore _effectStore;
     private readonly LightFeed _lightFeed;

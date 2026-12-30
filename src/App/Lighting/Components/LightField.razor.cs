@@ -16,6 +16,9 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class LightField : IDisposable
 {
+    // As strong as an LED that is off.
+    private const uint MinimumStrength = 26;
+
     private readonly CancellationTokenSource _disposed = new();
     private string? _colorStyle;
     private Effect? _effect;
@@ -51,20 +54,18 @@ public partial class LightField : IDisposable
     }
 
     /// <summary>
-    /// Makes sure that a faintly lit LED never looks darker than one that is off.
+    /// Shows a dim light as a clear one, so that it looks like light on any background and never like black paint.
     /// </summary>
-    /// <param name="color">The color, packed as 0xRRGGBB.</param>
+    /// <param name="color">The color, packed as 0xRRGGBB. It must not be black.</param>
     /// <returns>The CSS color.</returns>
-    public static string ToScreenColor(uint color)
+    private static string ToLight(uint color)
     {
         var red = (color >> 16) & 0xFF;
         var green = (color >> 8) & 0xFF;
         var blue = color & 0xFF;
+        var strength = Math.Max(red, Math.Max(green, blue));
 
-        // The brighter the light, the less of the unlit grey shows, so that colors stay pure.
-        var unlit = 255 - Math.Max(red, Math.Max(green, blue));
-
-        return $"#{Math.Max(red, 0x26 * unlit / 255):x2}{Math.Max(green, 0x2A * unlit / 255):x2}{Math.Max(blue, 0x33 * unlit / 255):x2}";
+        return $"#{red * 255 / strength:x2}{green * 255 / strength:x2}{blue * 255 / strength:x2}{Math.Max(strength, MinimumStrength):x2}";
     }
 
     /// <inheritdoc/>
@@ -128,9 +129,19 @@ public partial class LightField : IDisposable
             {
                 if (device.Colors[led] != 0)
                 {
-                    style.Append($"--d{device.Index}-{led}:{ToScreenColor(device.Colors[led])};");
+                    style.Append($"--d{device.Index}-{led}:{ToLight(device.Colors[led])};");
                 }
             }
+        }
+
+        // Three samples of the device with the most lights color the window itself.
+        var main = frame.Devices.MaxBy(device => device.Colors.Count)?.Colors;
+
+        for (var i = 0; i < 3 && main?.Count > 0; i++)
+        {
+            var color = main[main.Count * ((2 * i) + 1) / 6];
+
+            style.Append($"--ambient-{i + 1}:{(color == 0 ? "transparent" : ToLight(color))};");
         }
 
         _colorStyle = style.ToString();

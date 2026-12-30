@@ -2,63 +2,34 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
-<span class="badge @(Active ? "active" : "")" style="--color:@LightField.ToScreenColor(Color)" aria-hidden="true">
-    @if (Kind == EffectKind.Spectrum)
-    {
-        <span class="wheel"></span>
-    }
-    else
-    {
-        <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            @switch (Kind)
-            {
-                case EffectKind.Synapse:
-                    <g class="sync" stroke="#44d62c">
-                        <path d="M14 22a10.5 10.5 0 0 1 18.5-5M34 26a10.5 10.5 0 0 1-18.5 5" />
-                        <path d="M33 10.5V17h-6.5M15 37.5V31h6.5" />
-                    </g>
-                    break;
-                case EffectKind.Wave:
-                    <defs>
-                        <linearGradient id="effect-wave" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#ff2d55" />
-                            <stop offset=".25" stop-color="#ffb000" />
-                            <stop offset=".5" stop-color="#2de05a" />
-                            <stop offset=".75" stop-color="#1fb6ff" />
-                            <stop offset="1" stop-color="#a03cff" />
-                        </linearGradient>
-                    </defs>
-                    <path class="wave" fill="url(#effect-wave)" d="M2 34C8 33 11 27 15 21 19 15 25 12 31 14c5 1.7 7.5 6 6.5 10-.8 3.2-4 4.8-6.5 3.5-2-1-2.5-3.5-.8-5-4.2.2-6.2 3.5-5.2 7 1.3 4.5 7 6.5 21 4.5v14H2V34Z" />
-                    break;
-                case EffectKind.Fire:
-                    <g class="flame">
-                        <path fill="#e8260c" d="M24 7c1.5 6 10.5 10.5 10.5 20.5C34.5 34.5 30 39 24 39s-10.5-4.5-10.5-11c0-4.5 2.5-7 4-10 .8 2 1.7 3 3 3.5C20 16 21.5 11 24 7Z" />
-                        <path fill="#ff8a00" d="M25 18c.5 4 5.5 6.5 5.5 12.5 0 4.5-2.8 7.5-6.5 7.5s-6.5-2.8-6.5-6.8c0-3 1.7-4.7 2.7-6.7.7 1.5 1.3 2.2 2.3 2.5-.2-3.5.8-6.5 2.5-9Z" />
-                        <path fill="#ffd84a" d="M24.5 28c.3 2 2.7 3.3 2.7 6 0 2.3-1.4 4-3.2 4s-3.3-1.5-3.3-3.7c0-2.6 2.6-3.8 3.8-6.3Z" />
-                    </g>
-                    break;
-                case EffectKind.Starlight:
-                    <g fill="var(--color)">
-                        <path class="star" d="M22 10c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12Z" />
-                        <path class="star late" d="M35 27.5c.5 3.5 1.5 4.5 5 5-3.5.5-4.5 1.5-5 5-.5-3.5-1.5-4.5-5-5 3.5-.5 4.5-1.5 5-5Z" />
-                        <path class="star later" d="M35 9.5c.3 2.5 1.2 3.2 3.5 3.5-2.3.3-3.2 1-3.5 3.5-.3-2.5-1.2-3.2-3.5-3.5 2.3-.3 3.2-1 3.5-3.5Z" />
-                    </g>
-                    break;
-                case EffectKind.Breathing:
-                    <g class="breath">
-                        <path fill="var(--color)" opacity=".35" d="M0 37C9 37 10 13 17 13S25 37 34 37Z" />
-                        <path fill="var(--color)" d="M13 37c9 0 10-19 17-19s8 19 18 19Z" opacity=".85" />
-                    </g>
-                    break;
-                case EffectKind.Static:
-                    <circle cx="24" cy="24" r="11" fill="var(--color)" />
-                    break;
-                default:
-                    <path stroke="#8d95a3" d="M24 12v11M17 16.5a11 11 0 1 0 14 0" />
-                    break;
-            }
-        </svg>
-    }
+<span class="glyph @(Active ? "active" : "")" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        @switch (Kind)
+        {
+            case EffectKind.Synapse:
+                <g class="turn"><path d="M7 14a9.5 9.5 0 0 1 16.5-4.5M25 18a9.5 9.5 0 0 1-16.5 4.5M24 4.5v5.5h-5.5M8 27.5V22h5.5" /></g>
+                break;
+            case EffectKind.Wave:
+                <g class="sway"><path d="M3 11c3.25-4 6.5-4 9.75 0s6.5 4 9.75 0 4.75-3.5 6.5-2" /><path opacity=".6" d="M3 17.5c3.25-4 6.5-4 9.75 0s6.5 4 9.75 0 4.75-3.5 6.5-2" /><path opacity=".3" d="M3 24c3.25-4 6.5-4 9.75 0s6.5 4 9.75 0 4.75-3.5 6.5-2" /></g>
+                break;
+            case EffectKind.Fire:
+                <g class="flicker"><path d="M16.5 3.5c.8 5 7.5 8 7.5 15.5a8 8 0 0 1-16 0c0-3.5 2-5.5 3.2-8 .6 1.6 1.3 2.4 2.3 2.8C13.3 9.8 14.5 6.3 16.5 3.5Z" /><path opacity=".5" d="M16.3 17.5c.3 2 2.7 2.8 2.7 5.3a3 3 0 0 1-6 0c0-2.3 2.2-3.2 3.3-5.3Z" /></g>
+                break;
+            case EffectKind.Starlight:
+                <path class="fade" d="M13.5 6c.8 6 3 8.2 9 9-6 .8-8.2 3-9 9-.8-6-3-8.2-9-9 6-.8 8.2-3 9-9Z" />
+                <path class="fade late" opacity=".6" d="M24.5 20.5c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4Z" />
+                break;
+            case EffectKind.Spectrum:
+                <g class="turn"><circle cx="16" cy="16" r="11" opacity=".35" /><path d="M16 5a11 11 0 0 1 11 11" /><circle cx="16" cy="16" r="4.5" opacity=".6" /></g>
+                break;
+            case EffectKind.Breathing:
+                <g class="fade"><circle cx="16" cy="16" r="4" /><circle cx="16" cy="16" r="8" opacity=".55" /><circle cx="16" cy="16" r="12" opacity=".25" /></g>
+                break;
+            default:
+                <circle cx="16" cy="16" r="9" fill="currentColor" stroke="none" />
+                break;
+        }
+    </svg>
 </span>
 
 @code {
@@ -67,12 +38,6 @@
     /// </summary>
     [Parameter, EditorRequired]
     public EffectKind Kind { get; set; }
-
-    /// <summary>
-    /// The color that the user picked, packed as 0xRRGGBB.
-    /// </summary>
-    [Parameter]
-    public uint Color { get; set; }
 
     /// <summary>
     /// If the effect is running. The picture then moves.

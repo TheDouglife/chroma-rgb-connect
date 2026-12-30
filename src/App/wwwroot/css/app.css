@@ -18,7 +18,6 @@
     --background-color-inset: #ffffff;
     --background-color-tertiary: #e9ecf1;
     --background-color-hover: rgba(26, 29, 35, .06);
-    --background-color-raised: #dfe3ea;
     --background-color-accent: #2b303a;
     --background-color-accent-muted: #414855;
     --background-color-accent-emphasis: #15181d;
@@ -45,12 +44,11 @@
     --foreground-color-accent: #ffffff;
     --foreground-color-on-accent: #1b1e24;
     --foreground-color-danger: #ff9d94;
-    --background-color-default: #1f2329;
-    --background-color-muted: #292e36;
-    --background-color-inset: #1f2329;
-    --background-color-tertiary: #1f2329;
+    --background-color-default: #111216;
+    --background-color-muted: #1c1e24;
+    --background-color-inset: #111216;
+    --background-color-tertiary: #111216;
     --background-color-hover: rgba(236, 238, 242, .07);
-    --background-color-raised: #3b424d;
     --background-color-accent: #e4e8ee;
     --background-color-accent-muted: #ffffff;
     --background-color-accent-emphasis: #c3cad5;
@@ -83,7 +81,6 @@
         --background-color-inset: #ffffff;
         --background-color-tertiary: #e9ecf1;
         --background-color-hover: rgba(26, 29, 35, .06);
-        --background-color-raised: #dfe3ea;
         --background-color-accent: #2b303a;
         --background-color-accent-muted: #414855;
         --background-color-accent-emphasis: #15181d;
@@ -112,12 +109,11 @@
         --foreground-color-accent: #ffffff;
         --foreground-color-on-accent: #1b1e24;
         --foreground-color-danger: #ff9d94;
-        --background-color-default: #1f2329;
-        --background-color-muted: #292e36;
-        --background-color-inset: #1f2329;
-        --background-color-tertiary: #1f2329;
+        --background-color-default: #111216;
+        --background-color-muted: #1c1e24;
+        --background-color-inset: #111216;
+        --background-color-tertiary: #111216;
         --background-color-hover: rgba(236, 238, 242, .07);
-        --background-color-raised: #3b424d;
         --background-color-accent: #e4e8ee;
         --background-color-accent-muted: #ffffff;
         --background-color-accent-emphasis: #c3cad5;
@@ -135,7 +131,30 @@
     }
 }
 
+@property --ambient-1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ambient-2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ambient-3 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
 [data-theme] {
+    --ambient-strength: 22%;
+    --glass: light-dark(rgba(255, 255, 255, .58), rgba(255, 255, 255, .05));
+    --glass-raised: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .11));
+    --glass-border: light-dark(rgba(255, 255, 255, .8), rgba(255, 255, 255, .08));
+    --unlit: light-dark(rgba(26, 29, 35, .12), rgba(255, 255, 255, .1));
     --font-family-sans-serif: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
     --font-family-monospace: "Cascadia Mono", Consolas, monospace;

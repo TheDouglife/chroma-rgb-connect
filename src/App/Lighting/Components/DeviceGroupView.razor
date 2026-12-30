@@ -28,7 +28,18 @@
                     }
                 </header>
                 <div class="device-visual">
-                    <DeviceVisual Type="@_active.Type" Units="[_activeUnit]" />
+                    <DeviceVisual Type="@_active.Type" Units="[_activeUnit]" Picture="@_pictures.GetValueOrDefault(_active.Name)" />
+                </div>
+                <div class="picture-actions">
+                    <label class="picture-pick">
+                        <InputFile accept="image/*" OnChange="ChoosePicture" />
+                        @(_pictures.ContainsKey(_active.Name) ? "Change picture" : "Use your own picture")
+                    </label>
+                    @if (_pictures.ContainsKey(_active.Name))
+                    {
+                        <button type="button" class="picture-pick" @onclick="RemovePicture">Remove picture</button>
+                    }
+                    <span role="status">@_pictureMessage</span>
                 </div>
                 <DevicePanel @key="_activeUnit.Index" DeviceIndex="_activeUnit.Index" />
             }
@@ -39,7 +50,7 @@
                     @foreach (var group in _groups)
                     {
                         <button @key="group.Name" type="button" class="device" @onclick="() => Open(group)">
-                            <span class="device-lights"><DeviceVisual Type="@group.Type" Units="group.Units" /></span>
+                            <span class="device-lights"><DeviceVisual Type="@group.Type" Units="group.Units" Picture="@_pictures.GetValueOrDefault(group.Name)" /></span>
                             <span class="device-label">
                                 <span class="device-name" title="@group.Name">@group.Name</span>
                                 <span class="device-type">@(group.Units.Count > 1 ? $"{group.Type}, {group.Units.Count} units" : group.Type)</span>

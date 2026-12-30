@@ -5,8 +5,12 @@
 .panel {
     display: flex;
     flex-direction: column;
-    flex: 0 0 336px;
+    flex: 0 0 332px;
     min-height: 0;
+    margin: 4px 12px 12px 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    background: var(--glass);
 }
 
 .panel-scroll {
@@ -15,7 +19,7 @@
     flex: 1;
     gap: 14px;
     min-height: 0;
-    padding: 4px 16px 16px;
+    padding: 14px 18px 16px;
     overflow: hidden auto;
 }
 
@@ -51,22 +55,23 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 14px 4px 10px;
-    border-radius: 12px;
-    background: var(--background-color-muted);
+    gap: 10px;
+    padding: 18px 4px 13px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: var(--glass);
     transition: background-color 120ms ease-out;
 }
 
     .tile:hover {
-        background: var(--background-color-raised);
+        background: var(--glass-raised);
     }
 
-    .tile:active ::deep .badge {
+    .tile:active ::deep .glyph {
         transform: scale(.94);
     }
 
-    .tile ::deep .badge {
+    .tile ::deep .glyph {
         transition: transform 120ms ease-out;
     }
 
@@ -76,8 +81,11 @@
     }
 
     .tile:has(input:checked) {
-        color: var(--foreground-color-on-accent);
-        background: var(--background-color-accent);
+        background:
+            linear-gradient(var(--glass-raised), var(--glass-raised)) padding-box,
+            linear-gradient(var(--background-color-muted), var(--background-color-muted)) padding-box,
+            linear-gradient(135deg, var(--ambient-1), var(--ambient-2), var(--ambient-3)) border-box,
+            linear-gradient(var(--foreground-color-neutral), var(--foreground-color-neutral)) border-box;
     }
 
         .tile:has(input:checked) .tile-name {
@@ -86,21 +94,19 @@
 
     .tile:has(input:focus-visible),
     .slider:has(input:focus-visible),
-    .any:has(input:focus-visible) {
+    .hue:has(input:focus-visible) {
         outline: 2px solid var(--foreground-color-default);
         outline-offset: 2px;
     }
 
 .wide {
     flex-direction: row;
-    gap: 12px;
-    padding: 10px 14px 10px 12px;
+    gap: 14px;
+    padding: 13px 18px;
 }
 
-    .wide ::deep .badge {
+    .wide ::deep .glyph {
         flex-shrink: 0;
-        width: 44px;
-        height: 44px;
     }
 
 .tile-text {
@@ -144,37 +150,53 @@
     color: var(--foreground-color-muted);
 }
 
-.swatches {
-    display: grid;
+.color {
+    display: flex;
     flex-shrink: 0;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    gap: 10px;
 }
 
-.swatch {
+.hue {
     position: relative;
-    height: 36px;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: var(--swatch);
-    box-shadow: inset 0 0 0 1px rgba(128, 136, 150, .35);
+    flex: 1;
+    height: 44px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #ffffff, #ff0000 7.7%, #ffff00 23.1%, #00ff00 38.5%, #00ffff 53.8%, #0000ff 69.2%, #ff00ff 84.6%, #ff0000);
 }
 
-    .swatch[aria-pressed=true],
-    .swatch.picked {
-        box-shadow: inset 0 0 0 2px var(--foreground-color-default), inset 0 0 0 5px var(--background-color-default);
+.thumb {
+    position: absolute;
+    top: 7px;
+    left: clamp(7px, calc(var(--value) - 15px), calc(100% - 37px));
+    width: 30px;
+    height: 30px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: var(--color);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .4);
+}
+
+.exact {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--color);
+}
+
+    .exact:has(input:focus-visible) {
+        outline: 2px solid var(--foreground-color-default);
+        outline-offset: 2px;
     }
 
-.any {
-    background: linear-gradient(90deg, #ff2d2d, #ffb000, #2de05a, #1fd0ff, #6a4bff, #ff2d9b);
-}
-
-    .any input {
+    .hue input,
+    .exact input {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
+        margin: 0;
         opacity: 0;
     }
 
@@ -186,10 +208,10 @@
     align-items: center;
     justify-content: space-between;
     height: 44px;
-    padding: 0 14px;
+    padding: 0 18px;
     overflow: hidden;
-    border-radius: 12px;
-    background: linear-gradient(90deg, var(--background-color-raised) var(--value), var(--background-color-muted) var(--value));
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--glass), var(--glass-raised)) 0 0 / var(--value) 100% no-repeat, var(--glass);
 }
 
     .slider::before {
@@ -220,7 +242,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 16px 12px;
+    padding: 8px 10px 10px 20px;
 }
 
 .engine {

@@ -3,6 +3,7 @@
 /* See the LICENSE file in the project root for more information. */
 
 .window {
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     width: 100%;

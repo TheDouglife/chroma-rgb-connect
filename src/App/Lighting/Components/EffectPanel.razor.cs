@@ -6,6 +6,7 @@ using ChromaConnect.App.Core.Services;
 using ChromaConnect.App.Lighting.Commands;
 using ChromaConnect.App.Lighting.Queries;
 using ChromaConnect.App.Shell.Services;
+using ChromaConnect.Common.Lighting;
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Status;
 using Grpc.Core;
@@ -30,18 +31,18 @@ public partial class EffectPanel
         (EffectKind.Static, "Static")
     ];
 
-    private static readonly (string Name, uint Color)[] s_colors =
-    [
-        ("Red", 0xFF0000),
-        ("Orange", 0xFF6000),
-        ("Yellow", 0xFFC800),
-        ("Green", 0x00FF30),
-        ("Cyan", 0x00E0FF),
-        ("Blue", 0x2F6BFF),
-        ("Purple", 0x9000FF),
-        ("Pink", 0xFF2090),
-        ("White", 0xFFFFFF)
-    ];
+    // The start of the color slider is white, and the rest goes around the color wheel.
+    private const int MinimumHue = -30;
+
+    private int Hue
+    {
+        get
+        {
+            var color = System.Drawing.Color.FromArgb((int)_effect!.Color);
+
+            return Math.Max(color.R, Math.Max(color.G, color.B)) - Math.Min(color.R, Math.Min(color.G, color.B)) < 24 ? MinimumHue : (int)color.GetHue();
+        }
+    }
 
     private (string Text, string Class) Engine => StatusMonitor.Current?.Engine switch
     {
@@ -134,6 +135,11 @@ public partial class EffectPanel
         }
 
         return Change(effect => effect.Kind = _lastKind);
+    }
+
+    private Task OnHueChanged(ChangeEventArgs e)
+    {
+        return ChangeNumber(e, (effect, hue) => effect.Color = hue < 0 ? 0xFFFFFF : EffectRenderer.FromHue(hue / 360.0));
     }
 
     private Task OnColorPicked(ChangeEventArgs e)

@@ -39,10 +39,10 @@
 
     .zone ::deep input {
         width: 88px;
-        height: 32px;
+        height: 36px;
         padding: 0 10px;
         border: 1px solid var(--border-color-neutral);
-        border-radius: 5px;
+        border-radius: 12px;
         color: inherit;
         font: inherit;
         font-variant-numeric: tabular-nums;

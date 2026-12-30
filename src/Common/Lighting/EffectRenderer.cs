@@ -155,7 +155,12 @@ public static class EffectRenderer
         }
     }
 
-    private static uint FromHue(double turns)
+    /// <summary>
+    /// Gets a pure color.
+    /// </summary>
+    /// <param name="turns">The place on the color wheel. Every whole number is red.</param>
+    /// <returns>The color, packed as 0xRRGGBB.</returns>
+    public static uint FromHue(double turns)
     {
         var hue = (turns - Math.Floor(turns)) * 6;
 

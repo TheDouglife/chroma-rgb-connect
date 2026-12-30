@@ -27,7 +27,7 @@ internal static partial class WindowAppearance
         var useLightTheme = key?.GetValue("AppsUseLightTheme") is not 0;
 
         // The format is 0xAARRGGBB and must match --background-color-default in app.css.
-        Environment.SetEnvironmentVariable("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", useLightTheme ? "0xFFE9ECF1" : "0xFF1F2329");
+        Environment.SetEnvironmentVariable("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", useLightTheme ? "0xFFE9ECF1" : "0xFF111216");
     }
 
     /// <summary>

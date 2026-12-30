@@ -13,7 +13,7 @@
     height: 36px;
     padding: 0 12px;
     border: 1px solid var(--border-color-neutral);
-    border-radius: 5px;
+    border-radius: 12px;
     color: inherit;
     font: inherit;
     background: var(--background-color-inset);

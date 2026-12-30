@@ -2,6 +2,8 @@
 @* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. *@
 @* See the LICENSE file in the project root for more information. *@
 
+@using System.Globalization
+
 <aside class="panel" aria-label="Effect">
     <div class="panel-scroll">
         @if (Enabled && _effect != null)
@@ -17,7 +19,7 @@
                     {
                         <label class="tile">
                             <input type="radio" name="effect" checked="@(_effect.Kind == kind)" @onchange="() => Change(effect => effect.Kind = kind)" />
-                            <EffectIcon Kind="kind" Color="_effect.Color" Active="@(_effect.Kind == kind)" />
+                            <EffectIcon Kind="kind" Active="@(_effect.Kind == kind)" />
                             <span class="tile-name">@name</span>
                         </label>
                     }
@@ -39,13 +41,13 @@
             {
                 @if (EffectRenderer.UsesColor(_effect.Kind))
                 {
-                    <div class="swatches" role="group" aria-label="Color">
-                        @foreach (var (name, color) in s_colors)
-                        {
-                            <button type="button" class="swatch" style="--swatch:#@(color.ToString("x6"))" title="@name" aria-label="@name" aria-pressed="@(_effect.Color == color ? "true" : "false")" @onclick="() => Change(effect => effect.Color = color)"></button>
-                        }
-                        <label class="swatch any @(s_colors.Any(option => option.Color == _effect.Color) ? "" : "picked")" title="Pick any color">
-                            <input type="color" aria-label="Pick any color" value="#@(_effect.Color.ToString("x6"))" @oninput="OnColorPicked" />
+                    <div class="color" style="--color:#@(_effect.Color.ToString("x6"));--value:@(((Hue - MinimumHue) * 100.0 / (360 - MinimumHue)).ToString("0.#", CultureInfo.InvariantCulture))%">
+                        <label class="hue">
+                            <span class="thumb"></span>
+                            <input type="range" aria-label="Color" min="@MinimumHue" max="360" value="@Hue" @oninput="OnHueChanged" />
+                        </label>
+                        <label class="exact" title="Pick an exact color">
+                            <input type="color" aria-label="Pick an exact color" value="#@(_effect.Color.ToString("x6"))" @oninput="OnColorPicked" />
                         </label>
                     </div>
                 }

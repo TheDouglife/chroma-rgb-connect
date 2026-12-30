@@ -26,6 +26,7 @@ public static class LightingExtensions
         builder.Services.AddChromaConnectGrpcClient<LightingGrpc.LightingGrpcClient>(builder.Configuration);
         builder.Services.AddChromaConnectGrpcClient<EffectsGrpc.EffectsGrpcClient>(builder.Configuration);
         builder.Services.TryAddSingleton<EventService>();
+        builder.Services.TryAddSingleton<DevicePictures>();
         builder.Services.AddHostedService<EventMonitor>();
 
         return builder;

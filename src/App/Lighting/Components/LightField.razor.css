@@ -5,3 +5,15 @@
 .light-field {
     display: contents;
 }
+
+/* The window itself is lit by the lights. */
+.ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(70% 90% at 0% 0%, color-mix(in oklab, var(--ambient-1) var(--ambient-strength), transparent), transparent),
+        radial-gradient(60% 90% at 62% 110%, color-mix(in oklab, var(--ambient-2) var(--ambient-strength), transparent), transparent),
+        radial-gradient(50% 80% at 108% 10%, color-mix(in oklab, var(--ambient-3) var(--ambient-strength), transparent), transparent);
+    transition: --ambient-1 600ms linear, --ambient-2 600ms linear, --ambient-3 600ms linear;
+}

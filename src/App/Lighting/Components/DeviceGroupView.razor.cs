@@ -8,6 +8,9 @@ using ChromaConnect.App.Lighting.Services;
 using ChromaConnect.Common.Protos.Status;
 using MediatR;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
+using System.IO;
 
 namespace ChromaConnect.App.Lighting.Components;
 
@@ -16,6 +19,9 @@ namespace ChromaConnect.App.Lighting.Components;
 /// </summary>
 public partial class DeviceGroupView : IDisposable
 {
+    private const int MaximumPictureSize = 1000;
+    private const long MaximumPictureBytes = 8 * 1024 * 1024;
+
     /// <summary>
     /// The <see cref="Services.EventService"/>.
     /// </summary>
@@ -38,6 +44,14 @@ public partial class DeviceGroupView : IDisposable
     private LightGroup? _active;
     private LightUnit? _activeUnit;
     private EffectPanel? _panel;
+    private readonly Dictionary<string, string> _pictures = [];
+    private string? _pictureMessage;
+
+    /// <summary>
+    /// The <see cref="Services.DevicePictures"/>.
+    /// </summary>
+    [Inject]
+    public required DevicePictures DevicePictures { get; set; }
 
     private StatusResponse? Status => StatusMonitor.Current;
 
@@ -68,6 +82,47 @@ public partial class DeviceGroupView : IDisposable
     {
         _active = group;
         _activeUnit = group?.Units[0];
+        _pictureMessage = null;
+    }
+
+    private async Task ChoosePicture(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            // The browser part turns any image into a small PNG file, which also keeps transparent backgrounds.
+            var image = await e.File.RequestImageFileAsync("image/png", MaximumPictureSize, MaximumPictureSize);
+
+            await using var stream = image.OpenReadStream(MaximumPictureBytes);
+            await DevicePictures.SaveAsync(_active!.Name, stream);
+            await LoadPicture(_active.Name);
+
+            _pictureMessage = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JSException)
+        {
+            _pictureMessage = "That picture could not be used. Try a PNG or JPG file.";
+        }
+    }
+
+    private void RemovePicture()
+    {
+        try
+        {
+            DevicePictures.Remove(_active!.Name);
+            _pictures.Remove(_active.Name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _pictureMessage = "The picture could not be removed. Try again.";
+        }
+    }
+
+    private async Task LoadPicture(string device)
+    {
+        if (await DevicePictures.GetAsync(device) is { } picture)
+        {
+            _pictures[device] = picture;
+        }
     }
 
     private void OnChanged()
@@ -101,6 +156,11 @@ public partial class DeviceGroupView : IDisposable
 
         // The device with the most lights comes first, because an odd number of devices gives the first one a full row.
         _groups = [.. loaded.Where(group => group.Units.Count > 0).OrderByDescending(group => group.LedCount)];
+
+        foreach (var group in _groups.Where(group => !_pictures.ContainsKey(group.Name)))
+        {
+            await LoadPicture(group.Name);
+        }
 
         var unit = _activeUnit?.Index;
 

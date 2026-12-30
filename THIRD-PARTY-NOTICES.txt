@@ -6,7 +6,7 @@ below. Full license texts that are not printed here are in the "licenses" folder
 
 BASED ON
 
-Chroma Control - https://github.com/ChromaControl/ChromaControl
+Chroma Control - https://github.com/ChromaControl/ChromaControl and https://github.com/ChromaControl/SDK
 Copyright (c) Chroma Control Contributors. MIT License, see LICENSE.txt.
 
 

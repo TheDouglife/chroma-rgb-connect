@@ -1,7 +1,7 @@
 @font-face { font-family: "Red Hat Display"; src: url("fonts/red-hat-display-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: "Red Hat Text"; src: url("fonts/red-hat-text-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
-/* The page is a dark room. The LEDs are the only thing that gives it color, apart from the brand green on downloads. */
+/* The page is a dark room. The LEDs are the only thing that gives it color, apart from the blue from the app icon on downloads. */
 :root {
   color-scheme: dark;
   --room: #07080b;
@@ -10,8 +10,8 @@
   --ink: #f3f4f7;
   --muted: #b3b9c4;
   --risk: #f0b65c;
-  --green: #397d17;
-  --green-lit: #458f1f;
+  --blue: #1f5fe6;
+  --blue-lit: #2a66f0;
   --display: "Red Hat Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -27,10 +27,10 @@ a { color: var(--ink); text-underline-offset: .22em; text-decoration-color: rgb(
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
 .wrap { width: min(1360px, 100% - 48px); margin-inline: auto; }
-.skip { position: fixed; left: 20px; top: -80px; z-index: 20; padding: 12px 16px; color: #fff; background: var(--green); }
+.skip { position: fixed; left: 20px; top: -80px; z-index: 20; padding: 12px 16px; color: #fff; background: var(--blue); }
 .skip:focus { top: 12px; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 30px; border-radius: 14px; color: #fff; background: var(--green); font: 700 1.125rem/1.2 var(--display); text-decoration: none; }
-.button:hover { background: var(--green-lit); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 30px; border-radius: 14px; color: #fff; background: var(--blue); font: 700 1.125rem/1.2 var(--display); text-decoration: none; }
+.button:hover { background: var(--blue-lit); }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
 .release { margin-top: 14px; font-size: 1rem; }
 
@@ -121,7 +121,7 @@ footer li a { display: inline-flex; align-items: center; min-height: 32px; }
 #dock .switch { display: flex; flex: none; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px 0 10px; font: 700 1.0625rem/1.2 var(--display); cursor: pointer; }
 #dock .switch input { appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #5a606c; cursor: pointer; transition: background-color .18s; }
 #dock .switch input::before { content: ""; display: block; width: 24px; height: 24px; margin: 4px; border-radius: 50%; background: #fff; transition: translate .18s; }
-#dock .switch input:checked { background: var(--green-lit); }
+#dock .switch input:checked { background: var(--blue-lit); }
 #dock .switch input:checked::before { translate: 22px 0; }
 #dock fieldset { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; border-radius: 16px; }
 #dock .effect { position: relative; flex: none; }

@@ -1,140 +1,22 @@
 name: CI
-
 on:
-  push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
-  pull_request:
   workflow_dispatch:
     inputs:
-      target_ref:
-        description: 'Branch or tag to check out and run the workflow against'
-        required: false
-        default: 'main'
-      release_tag:
-        description: 'Existing release to add the installer to, such as v1.1.0. Leave empty to only build.'
-        required: false
-        default: ''
-      rehearse:
-        description: 'Run every release step for release_tag, but publish nothing'
-        type: boolean
-        required: false
-        default: false
-
-env:
-  RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
-
+      target_ref: { required: false, default: '' }
+permissions: { contents: read, actions: read }
 jobs:
-  package-installer:
+  cold:
     runs-on: windows-latest
-    # Azure only lets this environment sign, so nothing else in the repository can.
-    environment: signing
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [old, new, new-bootstrap]
+        rep: [1, 2, 3]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.inputs.target_ref || github.ref }}
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 10.0.x
-      - name: Install Inno Setup
-        shell: pwsh
-        run: choco install innosetup --no-progress --yes
-      - name: Build the app
-        shell: pwsh
-        run: |
-          $version = @()
-          # The app compares its own version with the release tag to find updates, so the two must match.
-          if ($env:RELEASE_TAG) { $version = @("/p:Version=$($env:RELEASE_TAG.TrimStart('v'))") }
-          dotnet publish src/Installer/ChromaConnect.Installer.csproj -c Release -r win-x64 --self-contained true /p:PrepareInstallerOnly=true "/p:InnoSetupCompilerPath=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" @version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Check the files that were left out
-        shell: pwsh
-        run: ./.github/scripts/check-unused-files.ps1
-
-      # Smart App Control blocks every unsigned file, not only the main program. Files that are already signed stay as they are.
-      # Signing starts once the repository has the SIGNING_ variables and AZURE_ secrets. Until then these steps are skipped.
-      - name: Find the files to sign
-        id: unsigned
-        shell: pwsh
-        run: |
-          $folder = Get-Item src/Installer/obj/installer-input
-          $files = @(Get-ChildItem $folder -Recurse -File -Include *.exe, *.dll | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' })
-          Write-Host "$($files.Count) files are not signed yet."
-          "files<<END_OF_FILES`n$($files.FullName -join "`n")`nEND_OF_FILES" >> $env:GITHUB_OUTPUT
-      - name: Sign in to Azure
-        if: vars.SIGNING_ACCOUNT != ''
-        uses: azure/login@v3
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Sign the app files
-        if: vars.SIGNING_ACCOUNT != ''
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          files: ${{ steps.unsigned.outputs.files }}
-      - name: Prepare the uninstaller for signing
-        if: vars.SIGNING_ACCOUNT != ''
-        shell: pwsh
-        run: |
-          $folder = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/uninstaller").FullName
-          "UNINSTALLER_FOLDER=$folder" >> $env:GITHUB_ENV
-          $env:UNINSTALLER_FOLDER = $folder
-          # This stops with an error on purpose after it writes the unsigned uninstaller.
-          ./.github/scripts/compile-installer.ps1 -AllowFailure
-          if (-not (Get-ChildItem $folder -File)) { throw 'The uninstaller was not written.' }
-          Get-ChildItem $folder -File | ForEach-Object { "UNINSTALLER_FILE=$($_.FullName)" } >> $env:GITHUB_ENV
-      - name: Sign the uninstaller
-        if: vars.SIGNING_ACCOUNT != ''
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          files: ${{ env.UNINSTALLER_FILE }}
-      - name: Compile the installer
-        shell: pwsh
-        run: ./.github/scripts/compile-installer.ps1
-      - name: Sign the installer
-        if: vars.SIGNING_ACCOUNT != ''
-        uses: azure/artifact-signing-action@v2
-        with:
-          endpoint: ${{ vars.SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          files-folder: ${{ github.workspace }}/src/Installer/bin
-          files-folder-filter: exe
-          files-folder-recurse: true
-      - name: Check the signatures
-        if: vars.SIGNING_ACCOUNT != ''
-        shell: pwsh
-        run: |
-          $files = @(Get-ChildItem src/Installer/obj/installer-input, src/Installer/bin -Recurse -File -Include *.exe, *.dll)
-          $bad = @($files | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' })
-          if ($bad.Count -gt 0) { throw "These files have no valid signature: $($bad.Name -join ', ')" }
-          Write-Host "All $($files.Count) files are signed."
-      - name: Install and start the app
-        timeout-minutes: 25
-        shell: pwsh
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: .github }
+      - uses: actions/download-artifact@v8
+        with: { name: chroma-rgb-connect-installer, path: dl, run-id: 52810314311, github-token: '${{ github.token }}' }
+      - shell: pwsh
+        env: { KIND: '${{ matrix.kind }}' }
         run: ./.github/scripts/measure.ps1

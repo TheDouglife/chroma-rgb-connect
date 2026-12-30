@@ -18,6 +18,11 @@ PrivilegesRequired=admin
 CloseApplications=force
 ; Makes Windows refresh its icons, so an update does not leave the old one on the taskbar.
 ChangesAssociations=yes
+#ifdef SignedUninstallerDir
+; The first compilation writes the uninstaller here and stops. The second one uses it once it is signed.
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerDir}
+#endif
 SetupIconFile={#PublishDir}\wwwroot\favicon.ico
 LicenseFile={#LicenseFile}
 MissingRunOnceIdsWarning=no

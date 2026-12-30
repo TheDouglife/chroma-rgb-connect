@@ -68,6 +68,13 @@
     <Delete Files="@(DocumentFiles)"/>
     <Delete Files="@(InstallerFiles)"/>
 
+    <!-- The build server signs the files in InstallerInputDir first and then runs CompileInstaller itself. -->
+    <CallTarget Targets="CompileInstaller" Condition="'$(PrepareInstallerOnly)' != 'true'" />
+
+  </Target>
+
+  <Target Name="CompileInstaller">
+
     <Message Text="Generating installer executable. This process might take a while."
              Importance="High"/>
 
@@ -80,7 +87,7 @@
                    /DAuthors=&quot;$(Authors)&quot; ^
                    /DObjDir=&quot;$(MSBuildProjectExtensionsPath)&quot; ^
                    /DPublishDir=&quot;$(InstallerInputDir)&quot; ^
-                   /DLicenseFile=&quot;$(MSBuildThisFileDirectory)../../LICENSE.txt&quot;"/>
+                   /DLicenseFile=&quot;$(MSBuildThisFileDirectory)../../LICENSE.txt&quot; $(InnoSetupArguments)"/>
     
     <RemoveDir Directories="$(PublishDir)"/>
     <MakeDir Directories="$(PublishDir)"/>

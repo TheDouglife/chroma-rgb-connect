@@ -18,7 +18,7 @@ GNU General Public License, version 2, see licenses/GPL-2.0.txt.
 
 OpenRGB is a separate program that Chroma RGB Connect starts and talks to over a local network connection. It is the
 official Windows build of release 1.1 (commit 8e16de27858cf2be6af54a33ce003df74cb9fd3e) without changes, except that
-the file OpenRGB.exe is named ChromaConnect.OpenRGB.exe. Its complete source code is at
+the file OpenRGB.exe is named ChromaConnect.OpenRGB.exe and files can carry our digital signature. Its complete source code is at
 https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/release_1.1 and is also attached to each Chroma RGB Connect release
 that includes it, at https://github.com/TheDouglife/chroma-rgb-connect/releases
 

@@ -34,7 +34,7 @@
       <div class="wrap intro">
         <h1>Bring the rest of your lights into Razer Chroma</h1>
         <div>
-          <p>Chroma RGB Connect makes fans, memory, light strips and other non-Razer hardware follow the effects you set in Razer Synapse.</p>
+          <p>Chroma RGB Connect makes fans, memory, light strips and other non-Razer hardware follow your quick effect in Razer Synapse. It also has effects of its own.</p>
           <div class="get">
             <a class="button" href="https://github.com/TheDouglife/chroma-rgb-connect/releases/latest/download/ChromaRGBConnectSetup-latest.exe">Download for Windows</a>
             <a href="installer/">Installation steps</a>
@@ -46,16 +46,19 @@
       <form class="wrap controls" id="controls">
         <label class="switch"><input type="checkbox" role="switch" id="connect" checked />Chroma RGB Connect</label>
         <fieldset class="effects">
-          <legend>Synapse effect</legend>
-          <label><input type="radio" name="effect" value="wave" checked /><span>Wave</span></label>
+          <legend>Effect</legend>
+          <label><input type="radio" name="effect" value="synapse" checked /><span>Synapse</span></label>
+          <label><input type="radio" name="effect" value="wave" /><span>Wave</span></label>
+          <label><input type="radio" name="effect" value="fire" /><span>Fire</span></label>
+          <label><input type="radio" name="effect" value="starlight" /><span>Starlight</span></label>
           <label><input type="radio" name="effect" value="spectrum" /><span>Spectrum</span></label>
           <label><input type="radio" name="effect" value="breathing" /><span>Breathing</span></label>
-          <label><input type="radio" name="effect" value="fire" /><span>Fire</span></label>
+          <label><input type="radio" name="effect" value="static" /><span>Static</span></label>
         </fieldset>
-        <output id="state" for="connect">Everything follows the effect from Synapse.</output>
+        <output id="state" for="connect">Every brand follows your quick effect in Synapse.</output>
       </form>
 
-      <div class="wrap bench" id="bench" role="img" aria-label="Illustration of a Razer keyboard and mouse beside case fans, memory, a graphics card and a light strip from other brands. With Chroma RGB Connect on, they all show the same effect.">
+      <div class="wrap bench" id="bench" role="img" aria-label="Illustration of a Razer keyboard and mouse beside case fans, memory, a graphics card and a light strip from other brands. With Chroma RGB Connect on, the other brands follow Synapse or run the effect you choose.">
         <canvas id="leds"></canvas><canvas id="glow"></canvas>
         <figure class="gear fans"><svg viewBox="0 0 540 176" data-draw="fans"></svg><figcaption>Case fans</figcaption></figure>
         <figure class="gear memory"><svg viewBox="0 0 180 176" data-draw="memory"></svg><figcaption>Memory</figcaption></figure>
@@ -73,34 +76,33 @@
   <section>
     <div class="wrap how">
       <div>
-        <h2>Synapse picks the colors. Your other hardware joins in.</h2>
+        <h2>Follow Synapse, or choose an effect in the app</h2>
       </div>
-      <ol class="path">
+      <ul class="path">
         <li>
-          <h3>Synapse sends five colors</h3>
-          <p>Razer shares every Chroma effect with connected apps as a set of five changing colors.</p>
-          <div class="chips" id="chips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <h3>Follow Razer Synapse</h3>
+          <p>This is the default. Pick a quick effect in Synapse and your other hardware shows it too. Razer Studio effects such as Wave and Fire do not reach other brands, so the app has its own.</p>
         </li>
         <li>
-          <h3>The app repeats them along each device</h3>
-          <p>A small service on your PC spreads those colors over every LED it finds, as often as the effect changes.</p>
+          <h3>Use a built-in effect</h3>
+          <p>Wave, Fire, Starlight, Spectrum, Breathing and Static run on your non-Razer hardware without Synapse. You set the speed and brightness, and the color where the effect uses one.</p>
         </li>
         <li>
-          <h3>OpenRGB talks to the hardware</h3>
-          <p>The open source <a href="https://openrgb.org/">OpenRGB</a> engine is built in, so there is nothing else to set up for most devices.</p>
+          <h3>Ask your AI assistant</h3>
+          <p>Assistants that support MCP, such as Claude Desktop, can list your devices and change the effect. This stays off until you turn it on in Settings.</p>
         </li>
-      </ol>
+      </ul>
     </div>
   </section>
 
   <section class="app">
     <div class="wrap">
-      <h2>See every device, and what it is showing</h2>
-      <p class="lead">The app lists what it found and previews the colors arriving from Synapse. Set the LED count of a strip or fan header, and the change applies right away.</p>
+      <h2>One screen for every light</h2>
+      <p class="lead">Choose an effect and see what each device is showing. Open a device to set how many LEDs are on a strip or fan header.</p>
       <figure class="shot">
         <picture>
           <source srcset="img/app-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="img/app-light.webp" alt="The app window, with a device list on the left and the live light preview and settings of the selected device on the right." width="2560" height="1600" loading="lazy" />
+          <img src="img/app-light.webp" alt="The app window, with a device list on the left, and a live preview of every light above the effects on the right." width="2560" height="1600" loading="lazy" />
         </picture>
         <figcaption>Shown with sample devices.</figcaption>
       </figure>
@@ -110,7 +112,7 @@
   <section class="finder" id="hardware">
     <div class="wrap">
       <h2>Is your hardware on the list?</h2>
-      <p class="lead">Search the brands and models the app can look for.</p>
+      <p class="lead">Search the brands and models the app can look for through its built-in <a href="https://openrgb.org/">OpenRGB</a> engine.</p>
       <label for="find">Brand or model</label>
       <input type="search" id="find" autocomplete="off" spellcheck="false" placeholder="Try Corsair, Strix or Aorus" />
       <p id="count" role="status">Loading the list.</p>
@@ -124,8 +126,8 @@
       <h2>Before you install</h2>
       <dl class="needs">
         <div><dt>Windows 10 or 11, 64-bit</dt><dd>You need administrator rights to run the installer.</dd></div>
-        <div><dt>Razer Synapse</dt><dd>The app follows Synapse, so Synapse has to be installed with its Chroma features.</dd></div>
-        <div><dt>PawnIO for memory lighting</dt><dd>Memory and some motherboards need the free <a href="https://pawnio.eu/">PawnIO driver</a>. Fans, strips and USB devices usually do not.</dd></div>
+        <div><dt>Razer Synapse, if you want to match it</dt><dd>Following Synapse needs Synapse with its Chroma features. The built-in effects work without it.</dd></div>
+        <div><dt>Memory lighting is optional</dt><dd>Tick “Control memory lighting” in the installer if you want it. That adds the <a href="https://pawnio.eu/">PawnIO driver</a> and runs the lighting service with administrator rights. Most other hardware does not need it.</dd></div>
         <div><dt>One RGB app at a time</dt><dd>Close other lighting apps first. Two apps controlling the same device will fight over it.</dd></div>
       </dl>
     </div>
@@ -134,7 +136,7 @@
   <section class="final">
     <div class="wrap">
       <div>
-        <h2>Get every light on the same effect</h2>
+        <h2>Get your other lights in step</h2>
         <p data-release>Free and open source</p>
       </div>
       <a class="button" href="https://github.com/TheDouglife/chroma-rgb-connect/releases/latest/download/ChromaRGBConnectSetup-latest.exe">Download for Windows</a>

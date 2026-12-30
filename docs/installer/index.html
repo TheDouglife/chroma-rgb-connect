@@ -43,9 +43,9 @@
         <h2>From download to synced lights</h2>
         <ol class="steps">
           <li><h3>Close other RGB apps</h3><p>Only one app can control a device at a time. Leave Razer Synapse running.</p></li>
-          <li><h3>Run the installer</h3><p>Windows asks for administrator approval. Stay online, because the installer downloads Microsoft Edge WebView2 during setup.</p></li>
-          <li><h3>Turn on the brands in your PC</h3><p>The app asks on first start. Choose only the brands you have. Brands marked “Hardware risk” can permanently damage some devices, so read the warning before you accept it.</p></li>
-          <li><h3>Pick an effect in Synapse</h3><p>Choose a Chroma effect as usual, and the devices the app found will follow it.</p></li>
+          <li><h3>Run the installer</h3><p>Windows asks for administrator approval. Stay online, because the installer downloads Microsoft Edge WebView2 during setup. Tick “Control memory lighting” if you want the app to light your memory. It is off by default, because it adds a driver and gives the lighting service administrator rights.</p></li>
+          <li><h3>Check the brands in your PC</h3><p>On first start, the brands the app recognizes are already on, except memory and brands with a hardware risk. Turn on any others you have. Brands marked “Hardware risk” can permanently damage some devices, so read the warning before you accept it.</p></li>
+          <li><h3>Pick an effect</h3><p>Choose a quick effect in Synapse and your other hardware follows it, or choose a built-in effect on the app’s home screen.</p></li>
         </ol>
       </div>
     </section>
@@ -53,7 +53,8 @@
       <div class="wrap">
         <h2>If something is off</h2>
         <details><summary>The window opens blank, white or grey</summary><p>This affects versions before 1.1.0, which were missing the lighting engine. Install the latest version over the old one. Your settings are kept.</p></details>
-        <details><summary>Memory or motherboard lighting is not found</summary><p>Install the free <a href="https://pawnio.eu/">PawnIO driver</a>, restart Windows, then scan again in the app.</p></details>
+        <details><summary>Memory lighting is not found</summary><p>Run the installer again and tick “Control memory lighting”. Then turn on your memory brand in Settings and choose “Apply and scan”.</p></details>
+        <details><summary>A Synapse effect does not reach my other hardware</summary><p>Only quick effects do. Razer Studio effects such as Wave and Fire stay on Razer devices, so choose the matching built-in effect in the app instead.</p></details>
         <details><summary>A light strip or fan is only partly lit</summary><p>Select the device in the app and set the LED count of its header to match the strip or fan plugged into it.</p></details>
         <details><summary>A device flickers or ignores the effect</summary><p>Check that no other RGB app is running in the background. If it continues, <a href="https://github.com/TheDouglife/chroma-rgb-connect/issues">report it on GitHub</a> with your Windows version, app version and the device model.</p></details>
       </div>

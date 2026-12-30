@@ -75,3 +75,7 @@ if (find) {
     count.textContent = 'The list could not be loaded. Reload the page to try again.';
   });
 }
+
+// A link to one of the fixes opens it.
+const fix = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+if (fix && fix.tagName === 'DETAILS') { fix.open = true; fix.scrollIntoView(); }

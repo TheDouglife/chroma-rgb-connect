@@ -1,6 +1,6 @@
 // The 3D desk behind the first part of the home page. lights.js decides the colors, this file draws them.
 import * as T from './vendor/three.js';
-import { colorOf, state, step } from './lights.js';
+import { colorOf, journey, step } from './lights.js';
 
 const FLOOR = -2.36;
 const small = matchMedia('(max-width: 820px)');
@@ -9,9 +9,9 @@ const small = matchMedia('(max-width: 820px)');
 const views = [
   { eye: [4.9, 1.7, 12.2], look: [.2, -.62, .6], aside: .23 },
   { eye: [4.1, .75, 3.9], look: [1.25, .1, -.5], aside: .2 },
-  { eye: [2.1, 1.75, 2.5], look: [.42, .95, -.35], aside: .19 },
   { eye: [-2.6, .35, 4.1], look: [-.45, -.55, 0], aside: .2 },
-  { eye: [2.9, 1.05, 8.3], look: [1.0, -2.2, 3.1], aside: .22 }
+  { eye: [2.9, 1.05, 8.3], look: [1.0, -2.2, 3.1], aside: .22 },
+  { eye: [6.4, 1.9, 12.6], look: [.2, -.7, .6], aside: .23 }
 ];
 
 export const start = (canvas, still) => {
@@ -235,19 +235,7 @@ export const start = (canvas, still) => {
   // ---- Camera
   const eye = new T.Vector3(), look = new T.Vector3(), from = new T.Vector3(), to = new T.Vector3();
   let width = 1, height = 1, quality = 1, progress = 0, aside = 0, pointerX = 0, pointerY = 0, swayX = 0, swayY = 0;
-  const chapters = [...document.querySelectorAll('[data-view]')];
   const story = document.getElementById('story');
-  const wanted = () => {
-    const middle = innerHeight * (small.matches ? .25 : .5); // Where the text is when it is being read
-    let value = 0;
-    chapters.forEach((chapter, i) => {
-      if (!i) return;
-      const before = chapters[i - 1].firstElementChild.getBoundingClientRect(), box = chapter.firstElementChild.getBoundingClientRect();
-      const a = before.top + before.height / 2, b = box.top + box.height / 2;
-      if (b <= middle) value = i; else if (a <= middle) value = i - 1 + (middle - a) / (b - a);
-    });
-    return value;
-  };
   const aim = () => {
     const index = Math.min(views.length - 2, Math.floor(progress)), part = progress - index, ease = part * part * (3 - 2 * part);
     const a = views[index], b = views[index + 1];
@@ -303,7 +291,7 @@ export const start = (canvas, still) => {
     const seconds = Math.min(.1, (now - last) / 1000);
     last = now;
     const ease = 1 - Math.exp(-seconds * 6);
-    progress += (wanted() - progress) * ease;
+    progress += (journey() - progress) * ease;
     swayX += (pointerX - swayX) * ease * .5; swayY += (pointerY - swayY) * ease * .5;
     draw(now, seconds);
     // Slower graphics get fewer pixels instead of fewer frames.
@@ -317,7 +305,7 @@ export const start = (canvas, still) => {
   };
   const update = () => {
     const visible = !document.hidden && story.getBoundingClientRect().bottom > 0;
-    if (still.matches) { running = false; progress = Math.round(wanted()); if (visible) draw(performance.now(), 0); return; }
+    if (still.matches) { running = false; progress = Math.round(journey()); if (visible) draw(performance.now(), 0); return; }
     if (visible && !running) { running = true; last = performance.now(); frames = slow = 0; requestAnimationFrame(loop); }
     running = visible;
   };
@@ -327,7 +315,7 @@ export const start = (canvas, still) => {
   document.addEventListener('visibilitychange', update);
   still.addEventListener('change', update);
   new ResizeObserver(() => { resize(); update(); }).observe(canvas);
-  progress = wanted();
+  progress = journey();
   resize();
   draw(performance.now(), 0);
   update();

@@ -1,0 +1,3 @@
+These files come from LobeHub Icons (@lobehub/icons-static-svg 1.107.0, https://github.com/lobehub/lobe-icons),
+published by LobeHub under the MIT License (https://opensource.org/license/mit).
+The logos themselves are trademarks of their owners.

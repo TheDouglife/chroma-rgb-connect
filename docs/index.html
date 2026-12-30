@@ -49,53 +49,24 @@
           <p class="release" data-release>Free for Windows 10 and 11</p>
         </div>
       </div>
-      <div class="wrap chapter" data-view>
-        <div>
-          <h2>Fans and strips, lit to the last LED</h2>
-          <p>Tell the app how many LEDs are on each motherboard header, and an effect runs across the whole ring or strip.</p>
+      <section id="tour" aria-label="Supported hardware">
+        <div class="wrap">
+          <div>
+            <h2>If OpenRGB can light it, this app can too</h2>
+            <p>More than 130 brands and 2,000 models. <a href="#hardware">Look yours up</a>.</p>
+            <ul>
+              <li><h3><button type="button">Fans and strips</button></h3><div><p>Effects run across the whole ring or strip, LED by LED.</p></div></li>
+              <li><h3><button type="button">Graphics cards and motherboards</button></h3><div><p>The app recognizes the brands in your PC. Brands with a known hardware risk stay off until you accept a warning.</p></div></li>
+              <li><h3><button type="button">Keyboards and mice</button></h3><div><p>Other brands join in here too. Razer gear stays in Synapse, and everything else can follow it.</p></div></li>
+              <li><h3><button type="button">Easy on your PC</button></h3><div><p>Close the window and only the lighting service keeps running. While your lights hold still, it has almost nothing to send.</p></div></li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div class="wrap chapter" data-view>
-        <div>
-          <h2>Memory, if you want it</h2>
-          <p>Memory lighting needs a driver, so it is a choice in the installer and off by default. Tick one box, and setup does the rest.</p>
-        </div>
-      </div>
-      <div class="wrap chapter" data-view>
-        <div>
-          <h2>Graphics cards and motherboards</h2>
-          <p>The app recognizes the brands in your PC. Brands with a known hardware risk stay off until you read the warning and accept it.</p>
-        </div>
-      </div>
-      <div class="wrap chapter" data-view>
-        <div>
-          <h2>Keyboards and mice join in</h2>
-          <p>The app lights keyboards and mice from other brands too. Razer ones stay in Synapse: choose a quick effect there and the rest follows. Razer’s own Wave and Fire don’t reach other brands, so the app has its own versions.</p>
-        </div>
-      </div>
+      </section>
     </main>
   </div>
 
   <div class="after">
-    <section>
-      <div class="wrap">
-        <h2>See your PC the way it looks now</h2>
-        <p>The home screen draws your hardware with its live lights. The controls sit right beside it.</p>
-        <figure class="shot">
-          <div>
-            <img src="img/app-starlight.webp" alt="The app’s home screen. A motherboard, memory and a graphics card are drawn with their live lights, next to controls for effect, color, speed and brightness." width="2560" height="1440" loading="lazy" />
-            <img class="fire" src="img/app-fire.webp" alt="" width="2560" height="1440" loading="lazy" />
-          </div>
-          <figcaption>Shown with sample devices. Pick Fire below to see it change.</figcaption>
-        </figure>
-        <div class="facts">
-          <div><h3>Six effects of its own</h3><p>Wave, Fire, Starlight, Spectrum, Breathing and Static, with speed, brightness and color where it applies.</p></div>
-          <div><h3>Your own pictures</h3><p>Add a photo of each device and the live colors glow behind it. The photos stay on your PC.</p></div>
-          <div><h3>Runs in the background</h3><p>A small lighting service keeps your lights in step after you close the window.</p></div>
-        </div>
-      </div>
-    </section>
-
     <section class="ai">
       <div class="wrap">
         <div>
@@ -115,6 +86,45 @@
             <button type="button" value="camp" aria-pressed="false">Campfire</button>
             <button type="button" value="night" aria-pressed="false">Violet night sky</button>
           </div>
+        </div>
+        <div id="ask">
+          <h3>Ask your favorite AI about the app and your PC</h3>
+          <div class="asks">
+            <button type="button" aria-pressed="true" value="Read https://thedouglife.github.io/chroma-rgb-connect/ and explain in plain words what Chroma RGB Connect does, who it is for, and what it cannot do.">What does it do?</button>
+            <button type="button" aria-pressed="false" value="I want to control the RGB lights in my PC with Chroma RGB Connect (https://thedouglife.github.io/chroma-rgb-connect/). It uses OpenRGB 1.1. Ask me for my motherboard, graphics card, memory, fans, keyboard and mouse, one at a time. Then look each one up in OpenRGB’s list of supported devices and tell me which should work. Say so when you are not sure.">Will it work with my PC?</button>
+            <button type="button" aria-pressed="false" value="I need the number of LEDs on each motherboard ARGB header for Chroma RGB Connect. Ask me which fans and light strips I have and which header each one is plugged into. Then look up the LED count of each and add them up per header. Say so when you are not sure.">How many LEDs do my fans have?</button>
+            <button type="button" aria-pressed="false" value="Walk me through installing Chroma RGB Connect one step at a time, using https://thedouglife.github.io/chroma-rgb-connect/installer/. Wait for me to finish each step before you give me the next one.">Help me set it up</button>
+          </div>
+          <label for="prompt">Your question. Change it or add your parts.</label>
+          <textarea id="prompt" rows="4">Read https://thedouglife.github.io/chroma-rgb-connect/ and explain in plain words what Chroma RGB Connect does, who it is for, and what it cannot do.</textarea>
+          <ul class="assistants">
+            <li><a href="https://claude.ai/new?q=" target="_blank" rel="noopener"><img src="img/ai/claude.svg" alt="" width="32" height="32" />Claude</a></li>
+            <li><a href="https://chatgpt.com/?q=" target="_blank" rel="noopener"><img src="img/ai/chatgpt.svg" alt="" width="32" height="32" />ChatGPT</a></li>
+            <li><a href="https://gemini.google.com/app" target="_blank" rel="noopener"><img src="img/ai/gemini.svg" alt="" width="32" height="32" />Gemini</a></li>
+            <li><a href="https://copilot.microsoft.com/?q=" target="_blank" rel="noopener"><img src="img/ai/copilot.svg" alt="" width="32" height="32" />Copilot</a></li>
+            <li><a href="https://www.perplexity.ai/search/new?q=" target="_blank" rel="noopener"><img src="img/ai/perplexity.svg" alt="" width="32" height="32" />Perplexity</a></li>
+            <li><a href="https://grok.com/?q=" target="_blank" rel="noopener"><img src="img/ai/grok.svg" alt="" width="32" height="32" />Grok</a></li>
+          </ul>
+          <p id="copied" role="status">Pick an AI to open it in a new tab. Your question is copied too, so you can paste it if the chat opens empty.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>See your PC the way it looks now</h2>
+        <p>The home screen draws your hardware with its live lights. The controls sit right beside it.</p>
+        <figure class="shot">
+          <div>
+            <img src="img/app-starlight.webp" alt="The app’s home screen. A motherboard, memory and a graphics card are drawn with their live lights, next to controls for effect, color, speed and brightness." width="2560" height="1440" loading="lazy" />
+            <img class="fire" src="img/app-fire.webp" alt="" width="2560" height="1440" loading="lazy" />
+          </div>
+          <figcaption>Shown with sample devices. Pick Fire below to see it change.</figcaption>
+        </figure>
+        <div class="facts">
+          <div><h3>Six effects of its own</h3><p>Wave, Fire, Starlight, Spectrum, Breathing and Static, with speed, brightness and color where it applies.</p></div>
+          <div><h3>Your own pictures</h3><p>Add a photo of each device and the live colors glow behind it. The photos stay on your PC.</p></div>
+          <div><h3>Help when a light stays off</h3><p>Choose “Lights not working?” to see the likely reasons and fix most of them with one click.</p></div>
         </div>
       </div>
     </section>
@@ -156,7 +166,7 @@
     <footer>
       <div class="wrap">
         <p>Maintained by <a href="https://github.com/TheDouglife">The Douglife</a> and based on <a href="https://github.com/ChromaControl/ChromaControl">ChromaControl</a>. Open source under the MIT license.</p>
-        <p class="legal">Chroma RGB Connect is an independent project. It is not made, sponsored or endorsed by Razer Inc. or connected with it. RAZER is the trademark or registered trademark of Razer Inc. Razer product names, such as Razer Chroma and Razer Synapse, are used here only to say what the app works with.</p>
+        <p class="legal">Chroma RGB Connect is an independent project. It is not made, sponsored or endorsed by Razer Inc. or connected with it. RAZER is the trademark or registered trademark of Razer Inc. Razer product names, such as Razer Chroma and Razer Synapse, are used here only to say what the app works with. Other names and logos belong to their owners, who do not sponsor or endorse the app either.</p>
         <ul>
           <li><a href="https://github.com/TheDouglife/chroma-rgb-connect/releases">Release notes</a></li>
           <li><a href="https://github.com/TheDouglife/chroma-rgb-connect/issues">Support</a></li>

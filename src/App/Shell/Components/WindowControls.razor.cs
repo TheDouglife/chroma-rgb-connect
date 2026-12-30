@@ -24,12 +24,23 @@ public partial class WindowControls
     protected override void OnInitialized()
     {
         Window.StateChanged += OnWindowStateChanged;
+        Window.OnFullscreenChanged += OnFullscreenChanged;
         WindowAppearance.RoundWindowCorners(Window);
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
         StateHasChanged();
+    }
+
+    private void OnFullscreenChanged(object? sender, bool e)
+    {
+        StateHasChanged();
+    }
+
+    private void OnExitFullscreen()
+    {
+        Window.ToggleFullScreen();
     }
 
     private void OnMinimize()

@@ -9,7 +9,7 @@
         <MenuBarDropdownItem Label="Exit" Shortcut="Alt+F4" @onmousedown="Exit" />
     </MenuBarDropdown>
     <MenuBarDropdown Title="View">
-        <MenuBarDropdownItem Label="Toggle full screen" Shortcut="F11" @onmousedown="ToggleFullScreen" />
+        <MenuBarDropdownItem Label="@(Window.IsFullscreen ? "Exit full screen" : "Full screen")" Shortcut="F11" @onmousedown="ToggleFullScreen" />
         <MenuBarDropdownLine />
         <MenuBarDropdownItem Label="Reset zoom" Shortcut="Ctrl+0" @onmousedown="ResetZoom" />
         <MenuBarDropdownItem Label="Zoom in" Shortcut="Ctrl+=" @onmousedown="ZoomIn" />

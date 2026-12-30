@@ -3,26 +3,38 @@
 @* See the LICENSE file in the project root for more information. *@
 
 <div class="window-controls">
-    <button class="window-control" type="button" aria-label="Minimize" @onclick="OnMinimize">
-        <svg aria-hidden="true" version="1.1" width="10" height="10">
-            <path d="M 0,5 10,5 10,6 0,6 Z"></path>
-        </svg>
-    </button>
-    @if (Window.WindowState == WindowState.Maximized)
+    @if (Window.IsFullscreen)
     {
-        <button class="window-control" type="button" aria-label="Restore" @onclick="OnRestore">
-            <svg aria-hidden="true" version="1.1" width="10" height="10">
-                <path d="m 2,1e-5 0,2 -2,0 0,8 8,0 0,-2 2,0 0,-8 z m 1,1 6,0 0,6 -1,0 0,-5 -5,0 z m -2,2 6,0 0,6 -6,0 z"></path>
+        <button class="window-exit-fullscreen" type="button" title="F11" @onclick="OnExitFullscreen">
+            <svg aria-hidden="true" version="1.1" viewBox="0 0 12 12" width="12" height="12">
+                <path d="M4.5 1v3.5H1M7.5 1v3.5H11M4.5 11V7.5H1M7.5 11V7.5H11"></path>
             </svg>
+            Exit full screen
         </button>
     }
     else
     {
-        <button class="window-control" type="button" aria-label="Maximize" @onclick="OnMaximize">
+        <button class="window-control" type="button" aria-label="Minimize" @onclick="OnMinimize">
             <svg aria-hidden="true" version="1.1" width="10" height="10">
-                <path d="M 0,0 0,10 10,10 10,0 Z M 1,1 9,1 9,9 1,9 Z"></path>
+                <path d="M 0,5 10,5 10,6 0,6 Z"></path>
             </svg>
         </button>
+        @if (Window.WindowState == WindowState.Maximized)
+        {
+            <button class="window-control" type="button" aria-label="Restore" @onclick="OnRestore">
+                <svg aria-hidden="true" version="1.1" width="10" height="10">
+                    <path d="m 2,1e-5 0,2 -2,0 0,8 8,0 0,-2 2,0 0,-8 z m 1,1 6,0 0,6 -1,0 0,-5 -5,0 z m -2,2 6,0 0,6 -6,0 z"></path>
+                </svg>
+            </button>
+        }
+        else
+        {
+            <button class="window-control" type="button" aria-label="Maximize" @onclick="OnMaximize">
+                <svg aria-hidden="true" version="1.1" width="10" height="10">
+                    <path d="M 0,0 0,10 10,10 10,0 Z M 1,1 9,1 9,9 1,9 Z"></path>
+                </svg>
+            </button>
+        }
     }
     <button class="window-control close" type="button" aria-label="Close" @onclick="OnClose">
         <svg aria-hidden="true" version="1.1" width="10" height="10">

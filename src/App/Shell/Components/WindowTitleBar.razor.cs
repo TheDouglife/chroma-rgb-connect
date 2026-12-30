@@ -33,7 +33,7 @@ public partial class WindowTitleBar
     [Parameter, EditorRequired]
     public StyleType Style { get; set; }
 
-    private string StyleClass => $"window-title-bar-{Style.ToString().ToLower()}";
+    private string StyleClass => $"window-title-bar-{Style.ToString().ToLower()}{(Window.IsFullscreen ? " fullscreen" : "")}";
 
     /// <summary>
     /// The style types the title bar can be.

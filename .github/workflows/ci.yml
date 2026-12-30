@@ -204,11 +204,17 @@ jobs:
           name: smoke-test
           path: smoke-test
           if-no-files-found: ignore
+      # Uploaded from its own folder, so that it is at the top of the download and not inside the build folders.
+      - name: Collect the installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory installer | Out-Null
+          Copy-Item src/Installer/bin/*/*/*/*/publish/ChromaRGBConnectSetup-*.exe installer
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
           name: chroma-rgb-connect-installer
-          path: src/Installer/bin/**/publish/ChromaRGBConnectSetup-*.exe
+          path: installer/ChromaRGBConnectSetup-*.exe
           if-no-files-found: error
 
   release-installer:

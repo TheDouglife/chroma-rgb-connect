@@ -141,7 +141,7 @@ function Find-Item([string]$name) {
     foreach ($attempt in 1..60) {
         $all = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
         foreach ($element in $all) {
-            try { if ($element.Current.Name -eq $name -or $element.Current.Name -like "$name Alt+*") { return $element } } catch { }
+            try { if ($element.Current.Name -eq $name -or $element.Current.Name -like "$name Alt+*" -or $element.Current.Name -eq "$name F11") { return $element } } catch { }
         }
         Start-Sleep -Milliseconds 250
     }
@@ -172,6 +172,15 @@ $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation
     ForEach-Object { try { $_.Current.Name } catch { } } | Where-Object { $_ } | Select-Object -Unique -Last 25 | Write-Host
 [Windows.Forms.SendKeys]::SendWait('{ESC}')
 Start-Sleep -Seconds 1
+
+# Full screen must show a way back to the normal window.
+foreach ($name in 'View', 'Full screen') { Click-Item $name }
+Find-Item 'Exit full screen' | Out-Null
+Start-Sleep -Seconds 1
+Click-Item 'Exit full screen'
+Find-Item 'Minimize' | Out-Null
+Start-Sleep -Seconds 1
+Write-Host 'Exit full screen returned to the normal window.'
 
 foreach ($name in 'File', 'Exit') { Click-Item $name }
 if (-not $app.WaitForExit(15000)) { throw 'File > Exit did not close the app.' }

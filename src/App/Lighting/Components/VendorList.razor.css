@@ -55,36 +55,3 @@
 .vendor-none {
     color: var(--foreground-color-muted);
 }
-
-.vendor input {
-    position: relative;
-    width: 40px;
-    height: 20px;
-    margin: 0;
-    border: 1px solid var(--border-color-neutral);
-    border-radius: 10px;
-    appearance: none;
-    background: transparent;
-}
-
-    .vendor input::after {
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--foreground-color-muted);
-        content: "";
-        transition: transform 120ms ease-out;
-    }
-
-    .vendor input:checked {
-        border-color: var(--background-color-accent);
-        background: var(--background-color-accent);
-    }
-
-        .vendor input:checked::after {
-            background: var(--foreground-color-on-accent);
-            transform: translateX(20px);
-        }

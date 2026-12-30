@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\App\ChromaConnect.App.csproj" />
     <ProjectReference Include="..\Service\ChromaConnect.Service.csproj" />
+    <ProjectReference Include="..\Mcp\ChromaConnect.Mcp.csproj" />
   </ItemGroup>
 
   <Import Project="Build.targets" />

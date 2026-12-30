@@ -2,6 +2,7 @@
 
 ## 1.1.0
 - New home screen with built-in effects for all your devices: Wave, Fire, Starlight, Spectrum, Breathing, Static and Off, with color, speed and brightness. They work without Razer Synapse, which stays the default.
+- AI assistants that support MCP can list your devices and change the effect. This is off until you turn it on in Settings, under AI assistants.
 - The app recognizes the brands in your PC. A new installation turns them on for you, except memory and brands with a hardware risk, which are listed first in Settings.
 - The app no longer says "No devices found" while it is still looking for them.
 - Fixed the blank white or grey window at startup. The installer now includes the lighting engine, and the app always opens and says what it is waiting for.

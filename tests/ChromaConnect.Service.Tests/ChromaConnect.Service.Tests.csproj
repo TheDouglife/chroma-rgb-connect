@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Service\ChromaConnect.Service.csproj" />
+    <ProjectReference Include="..\..\src\Mcp\ChromaConnect.Mcp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

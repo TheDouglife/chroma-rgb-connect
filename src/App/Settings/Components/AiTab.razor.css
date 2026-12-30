@@ -1,0 +1,34 @@
+/* Licensed to the Douglife (Doug Montgomery) under one or more agreements. */
+/* The Douglife (Doug Montgomery) licenses this file to you under the MIT license. */
+/* See the LICENSE file in the project root for more information. */
+
+.note-text {
+    margin: 4px 0 12px;
+    color: var(--foreground-color-muted);
+}
+
+.allow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 8px 0 0;
+}
+
+h3 {
+    margin: 16px 0 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.config {
+    margin: 0 0 12px;
+    padding: 12px;
+    overflow-x: auto;
+    border: 1px solid var(--border-color-muted);
+    border-radius: 5px;
+    font-family: var(--font-family-monospace);
+    font-size: var(--font-size-sm);
+    background: var(--background-color-inset);
+    user-select: text;
+}

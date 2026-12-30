@@ -4,11 +4,14 @@
 
 using ChromaConnect.Common.Protos.Effects;
 using ChromaConnect.Common.Protos.Lighting;
+using ChromaConnect.Common.Protos.Settings;
 using ChromaConnect.Common.Protos.Status;
+using ChromaConnect.Mcp;
 using ChromaConnect.Service.Lighting.Services;
 using Grpc.Core;
 using Grpc.Net.Client;
 using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol;
 
 namespace ChromaConnect.Service.Tests;
 
@@ -79,6 +82,28 @@ public sealed class LightingStatusIntegrationTests : IClassFixture<ServiceWebApp
         await restarted.LoadAsync(CancellationToken.None);
 
         Assert.Equal(expected, restarted.Current);
+    }
+
+    [Fact]
+    public async Task AssistantsCanOnlyChangeTheEffectWhenAllowed()
+    {
+        using var channel = CreateChannel();
+
+        var settings = new SettingsGrpc.SettingsGrpcClient(channel);
+        var tools = new LightingTools(new(channel), settings);
+
+        var refused = await Assert.ThrowsAsync<McpException>(() => tools.SetEffect(LightingTools.EffectName.Fire));
+        Assert.Contains("turned off", refused.Message);
+
+        await settings.SetBoolAsync(new() { Module = "Ai", Name = "Allowed", Value = true });
+
+        var expected = new LightingTools.EffectDescription(LightingTools.EffectName.Breathing, "#00AAFF", 20, 60);
+
+        Assert.Equal(expected, await tools.SetEffect(LightingTools.EffectName.Breathing, "#00aaff", 20, 60));
+        Assert.Equal(expected with { Brightness = 30 }, await tools.SetEffect(LightingTools.EffectName.Breathing, brightness: 30));
+        Assert.Equal(expected with { Brightness = 30 }, await tools.GetEffect(CancellationToken.None));
+
+        await Assert.ThrowsAsync<McpException>(() => tools.SetEffect(LightingTools.EffectName.Static, "blue"));
     }
 
     [Fact]

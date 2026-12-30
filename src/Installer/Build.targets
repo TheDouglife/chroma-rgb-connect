@@ -6,6 +6,7 @@
     <InnoSetupCompilerPath Condition="'$(InnoSetupCompilerPath)' == '' and Exists('$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe')">$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe</InnoSetupCompilerPath>
     <AppPublishDir>$(MSBuildThisFileDirectory)..\..\bin\ChromaConnect.App\$(Configuration)\net10.0-windows10.0.22000.0\win-x64\publish\</AppPublishDir>
     <ServicePublishDir>$(MSBuildThisFileDirectory)..\..\bin\ChromaConnect.Service\$(Configuration)\net10.0-windows10.0.22000.0\win-x64\publish\</ServicePublishDir>
+    <McpPublishDir>$(MSBuildThisFileDirectory)..\..\bin\ChromaConnect.Mcp\$(Configuration)\net10.0-windows10.0.22000.0\win-x64\publish\</McpPublishDir>
     <InstallerInputDir>$(MSBuildProjectExtensionsPath)installer-input\</InstallerInputDir>
   </PropertyGroup>
 
@@ -17,6 +18,8 @@
            Text="App publish output not found at $(AppPublishDir). Ensure publish completed before building installer." />
     <Error Condition="!Exists('$(ServicePublishDir)')"
            Text="Service publish output not found at $(ServicePublishDir). Ensure publish completed before building installer." />
+    <Error Condition="!Exists('$(McpPublishDir)')"
+           Text="MCP publish output not found at $(McpPublishDir). Ensure publish completed before building installer." />
         <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\..\VC_redist.x64.exe')"
           Text="Missing VC++ redistributable at ../../VC_redist.x64.exe. Add VC_redist.x64.exe to the repository root before building the installer." />
         <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\..\VC_redist.x86.exe')"
@@ -29,10 +32,14 @@
     <ItemGroup>
       <AppPublishFiles Include="$(AppPublishDir)**\*" />
       <ServicePublishFiles Include="$(ServicePublishDir)**\*" />
+      <McpPublishFiles Include="$(McpPublishDir)**\*" />
       <VCRuntimePrereqFiles Include="$(MSBuildThisFileDirectory)..\..\VC_redist.x64.exe" />
       <VCRuntimePrereqFiles Include="$(MSBuildThisFileDirectory)..\..\VC_redist.x86.exe" />
     </ItemGroup>
 
+    <Copy SourceFiles="@(McpPublishFiles)"
+          DestinationFiles="@(McpPublishFiles->'$(InstallerInputDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(ServicePublishFiles)"
           DestinationFiles="@(ServicePublishFiles->'$(InstallerInputDir)%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />

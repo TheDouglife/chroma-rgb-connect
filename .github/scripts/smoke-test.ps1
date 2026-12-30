@@ -119,6 +119,34 @@ finally {
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
 
+# The assistant program must start, offer its three tools and refuse to act, because AI control is off by default.
+$start = New-Object Diagnostics.ProcessStartInfo "$appFolder\ChromaRGBConnect.Mcp.exe"
+$start.UseShellExecute = $false
+$start.RedirectStandardInput = $true
+$start.RedirectStandardOutput = $true
+$mcp = [Diagnostics.Process]::Start($start)
+try {
+    foreach ($message in @(
+        '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1"}}}'
+        '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+        '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+        '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_effect","arguments":{"effect":"Fire"}}}'
+    )) { $mcp.StandardInput.WriteLine($message) }
+    $mcp.StandardInput.Flush()
+
+    $answers = @{}
+    foreach ($id in 1..3) {
+        $line = $mcp.StandardOutput.ReadLineAsync()
+        if (-not $line.Wait(20000)) { throw "The assistant program did not answer request $id." }
+        Write-Host $line.Result
+        $answer = $line.Result | ConvertFrom-Json
+        $answers[[int]$answer.id] = $answer
+    }
+    if (@($answers[2].result.tools).Count -ne 3) { throw 'The assistant program does not offer three tools.' }
+    if (-not $answers[3].result.isError -or $answers[3].result.content[0].text -notmatch 'turned off') { throw 'An assistant could change the lights without permission.' }
+}
+finally { $mcp | Stop-Process -Force -ErrorAction SilentlyContinue }
+
 # Install again with memory lighting, which adds a driver and a scheduled task.
 $install = Start-Process $installer.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=memorylighting', "/LOG=$output\install-memory.log" -PassThru
 $null = $install.Handle

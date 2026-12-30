@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Update the hardware list from the app's source
+        run: python3 .github/scripts/build-device-list.py
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

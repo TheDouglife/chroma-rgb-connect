@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Chroma RGB Connect: all your RGB in one Windows app</title>
-  <meta name="description" content="Free Windows app that controls fans, memory, keyboards, light strips and more from over 130 brands. Pick from sixteen effects, or let your lights follow your music or Razer Synapse." />
+  <meta name="description" content="Free Windows app that controls fans, memory, keyboards, mice, headsets, light strips and more from over 130 brands. Pick from sixteen effects, or let your lights follow your music or Razer Synapse." />
   <meta name="theme-color" content="#07080b" />
   <link rel="canonical" href="https://thedouglife.github.io/chroma-rgb-connect/" />
   <meta property="og:type" content="website" />
@@ -59,7 +59,7 @@
             <ul>
               <li><h3><button type="button">Fans and strips</button></h3><div><p>They light up without any setup. Colors then travel around every ring and along every strip.</p></div></li>
               <li><h3><button type="button">Graphics cards and motherboards</button></h3><div><p>The app finds the brands in your PC and turns them on for you. Any with a known hardware risk wait for your OK.</p></div></li>
-              <li><h3><button type="button">Keyboards and mice</button></h3><div><p>Bring your keyboard and mouse into the same effect as the rest of your PC. Razer gear stays with Synapse.</p></div></li>
+              <li><h3><button type="button">Everything on your desk</button></h3><div><p>Keyboards, mice, mouse mats, headsets and more join the same effect as the rest of your PC. <a href="#peripherals">See examples</a>.</p></div></li>
               <li><h3><button type="button">Easy on your PC</button></h3><div><p>Set your lights and close the window. A background service keeps them going, and sends next to nothing while the colors hold still.</p></div></li>
             </ul>
           </div>
@@ -69,6 +69,23 @@
   </div>
 
   <div class="after">
+    <section id="peripherals">
+      <div class="wrap">
+        <h2>Your whole desk can join in</h2>
+        <p>Lighting doesn’t stop at the case. Peripherals run the same effect as your fans and graphics card, whichever brand made them. Pick a model to look it up.</p>
+        <dl class="kinds">
+          <div><dt>Keyboards</dt><dd><button type="button" value="corsair k70">Corsair K70</button> <button type="button" value="logitech g915">Logitech G915</button> <button type="button" value="steelseries apex">SteelSeries Apex</button> <button type="button" value="hyperx alloy">HyperX Alloy</button> <button type="button" value="wooting">Wooting</button></dd></div>
+          <div><dt>Mice</dt><dd><button type="button" value="logitech g502">Logitech G502</button> <button type="button" value="glorious model">Glorious Model O and D</button> <button type="button" value="roccat kone">Roccat Kone</button> <button type="button" value="redragon">Redragon</button></dd></div>
+          <div><dt>Mouse mats</dt><dd><button type="button" value="corsair mm700">Corsair MM700</button> <button type="button" value="qck prism">SteelSeries QcK Prism</button> <button type="button" value="cooler master mp750">Cooler Master MP750</button></dd></div>
+          <div><dt>Headsets and stands</dt><dd><button type="button" value="logitech g733">Logitech G733</button> <button type="button" value="arctis 5">SteelSeries Arctis 5</button> <button type="button" value="roccat elo">Roccat Elo 7.1</button> <button type="button" value="corsair st100">Corsair ST100</button></dd></div>
+          <div><dt>Microphones and speakers</dt><dd><button type="button" value="quadcast">HyperX QuadCast S</button> <button type="button" value="duocast">HyperX DuoCast</button> <button type="button" value="logitech g560">Logitech G560</button></dd></div>
+          <div><dt>Monitors</dt><dd><button type="button" value="alienware aw3423dwf">Alienware AW3423DWF</button> <button type="button" value="lg 27gn950">LG 27GN950</button> <button type="button" value="viewsonic xg270qg">ViewSonic XG270QG</button></dd></div>
+          <div><dt>Game controllers</dt><dd><button type="button" value="dualsense">PlayStation DualSense</button> <button type="button" value="dualshock 4">DualShock 4</button></dd></div>
+          <div><dt>Yours isn’t here?</dt><dd>These are only examples. The app works with the peripherals OpenRGB supports, so <a href="#hardware">search for your model</a> before you install. Razer gear stays with Synapse.</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <section class="ai">
       <div class="wrap">
         <div>
@@ -152,6 +169,20 @@
           <div><dt>Memory lighting is optional</dt><dd>It adds the <a href="https://pawnio.eu/">PawnIO driver</a> and gives the lighting service administrator rights. Tick “Control memory lighting” in the installer if you want it.</dd></div>
           <div><dt>One lighting app at a time</dt><dd>Close other RGB apps first, so they don’t fight over the same lights. Razer Synapse can stay open.</dd></div>
         </dl>
+      </div>
+    </section>
+
+    <section class="maker" id="about">
+      <div class="wrap">
+        <div>
+          <h2>Meet Doug Montgomery</h2>
+          <img src="img/doug.webp" alt="Doug Montgomery, smiling, in black glasses and a blue sweater" width="400" height="400" loading="lazy" />
+        </div>
+        <div>
+          <p>Doug, also known as Douglife, is a software engineer on the East Coast who builds with AI. Doug designs automation that cuts costs and takes busywork off people’s hands, and carries it from first plan to finished system.</p>
+          <p>That work includes more than 400 websites, and software used by thousands of people. Doug also maintains Chroma RGB Connect, which builds on the open source project ChromaControl.</p>
+          <div class="get"><a class="button plain" href="https://douglife.com/">Visit douglife.com</a><a href="https://www.linkedin.com/in/douglife/">Doug on LinkedIn</a></div>
+        </div>
       </div>
     </section>
 

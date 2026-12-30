@@ -124,7 +124,9 @@ const alone = {
   cooler: t => scale([150, 30, 255], .3 + .7 * Math.abs(Math.sin(t * .9))),
   strip: () => [255, 120, 0],
   keyboard: () => [0, 190, 120],
-  mouse: () => [255, 60, 170]
+  mouse: () => [255, 60, 170],
+  mat: (t, i, place) => hue(place - t * .12),
+  headset: () => [60, 130, 255]
 };
 
 // The moment to show when nothing may move. Some effects are dark most of the time.

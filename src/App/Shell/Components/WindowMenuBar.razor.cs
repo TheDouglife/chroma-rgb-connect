@@ -9,6 +9,7 @@ using ChromaConnect.App.Shell.Services;
 using ChromaConnect.Common.Extensions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Win32;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -22,6 +23,8 @@ namespace ChromaConnect.App.Shell.Components;
 /// </summary>
 public partial class WindowMenuBar
 {
+    private const string SupportEmail = "doug@douglife.com";
+
     /// <summary>
     /// The window.
     /// </summary>
@@ -94,9 +97,16 @@ public partial class WindowMenuBar
         OpenUrlOrPath("https://github.com/TheDouglife/chroma-rgb-connect/issues/new/choose");
     }
 
-    private static void ContactSupport()
+    private void ContactSupport()
     {
-        OpenUrlOrPath("https://discord.gg/6xGy7cycrt");
+        try
+        {
+            OpenUrlOrPath($"mailto:{SupportEmail}?subject=Chroma%20RGB%20Connect%20support");
+        }
+        catch (Win32Exception)
+        {
+            DialogService.ShowInfo($"No email app is set up on this PC. Write to {SupportEmail} instead.");
+        }
     }
 
     private async Task CreateSupportBundle()

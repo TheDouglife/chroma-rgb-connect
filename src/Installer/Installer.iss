@@ -16,6 +16,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 CloseApplications=force
+; Makes Windows refresh its icons, so an update does not leave the old one on the taskbar.
+ChangesAssociations=yes
 SetupIconFile={#PublishDir}\wwwroot\favicon.ico
 LicenseFile={#LicenseFile}
 MissingRunOnceIdsWarning=no
@@ -230,6 +232,16 @@ begin
     SaveStringToFile(ExpandConstant('{app}\memory-lighting.enabled'), '', False)
   else
     SuppressibleMsgBox('Memory lights will only respond until the next restart, because Windows did not accept the scheduled task.', mbError, MB_OK, IDOK);
+end;
+
+procedure SHChangeNotify(EventId: Integer; Flags: Cardinal; const Path: String; Unused: Cardinal);
+  external 'SHChangeNotify@shell32.dll stdcall';
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  // SHCNE_UPDATEITEM with SHCNF_PATHW: Windows otherwise keeps showing the icon it remembers for the path of the app.
+  if CurStep = ssPostInstall then
+    SHChangeNotify($2000, $5, ExpandConstant('{app}\ChromaConnect.App.exe'), 0);
 end;
 
 function InitializeSetup: Boolean;

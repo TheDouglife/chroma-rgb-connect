@@ -121,6 +121,15 @@ finally {
     Get-Process | Where-Object Name -match 'Chroma' | Select-Object Name, Id, WorkingSet64, CPU | Format-Table | Out-String | Tee-Object "$output\processes.txt"
 }
 
+# The program must carry the current icon, which the taskbar and shortcuts show. The largest image is the last one.
+$icon = [IO.File]::ReadAllBytes("$PSScriptRoot\..\..\src\App\wwwroot\favicon.ico")
+$entry = 6 + 16 * ([BitConverter]::ToUInt16($icon, 4) - 1)
+$image = [BitConverter]::ToString($icon, [BitConverter]::ToInt32($icon, $entry + 12), [BitConverter]::ToInt32($icon, $entry + 8))
+if (-not [BitConverter]::ToString([IO.File]::ReadAllBytes("$appFolder\ChromaConnect.App.exe")).Contains($image)) {
+    throw 'The installed app has an old icon.'
+}
+Write-Host 'The installed app has the current icon.'
+
 foreach ($notice in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'licenses\GPL-2.0.txt') {
     if (-not (Test-Path "$appFolder\$notice")) { throw "$notice is not installed." }
 }

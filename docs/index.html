@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Chroma RGB Connect: all your RGB in one Windows app</title>
-  <meta name="description" content="Free Windows app that controls fans, memory, keyboards, light strips and more from over 130 brands. Pick an effect in the app, or let your lights follow Razer Synapse." />
+  <meta name="description" content="Free Windows app that controls fans, memory, keyboards, light strips and more from over 130 brands. Pick from sixteen effects, or let your lights follow your music or Razer Synapse." />
   <meta name="theme-color" content="#07080b" />
   <link rel="canonical" href="https://thedouglife.github.io/chroma-rgb-connect/" />
   <meta property="og:type" content="website" />
@@ -43,7 +43,7 @@
       <div class="wrap chapter first" data-view>
         <div>
           <h1>All your RGB, in sync</h1>
-          <p>Your parts come from different brands. Your lights don’t have to look like it. Pick one effect for all of them, or let them follow Razer Synapse.</p>
+          <p>Your parts come from different brands. Your lights don’t have to look like it. Pick one effect for all of them, or let them follow your music or Razer Synapse.</p>
           <div class="get">
             <a class="button" href="https://github.com/TheDouglife/chroma-rgb-connect/releases/latest/download/ChromaRGBConnectSetup-latest.exe">Download for Windows</a>
             <a href="installer/">Installation steps</a>
@@ -57,7 +57,7 @@
             <h2>If OpenRGB can light it, so can this app</h2>
             <p>That covers more than 130 brands and 2,000 models. <a href="#hardware">Find yours</a>.</p>
             <ul>
-              <li><h3><button type="button">Fans and strips</button></h3><div><p>Colors travel around every ring and along every strip, one LED at a time.</p></div></li>
+              <li><h3><button type="button">Fans and strips</button></h3><div><p>They light up without any setup. Colors then travel around every ring and along every strip.</p></div></li>
               <li><h3><button type="button">Graphics cards and motherboards</button></h3><div><p>The app finds the brands in your PC and turns them on for you. Any with a known hardware risk wait for your OK.</p></div></li>
               <li><h3><button type="button">Keyboards and mice</button></h3><div><p>Bring your keyboard and mouse into the same effect as the rest of your PC. Razer gear stays with Synapse.</p></div></li>
               <li><h3><button type="button">Easy on your PC</button></h3><div><p>Set your lights and close the window. A background service keeps them going, and sends next to nothing while the colors hold still.</p></div></li>
@@ -94,7 +94,7 @@
           <div class="asks">
             <button type="button" aria-pressed="true" value="Read https://thedouglife.github.io/chroma-rgb-connect/ and explain in plain words what Chroma RGB Connect does, who it is for, and what it cannot do.">What does it do?</button>
             <button type="button" aria-pressed="false" value="I want to control the RGB lights in my PC with Chroma RGB Connect (https://thedouglife.github.io/chroma-rgb-connect/). It uses OpenRGB 1.1. Ask me for my motherboard, graphics card, memory, fans, keyboard and mouse, one at a time. Then look each one up in OpenRGB’s list of supported devices and tell me which should work. Say so when you are not sure.">Will it work with my PC?</button>
-            <button type="button" aria-pressed="false" value="I need the number of LEDs on each motherboard ARGB header for Chroma RGB Connect. Ask me which fans and light strips I have and which header each one is plugged into. Then look up the LED count of each and add them up per header. Say so when you are not sure.">How many LEDs do my fans have?</button>
+            <button type="button" aria-pressed="false" value="I want to set the exact number of LEDs on each motherboard ARGB header in Chroma RGB Connect. Every header starts with 60. Ask me which fans and light strips I have and which header each one is plugged into. Then look up the LED count of each and add them up per header. Say so when you are not sure.">How many LEDs do my fans have?</button>
             <button type="button" aria-pressed="false" value="Walk me through installing Chroma RGB Connect one step at a time, using https://thedouglife.github.io/chroma-rgb-connect/installer/. Wait for me to finish each step before you give me the next one.">Help me set it up</button>
           </div>
           <ul class="assistants">
@@ -116,13 +116,14 @@
         <p>Your hardware, its live colors and every control share one screen. Pick an effect and all your lights change together.</p>
         <figure class="shot">
           <div>
-            <img src="img/app-starlight.webp" alt="The app’s home screen. A motherboard, memory and a graphics card are drawn with their live lights, next to controls for effect, color, speed and brightness." width="2560" height="1440" loading="lazy" />
-            <img class="fire" src="img/app-fire.webp" alt="" width="2560" height="1440" loading="lazy" />
+            <img src="img/app-1.1.1-starlight.webp" alt="The app’s home screen. A motherboard, memory and a graphics card are drawn with their live lights, next to controls for effect, color, speed and brightness." width="2560" height="1440" loading="lazy" />
+            <img class="other" src="img/app-1.1.1-aurora.webp" alt="" width="2560" height="1440" loading="lazy" />
           </div>
-          <figcaption>Sample devices shown. Choose Fire below to see the app change.</figcaption>
+          <figcaption>Sample devices shown. Choose Aurora below to see the app change.</figcaption>
         </figure>
         <div class="facts">
-          <div><h3>One click, new look</h3><p>Switch between six built-in effects, then drag a slider to change the speed, brightness or color. You see the result right away.</p></div>
+          <div><h3>One click, new look</h3><p>Sixteen built-in effects, from Aurora to Lava. Choose one, drag a slider to tune it, and see the result right away.</p></div>
+          <div><h3>Lights that hear your music</h3><p>They move with whatever your PC plays, in two colors you pick. The microphone is never used, and no sound is saved or sent. <button type="button" class="try" data-try="music">Show it here</button></p></div>
           <div><h3>Make it your setup</h3><p>Add photos of your own parts and watch the live colors glow behind them. Your photos stay on your PC.</p></div>
           <div><h3>Get a dark light working</h3><p>“Lights not working?” checks your setup, shows the likely cause and can often fix it with one click.</p></div>
         </div>
@@ -179,16 +180,30 @@
 
   <form id="dock" aria-label="Lights on this page">
     <label class="switch"><input type="checkbox" role="switch" id="power" aria-label="Chroma RGB Connect" /><span class="name">Chroma RGB Connect</span></label>
+    <button type="button" class="more" value="-1" aria-label="Earlier effects"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></button>
     <fieldset aria-label="Effect">
       <label class="effect"><input type="radio" name="effect" value="synapse" checked /><span>Synapse</span></label>
-      <label class="effect"><input type="radio" name="effect" value="wave" /><span>Wave</span></label>
+      <label class="effect"><input type="radio" name="effect" value="music" /><span>Music</span></label>
+      <label class="effect"><input type="radio" name="effect" value="aurora" /><span>Aurora</span></label>
       <label class="effect"><input type="radio" name="effect" value="fire" /><span>Fire</span></label>
+      <label class="effect"><input type="radio" name="effect" value="ocean" /><span>Ocean</span></label>
+      <label class="effect"><input type="radio" name="effect" value="lava" /><span>Lava</span></label>
+      <label class="effect"><input type="radio" name="effect" value="wave" /><span>Wave</span></label>
       <label class="effect"><input type="radio" name="effect" value="starlight" /><span>Starlight</span></label>
+      <label class="effect"><input type="radio" name="effect" value="rain" /><span>Rain</span></label>
+      <label class="effect"><input type="radio" name="effect" value="lightning" /><span>Lightning</span></label>
+      <label class="effect"><input type="radio" name="effect" value="comet" /><span>Comet</span></label>
+      <label class="effect"><input type="radio" name="effect" value="candle" /><span>Candle</span></label>
+      <label class="effect"><input type="radio" name="effect" value="heartbeat" /><span>Heartbeat</span></label>
+      <label class="effect"><input type="radio" name="effect" value="cycle" /><span>Cycle</span></label>
+      <label class="effect"><input type="radio" name="effect" value="gradient" /><span>Gradient</span></label>
       <label class="effect"><input type="radio" name="effect" value="spectrum" /><span>Spectrum</span></label>
       <label class="effect"><input type="radio" name="effect" value="breathing" /><span>Breathing</span></label>
       <label class="effect"><input type="radio" name="effect" value="static" /><span>Static</span></label>
     </fieldset>
+    <button type="button" class="more" value="1" aria-label="More effects"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg></button>
     <label class="pick" hidden><input type="color" id="color" value="#2f6bff" aria-label="Color" /></label>
+    <label class="pick" hidden><input type="color" id="second" value="#ff2f9e" aria-label="Second color" /></label>
     <output id="said" class="hidden"></output>
   </form>
   <script src="site.js"></script>

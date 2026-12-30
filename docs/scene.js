@@ -1,6 +1,6 @@
 // The 3D desk behind the first part of the home page. lights.js decides the colors, this file draws them.
 import * as T from './vendor/three.js';
-import { colorOf, journey, step } from './lights.js';
+import { colorOf, journey, step, stillAt } from './lights.js';
 
 const FLOOR = -2.36;
 const small = matchMedia('(max-width: 820px)');
@@ -263,7 +263,7 @@ export const start = (canvas, still) => {
   // ---- Frames
   const draw = (now, seconds) => {
     step(now);
-    const t = still.matches ? 2.5 : now / 1000;
+    const t = still.matches ? stillAt() : now / 1000;
     const paintLight = (light, factor) => {
       const [r, g, b] = colorOf(light, t);
       // Pure blue looks darker than pure green, so even out what the eye sees a little.

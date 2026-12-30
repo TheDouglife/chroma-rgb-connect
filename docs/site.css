@@ -92,11 +92,13 @@ section > .wrap > h2 + p { margin-top: 24px; font-size: 1.25rem; }
 .shot { position: relative; margin: 56px 0 0; }
 .shot > div { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: clamp(8px, 1.4vw, 20px); aspect-ratio: 16 / 9; }
 .shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.shot .fire { opacity: 0; transition: opacity .6s; }
-[data-effect=fire] .shot .fire { opacity: 1; }
+.shot .other { opacity: 0; transition: opacity .6s; }
+[data-effect=aurora] .shot .other { opacity: 1; }
 figcaption { margin-top: 14px; color: var(--muted); font-size: 1rem; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 56px; margin-top: 56px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 44px; margin-top: 56px; }
 .facts p { margin-top: 8px; }
+.try { padding: 0; border: 0; color: var(--ink); background: none; font: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .45); text-underline-offset: .22em; cursor: pointer; }
+.try:hover { text-decoration-color: currentColor; }
 
 .ai .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 88px; align-items: center; }
 .ai h2 + p { margin-top: 24px; }
@@ -148,13 +150,19 @@ footer li a { display: inline-flex; align-items: center; min-height: 32px; }
 footer .legal { flex-basis: 100%; order: 3; margin: 0; max-width: 78ch; }
 
 /* The light switch that stays with you down the page */
-#dock { position: fixed; left: 12px; right: 12px; width: fit-content; margin-inline: auto; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid rgb(255 255 255 / .18); border-radius: 24px; background: rgb(22 24 29 / .82); backdrop-filter: blur(22px) saturate(1.5); }
+#dock { position: fixed; left: 12px; right: 12px; width: fit-content; max-width: min(1020px, 100vw - 24px); margin-inline: auto; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid rgb(255 255 255 / .18); border-radius: 24px; background: rgb(22 24 29 / .82); backdrop-filter: blur(22px) saturate(1.5); }
 #dock .switch { display: flex; flex: none; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px 0 10px; font: 700 1.0625rem/1.2 var(--display); cursor: pointer; }
 #dock .switch input { appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #5a606c; cursor: pointer; transition: background-color .18s; }
 #dock .switch input::before { content: ""; display: block; width: 24px; height: 24px; margin: 4px; border-radius: 50%; background: #fff; transition: translate .18s; }
 #dock .switch input:checked { background: var(--blue-lit); }
 #dock .switch input:checked::before { translate: 22px 0; }
 #dock fieldset { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; border-radius: 16px; }
+#dock .more { display: grid; place-items: center; flex: none; width: 36px; height: 48px; padding: 0; border: 0; border-radius: 12px; color: var(--ink); background: none; cursor: pointer; }
+#dock .more:hover { background: rgb(255 255 255 / .1); }
+#dock[data-start=true] .more[value="-1"], #dock[data-end=true] .more[value="1"] { opacity: .3; pointer-events: none; }
+#dock fieldset { --a: 28px; --b: 28px; mask-image: linear-gradient(90deg, transparent, #000 var(--a), #000 calc(100% - var(--b)), transparent); }
+#dock[data-start=true] fieldset { --a: 0px; }
+#dock[data-end=true] fieldset { --b: 0px; }
 #dock .effect { position: relative; flex: none; }
 #dock .effect input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 #dock .effect span { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 16px; font: 600 1.0625rem/1 var(--display); }
@@ -185,6 +193,7 @@ footer .legal { flex-basis: 100%; order: 3; margin: 0; max-width: 78ch; }
 .fixes details p { padding-bottom: 26px; }
 
 @media (max-width: 1100px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dock .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 820px) {
@@ -208,6 +217,9 @@ footer .legal { flex-basis: 100%; order: 3; margin: 0; max-width: 78ch; }
   #backdrop::after { background: linear-gradient(rgb(7 8 11 / .84) 40%, transparent 68%); }
   #dock { max-width: calc(100vw - 24px); }
   #dock .switch { padding: 0 6px; }
+  #dock .more { display: none; }
+  #dock .pick { padding-inline: 0; }
+  #dock .pick input { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
